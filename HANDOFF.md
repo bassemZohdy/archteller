@@ -5,8 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-26)
 
 - What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
-- Last published: 1.6.0 on 2026-12-25 (tag `v1.6.0`, commit `ece388e`, `arch-storyboard@1.6.0` and `opencode-arch-storyboard@1.6.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
-- Prepared and not published: 1.7.0, on `claude/release-1.7.0`. The features are on `main` since `94da2b1` (2026-12-26). Until the tag `v1.7.0` is pushed, the pinned `npx arch-storyboard@1.7.0` does not exist, so merge the release and push its tag close together.
+- Last published: 1.7.0 on 2026-12-26 (tag `v1.7.0`, commit `b42a49d`, `arch-storyboard@1.7.0` and `opencode-arch-storyboard@1.7.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ## Claude plugin directory
@@ -20,7 +19,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-26). TASK-090 needs nothing now: the npm token published 1.6.0.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-26). TASK-090 needs nothing now: the npm token published 1.7.0.
 
 ## Working rules
 
