@@ -48,6 +48,8 @@ The built `out/index.html` works from `file://` with no network. `validate` and 
 
 ## From a CALM file
 
+CALM, the Common Architecture Language Model of FINOS, is an open format for describing an architecture as code. InfoQ lists it among the innovator topics of its [Software Architecture and Design Trends Report 2026](https://www.infoq.com/articles/architecture-trends-2026/).
+
 An architecture that is already described in [CALM](https://calm.finos.org/) needs no spec. `validate`, `build`, `export`, `verify` and `diff` take the CALM file itself:
 
 ```bash
