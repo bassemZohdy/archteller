@@ -61,11 +61,11 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 
 1. Bump the version in `package.json`, `plugins/opencode/package.json`, the plugin manifests (`skills/archteller/.claude-plugin/plugin.json`, `plugins/claude/.claude-plugin/plugin.json`) and every `npx archteller@<version>` pin.
 2. Move `[Unreleased]` in `CHANGELOG.md` under the new version and date.
-3. Run `node scripts/package-plugins.mjs`, then `npm test`; commit and push to `main`; wait for green CI.
+3. Run `node scripts/package-plugins.mjs`, then `npm test`.
 4. When the look of the pages changed since the last release, renew the pictures: `sh scripts/gifs-all.sh` for every `animation.gif` (about 10 minutes and 15 MB), `python3 scripts/verify.py examples/NN-name/spec.json examples/NN-name --shots examples/NN-name/screenshots` for the screenshots, and measure `docs/RESULT.md` again.
-5. `git tag v<version> && git push origin v<version>`. The release workflow checks the versions, tests, stages both packages on npm with provenance and creates the GitHub release from the changelog, not yet as latest.
+5. Open a pull request, wait for green CI and merge it. **Merging a new version to `main` starts its release:** the workflow tests, tags the commit, stages both packages on npm with provenance and writes the GitHub release as a draft. It fails when the version has no dated section in `CHANGELOG.md`. Do not push the tag by hand.
 6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages.
-7. Actions → release → Run workflow, from `main`, with the tag: it finds both packages on npm and marks the GitHub release as latest. Any run can be repeated.
+7. Nothing: within about an hour the workflow finds both packages on npm and publishes the draft as the latest release. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the hourly check after 60 days without activity in the repository; turn it on again on the workflow's page.
 
 ## Gotchas
 
