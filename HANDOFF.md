@@ -7,7 +7,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
 - Last published: 1.7.0 on 2026-12-26 (tag `v1.7.0`, commit `b42a49d`, `arch-storyboard@1.7.0` and `opencode-arch-storyboard@1.7.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
-- The new name is ArchTeller, chosen on 2026-12-27. The GitHub repository was renamed to `archteller` on 2026-12-28 (TASK-204), before the rest; the old address still works, git and marketplace installs included, as long as no repository with the old name is created again. What the rename does to the live directory listing is not known yet (TASK-199), so look at the listing in the portal. The package, command, skill, plugins, docs and workflows carry the new name since the branch of TASK-200 to TASK-203, at version 0.1.12, which is not on npm yet. Until it is, the plugin from our marketplace and every `npx archteller@0.1.12` in the docs point at a package that does not exist, so release (TASK-205) right after that branch is merged. Before it, the maintainer replaces `NPM_TOKEN` (TASK-203). Decided on 2026-12-28: the first release under it is 0.1.12, the old command is dropped, and the plugin directory gets a new submission while the old listing stays live. The rename does not wait for the appeal below, which a push to `main` may close. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); the tasks are TASK-199 to TASK-209 in `TODO.md`.
+- The new name is ArchTeller, chosen on 2026-12-27. The GitHub repository was renamed to `archteller` on 2026-12-28 (TASK-204), before the rest; the old address still works, git and marketplace installs included, as long as no repository with the old name is created again. What the rename does to the live directory listing is not known yet (TASK-199), so look at the listing in the portal. The package, command, skill, plugins, docs and workflows carry the new name since the branch of TASK-200 to TASK-203, at version 0.1.12, which is not on npm yet. Until it is, the plugin from our marketplace and every `npx archteller@0.1.12` in the docs point at a package that does not exist, so release (TASK-205) right after that branch is merged. The tag `v0.1.12` was pushed on 2026-12-28, but its three runs published nothing: npm refused the old token, then asked for a one-time password. Since then releases are staged (steps 5 to 7 of "Releasing"), so 0.1.12 goes out by running the workflow from `main` with that tag; do not move the tag. Decided on 2026-12-28: the first release under it is 0.1.12, the old command is dropped, and the plugin directory gets a new submission while the old listing stays live. The rename does not wait for the appeal below, which a push to `main` may close. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); the tasks are TASK-199 to TASK-209 in `TODO.md`.
 
 ## Claude plugin directory
 
@@ -21,7 +21,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open, without a reply, on 2026-12-27). TASK-203 waits for an npm token that may create the two new packages.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open, without a reply, on 2026-12-27). `NPM_TOKEN` is a token that may only stage, by the maintainer's choice (2026-12-28): do not ask for one that bypasses 2FA. TASK-203 is open until a run has shown that it can stage both new packages.
 
 ## Working rules
 
@@ -63,7 +63,9 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 2. Move `[Unreleased]` in `CHANGELOG.md` under the new version and date.
 3. Run `node scripts/package-plugins.mjs`, then `npm test`; commit and push to `main`; wait for green CI.
 4. When the look of the pages changed since the last release, renew the pictures: `sh scripts/gifs-all.sh` for every `animation.gif` (about 10 minutes and 15 MB), `python3 scripts/verify.py examples/NN-name/spec.json examples/NN-name --shots examples/NN-name/screenshots` for the screenshots, and measure `docs/RESULT.md` again.
-5. `git tag v<version> && git push origin v<version>`. The release workflow checks the versions, tests, publishes both packages with provenance and creates the GitHub release from the changelog. It can be re-run after a partial failure.
+5. `git tag v<version> && git push origin v<version>`. The release workflow checks the versions, tests, stages both packages on npm with provenance and creates the GitHub release from the changelog, not yet as latest.
+6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages.
+7. Actions → release → Run workflow, from `main`, with the tag: it finds both packages on npm and marks the GitHub release as latest. Any run can be repeated.
 
 ## Gotchas
 
