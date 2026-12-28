@@ -1,17 +1,22 @@
-# Release in two runs, with the maintainer's approval in between (npm staged publishing).
-# 1. A version tag starts the first run: it tests, and stages both npm packages (archteller and opencode-archteller).
-#    Nobody can install a staged version. The GitHub release gets its notes from the changelog, not yet marked as latest.
+# A release starts by itself and ends by itself; in between it waits for the maintainer's approval on npm.
+# 1. A push to main that changes the version in package.json starts it: the tests run, the commit gets the tag v<version>,
+#    both npm packages (archteller and opencode-archteller) are staged, and the GitHub release is written as a draft.
+#    Nobody can install a staged version, and a draft shows only to people who can write to this repository.
 # 2. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages.
-# 3. The second run marks the GitHub release as latest: Actions > release > Run workflow, from main, with the same tag.
-# Every run skips what is already on npm or staged, so it can be repeated. A run by hand reads this file from main and
-# the packages from the tag, so a fix here needs no new tag.
+# 3. Once an hour the finish job looks for drafts whose two packages are both on npm, and publishes them as latest.
+# To repeat a step, push the tag by hand or use Run workflow, from main, with an existing tag: what is on npm or staged is
+# skipped. A run by hand reads this file from main and the packages from the tag, so a fix here needs no new tag.
 # Requires the NPM_TOKEN secret: a granular npm token that may write both packages; staging is all it needs to be allowed.
 # Releasing is otherwise a repo-only act: the Claude marketplace plugin installs from this repository.
 name: release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths: [package.json] # for the branch only: GitHub does not apply paths to tags
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       tag:
@@ -19,34 +24,68 @@ on:
         required: true
         type: string
 
-env:
-  TAG: ${{ inputs.tag || github.ref_name }}
+permissions: {}
 
-permissions:
-  contents: write   # create the GitHub release
-  id-token: write   # npm provenance
-
-concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash # with pipefail, which GitHub's default leaves out
 
 jobs:
-  publish:
+  # Which tag to release, if any: the one that was pushed or named, or a new one for a version that has none yet.
+  plan:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      ref: ${{ steps.plan.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: |
+          if [ -n "$GIVEN" ]; then
+            [[ "$GIVEN" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$GIVEN is not a version tag such as v0.1.12"; exit 1; }
+            echo "tag=$GIVEN" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/$GIVEN" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version=$(node -p "require('./package.json').version")
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then echo "v$version exists: nothing to release"; exit 0; fi
+          grep -qF "## [$version] - " CHANGELOG.md || { echo "CHANGELOG.md has no dated section for $version"; exit 1; }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          GIVEN: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
+  stage:
+    needs: plan
+    if: needs.plan.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the tag and the draft release
+      id-token: write   # npm provenance
+    concurrency:
+      group: release-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          ref: ${{ needs.plan.outputs.ref }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
-      - name: The tag must name the package version
+      - name: Both packages carry the version of the tag
         run: |
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
-          test "${TAG}" = "v$(node -p "require('./package.json').version")" \
-            || { echo "tag ${TAG} does not match package.json version $(node -p "require('./package.json').version")"; exit 1; }
+          for f in package.json plugins/opencode/package.json; do
+            v=$(node -p "require('./$f').version")
+            [ "v$v" = "$TAG" ] || { echo "$f is at $v, not at ${TAG#v}; bump both packages and CHANGELOG.md"; exit 1; }
+          done
       - run: npm ci
       - name: Tests (browser and PNG steps skip themselves without Python and Chrome)
         run: npm test
@@ -54,10 +93,13 @@ jobs:
         run: |
           node scripts/package-plugins.mjs
           git diff --exit-code
-      - name: Both packages carry the tag version
+      # A tag pushed with the workflow's own token starts no other run.
+      - name: Tag the commit, when the version is new
         run: |
-          test "$(node -p "require('./plugins/opencode/package.json').version")" = "$VERSION" \
-            || { echo "plugins/opencode/package.json is not at $VERSION; bump it with package.json and CHANGELOG"; exit 1; }
+          if [ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+          fi
       - name: An npm that can stage (11.15.0 or later; Node 22 brings 10)
         run: npm install -g npm@11.21.3
       - name: Stage both packages, or skip what is already on npm or staged
@@ -69,35 +111,56 @@ jobs:
             elif grep -q E404 "$err"; then return 1
             else cat "$err" >&2; exit 1; fi
           }
-          live=true
           stage() {
             if on_npm "$1"; then echo "$1@$VERSION is on npm"; return; fi
-            live=false
             local staged
             staged=$(npm stage list "$1" --json)
             if jq -e --arg n "$1" --arg v "$VERSION" 'any(.[]; .packageName == $n and .version == $v)' <<< "$staged" > /dev/null; then
               echo "$1@$VERSION is staged already"
             else (cd "$2" && npm stage publish --provenance --access public); fi
-            echo "- \`$1@$VERSION\` waits for approval" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Approve \`$1@$VERSION\` on npmjs.com, under Staged Packages" >> "$GITHUB_STEP_SUMMARY"
           }
           stage archteller .
           stage opencode-archteller plugins/opencode
-          echo "LIVE=$live" >> "$GITHUB_ENV"
-          if [ "$live" = false ]; then
-            echo "Approve on npmjs.com under Staged Packages, then run this workflow from main with the tag $TAG." >> "$GITHUB_STEP_SUMMARY"
-          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      # Latest only when both packages are on npm. It is set by hand here because GitHub picks that label by date and
-      # version, and the old name went up to 1.7.0. A release made in the GitHub UI gets its notes filled in.
-      - name: Create the GitHub release from the changelog, or update it
+      # A release that is already public (made in the GitHub UI) stays public and gets its notes.
+      - name: Write the GitHub release from the changelog, as a draft
         run: |
           node scripts/release-notes.mjs "$VERSION" > release-notes.md
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release edit "${TAG}" --latest="$LIVE" --title "ArchTeller ${VERSION}" --notes-file release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "ArchTeller $VERSION" --notes-file release-notes.md
           else
-            gh release create "${TAG}" --verify-tag --latest="$LIVE" \
-              --title "ArchTeller ${VERSION}" --notes-file release-notes.md
+            gh release create "$TAG" --verify-tag --draft --title "ArchTeller $VERSION" --notes-file release-notes.md
           fi
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+
+  # Every hour, and at the end of every other run.
+  finish:
+    needs: [plan, stage]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-finish
+      cancel-in-progress: false
+    steps:
+      - name: Publish the drafts whose two packages are on npm
+        run: |
+          on_npm() {
+            local out err="$RUNNER_TEMP/npm-view.err"
+            if out=$(npm view "$1@$2" version 2> "$err"); then [ "$out" = "$2" ]
+            elif grep -q E404 "$err"; then return 1
+            else cat "$err" >&2; exit 1; fi
+          }
+          drafts=$(gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V)
+          for tag in $drafts; do
+            if on_npm archteller "${tag#v}" && on_npm opencode-archteller "${tag#v}"; then
+              gh release edit "$tag" --draft=false --latest
+            else echo "$tag waits for the approval on npmjs.com"; fi
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
