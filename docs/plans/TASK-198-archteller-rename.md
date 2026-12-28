@@ -1,6 +1,6 @@
 # TASK-198 to TASK-209: arch-storyboard becomes ArchTeller
 
-Plan, drafted 2026-12-27, checked against the code and the published docs on 2026-12-28, and decided by the maintainer the same day. Nothing has been renamed yet.
+Plan, drafted 2026-12-27, checked against the code and the published docs on 2026-12-28, and decided by the maintainer the same day. The GitHub repository was renamed that day too, ahead of the order below (TASK-204), and TASK-200 to TASK-203 were done on one branch, all but the npm token.
 
 | | Now | After |
 |---|---|---|
@@ -45,7 +45,7 @@ On 2026-12-28 neither new name was on npm, and the maintainer had no GitHub repo
 
 1. **Decide:** TASK-198 is done. TASK-199 asks the directory one question; stage 2 can start before the answer.
 2. **Rename on one branch:** TASK-200 to TASK-203. Tests green, both packages packed.
-3. **Switch:** TASK-204 renames the GitHub repository, then the branch is merged, then TASK-205 releases. In this order, because the merged files link to the new address.
+3. **Switch:** TASK-204 renames the GitHub repository (done first, on 2026-12-28), then the branch is merged, then TASK-205 releases. In this order, because the merged files link to the new address.
 4. **After the release:** TASK-206 to TASK-209, in any order.
 
 ## Tasks
@@ -65,7 +65,7 @@ On 2026-12-28 neither new name was on npm, and the maintainer had no GitHub repo
   - Check: `claude plugin validate .` and the drift tests pass; the skill runs as `/archteller:archteller` in Claude Code and as `/archteller` in OpenCode; an install of 1.7.0 from our marketplace still loads after an update.
 - **TASK-202, docs.** `README.md`, `PRIVACY.md`, `HANDOFF.md`, `docs/RESULT.md`, `docs/plans/PROJECT.md`, `plugins/README.md`, `plugins/claude/README.md` and the gallery. Add "formerly arch-storyboard" with the upgrade steps: the new package, command and variable, and why the number went from 1.7.0 to 0.1.12. Check: a search for the old name finds only history, the `renames` entry, the folder of the old listing and the upgrade note.
 - **TASK-203, workflows and token.** The names in `ci.yml` and `release.yml`, public access for the first publish, and `--latest` for the GitHub release. `NPM_TOKEN` is limited to the two old packages, so it most likely cannot create new ones: plan on a new token from the maintainer, and bring the text of TASK-090 up to date. Check: `npm pack --dry-run` lists the right files for both packages, and the token's scope covers both new names.
-- **TASK-204, GitHub repository (maintainer).** Rename it to `archteller`. GitHub redirects the old address, git included, until a repository with the old name exists again: never create one. Then update the remotes. Needs TASK-199, because the live listing reads this repository. Check: the old address redirects, and a fresh marketplace install works.
+- **TASK-204, GitHub repository (maintainer).** Done on 2026-12-28, before TASK-199 was answered: git reads the same commit at the old address, and a fresh marketplace install of 1.7.0 works from both addresses. The task was: rename it to `archteller`. GitHub redirects the old address, git included, until a repository with the old name exists again: never create one. Then update the remotes. Needs TASK-199, because the live listing reads this repository. Check: the old address redirects, and a fresh marketplace install works.
 - **TASK-205, release (needs the maintainer's yes).** Both new packages as 0.1.12; before it, look up again that both names are free and count the releases. Check: both are on npm with provenance, `npx archteller@0.1.12 init flow spec.json` works in an empty folder, and GitHub shows v0.1.12 as the latest release.
 - **TASK-206, old packages (needs the maintainer's yes).** `npm deprecate` both, with a message that names the new ones. Do not unpublish. Check: installing an old package shows the message, and the package still works.
 - **TASK-207, gallery page (optional).** Put the examples at `archteller.bassem.dev`. `docs/gallery.html` links to `../examples/`, so both folders are needed. Check: the page and three examples open there.

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { root } from './helpers-browser.mjs';
 
-const py = process.env.ARCH_STORYBOARD_PYTHON || 'python3';
+const py = process.env.ARCHTELLER_PYTHON || 'python3';
 const skip = spawnSync(py, ['-c', 'import playwright, PIL']).status !== 0 && 'python playwright not installed';
 const ex = join(root, 'examples/40-chat-agent'), page = join(ex, 'index.html');
 // The driver exits 3 when no browser can be started: the test then skips (t.skip) instead of failing.

@@ -11,11 +11,11 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 
 ## Commands
 ```bash
-arch-storyboard@1.7.0 validate spec.json
-arch-storyboard@1.7.0 build spec.json out/
-arch-storyboard@1.7.0 verify spec.json out/ --shots shots/
+archteller@0.1.12 validate spec.json
+archteller@0.1.12 build spec.json out/
+archteller@0.1.12 verify spec.json out/ --shots shots/
 ```
-`verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. `--browser firefox` or `--browser webkit` runs the same gates in Playwright's own build of that engine, which has to be installed first. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`, `exports`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
+`verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. `--browser firefox` or `--browser webkit` runs the same gates in Playwright's own build of that engine, which has to be installed first. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`, `exports`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`archteller build`) after a runtime change or it verifies stale HTML.
 
 ## Layout quality counts
 
@@ -57,7 +57,7 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 | `SKILL.md` | ≤ 150 lines |
 | Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 2000 lines (700 at first; raised on 2026-11-30 to 1000 for themes, then to 2000 for shapes, flows and sequence diagrams; raise it only with a reason recorded in the CHANGELOG) |
 | Example HTML | ≤ 100 KB, ≤ 150 KB with `stories`, ≤ 250 KB when the spec lists the `3d` feature (60 KB until the page gained folding, following and the picture modes). `build` warns over the limit and does not fail (TASK-184) |
-| `arch-storyboard build` | < 3 s |
+| `archteller build` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |
 | Loop at 1× | 45–90 s |
 | Critique loop | ≤ 3 rounds |

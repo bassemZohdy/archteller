@@ -364,7 +364,7 @@ test('TASK-197.2 every fix text the timeline table maps is still written by vali
 });
 
 test('TASK-197.2 the command line names timeline.json where it names architecture.json', () => {
-  const bin = join(root, 'bin/arch-storyboard.mjs');
+  const bin = join(root, 'bin/archteller.mjs');
   // verify's own help comes from its Python script, which needs its libraries; the list of commands names its files without them.
   const list = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' });
   assert.match(list.stdout, /^\s*verify\b.*architecture\.json\|timeline\.json/m, 'verify in the list of commands');

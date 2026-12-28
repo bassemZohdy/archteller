@@ -1,9 +1,9 @@
 ---
-name: arch-storyboard
+name: archteller
 description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target, C4 levels, or straight from a FINOS CALM file), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
 ---
 
-# arch-storyboard
+# ArchTeller
 
 One HTML file, no network, no runtime libraries. ELK runs once at build time; a vanilla Web Animations player reads the baked geometry and the spec data.
 
@@ -13,14 +13,14 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 
 ## Workflow
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
-2. **Write** `spec.json` (start one with `arch-storyboard init <template> spec.json`; `types` lists the templates for each diagram type) (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
+2. **Write** `spec.json` (start one with `archteller init <template> spec.json`; `types` lists the templates for each diagram type) (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
 3. **Validate** (also `fmt` to tidy a spec, `diff old.json new.json --full --json` to compare story content and order as well as the diagram, `types` to list the diagram types): `node scripts/validate.mjs spec.json` — names the failing JSON path and the fix. `--json` prints one verdict (`ok` plus each problem's `path`, `problem` and `fix`) for a program to read; `--strict` makes warnings fail; `--root DIR` checks each `source` path.
 4. **Build**: `node scripts/build.mjs spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`. `--json` prints the verdict with the layout counts (`crossings`, `againstFlow`, `bends`, `groupPass`).
 5. **Verify**: `python3 scripts/verify.py spec.json out/ --shots shots/` — headless Chrome at 1280 px (`--browser firefox|webkit` for another engine); writes `verify.json` and exits 1 when a hard gate fails, naming the gates under `failed`; see `references/quality-gates.md`.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Export (optional)
-`python3 scripts/gif.py index.html out.gif` records the whole loop as an animated GIF (fit mode, so the full diagram shows). `node scripts/export.mjs spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) from the same baked geometry as the page, for documents and slides; the files carry their own styling and make no external request. Through the CLI, `arch-storyboard export spec.json svg/ --png` also writes a PNG per step (Python 3 with playwright, and Chrome).
+`python3 scripts/gif.py index.html out.gif` records the whole loop as an animated GIF (fit mode, so the full diagram shows). `node scripts/export.mjs spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) from the same baked geometry as the page, for documents and slides; the files carry their own styling and make no external request. Through the CLI, `archteller export spec.json svg/ --png` also writes a PNG per step (Python 3 with playwright, and Chrome).
 
 ## Authoring rules
 - Nodes carry `size`, `layer`, `order`, `port sides`, `kind` and optional group membership. ELK decides positions and routes. A group that spans layers uses `"spanLayers": true`; its box is computed from its member cards at build time. In a layered diagram, `layer` may be left out of cards and boundaries too: the build places them from the steps, and a boundary with neither `layer` nor `spanLayers` spans layers by itself (TASK-186.1).

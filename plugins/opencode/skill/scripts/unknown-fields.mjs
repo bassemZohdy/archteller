@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 // The mark of a spec made from a CALM file (calm.mjs holds the same symbol; it is not imported, since calm.mjs imports this module).
-const CALM = Symbol.for('arch-storyboard.calm');
+const CALM = Symbol.for('archteller.calm');
 
 const SCHEMA = JSON.parse(readFileSync(new URL('../assets/spec.schema.json', import.meta.url), 'utf8'));
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

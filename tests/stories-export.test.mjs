@@ -18,7 +18,7 @@ const exporter = join(root, 'scripts/export.mjs');
 const BUILD = join(root, 'scripts/build.mjs');
 const GIF = join(root, 'scripts/gif.py');
 const VERIFY = join(root, 'scripts/verify.py');
-const BIN = join(root, 'bin/arch-storyboard.mjs');
+const BIN = join(root, 'bin/archteller.mjs');
 const IDS = ['normal', 'hard', 'nightly', 'fails'];
 
 const node = (id) => ({ id, kind: 'svc', title: { web: 'Web shop', api: 'API', db: 'Database' }[id] ?? id[0].toUpperCase() + id.slice(1), sub: [], size: [120, 44] });

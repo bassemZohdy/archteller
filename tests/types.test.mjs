@@ -38,12 +38,12 @@ import { join as path } from 'node:path';
 const base = path(import.meta.dirname, '..');
 test('every registered type is described and the types command names each one', () => {
   for (const t of Object.keys(REG)) assert.ok(ABOUT[t], `ABOUT has ${t}`);
-  const out = run(process.execPath, [path(base, 'bin/arch-storyboard.mjs'), 'types'], { encoding: 'utf8' }).stdout;
+  const out = run(process.execPath, [path(base, 'bin/archteller.mjs'), 'types'], { encoding: 'utf8' }).stdout;
   for (const t of Object.keys(REG)) assert.ok(out.includes(t === 'layered' ? '(default)' : t), t);
   for (const t of Object.keys(TPL)) assert.ok(out.includes(t), `template ${t}`);
 });
 test('the README links every template example and the CLI usage lists every template', () => {
-  const readme = read(path(base, 'README.md'), 'utf8'), cli = read(path(base, 'bin/arch-storyboard.mjs'), 'utf8');
+  const readme = read(path(base, 'README.md'), 'utf8'), cli = read(path(base, 'bin/archteller.mjs'), 'utf8');
   for (const [name, dir] of Object.entries(TPL)) { assert.ok(readme.includes(`examples/${dir}`), `README links ${dir}`); assert.ok(cli.includes(name), `usage lists ${name}`); }
 });
 

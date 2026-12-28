@@ -116,8 +116,8 @@ test('TASK-186.4 the packed package ships the architecture file, and init calm t
   const pkg = join(dest, 'package');
   assert.equal(existsSync(join(pkg, 'examples/45-calm-shop/shop.architecture.json')), true);
   const work = join(dest, 'work');
-  const init = spawnSync(process.execPath, [join(pkg, 'bin/arch-storyboard.mjs'), 'init', 'calm', join(work, 'my.json')], { encoding: 'utf8' });
+  const init = spawnSync(process.execPath, [join(pkg, 'bin/archteller.mjs'), 'init', 'calm', join(work, 'my.json')], { encoding: 'utf8' });
   assert.equal(init.status, 0, init.stderr);
-  const v = spawnSync(process.execPath, [join(pkg, 'bin/arch-storyboard.mjs'), 'validate', join(work, 'my.json')], { encoding: 'utf8' });
+  const v = spawnSync(process.execPath, [join(pkg, 'bin/archteller.mjs'), 'validate', join(work, 'my.json')], { encoding: 'utf8' });
   assert.equal(v.status, 0, v.stdout + v.stderr);
 });

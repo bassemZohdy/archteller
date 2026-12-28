@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// arch-storyboard CLI: runs the packaged scripts so `npx arch-storyboard@<version> <command>` works.
+// archteller CLI: runs the packaged scripts so `npx archteller@<version> <command>` works.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,11 +10,11 @@ const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).ver
 
 // A script and the interpreters to try for it, in order.
 const python = () => {
-  if (process.env.ARCH_STORYBOARD_PYTHON) return [[process.env.ARCH_STORYBOARD_PYTHON]];
+  if (process.env.ARCHTELLER_PYTHON) return [[process.env.ARCHTELLER_PYTHON]];
   return [['python3'], ['python'], ...(process.platform === 'win32' ? [['py', '-3']] : [])];
 };
 const node = () => [[process.execPath]];
-const pythonNeeds = 'python3 with playwright and a Chrome install (pip install playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.';
+const pythonNeeds = 'python3 with playwright and a Chrome install (pip install playwright). Set ARCHTELLER_PYTHON to use a specific interpreter.';
 
 const commands = {
   validate: { script: 'scripts/validate.mjs', min: 1, args: "<spec.json|architecture.json|timeline.json> [--json] [--root DIR] [--strict]", interpreters: node },
@@ -27,18 +27,18 @@ const commands = {
     script: 'scripts/export.mjs', min: 2, args: '<spec.json|architecture.json|timeline.json> <out-dir> [--png] [--theme light|dark] [--profile document [--animated]] [--story <id>]', interpreters: node,
     // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.
     flag: '--png',
-    then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `arch-storyboard export --png needs ${pythonNeeds}` },
+    then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `archteller export --png needs ${pythonNeeds}` },
   },
   verify: {
     script: 'scripts/verify.py', min: 2, args: '<spec.json|architecture.json|timeline.json> <out-dir> [--shots DIR] [--label NAME] [--no-determinism] [--browser chrome|firefox|webkit]',
     interpreters: python,
-    missing: `arch-storyboard verify needs python3 with Pillow, numpy and playwright and a Chrome install (pip install pillow numpy playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.`,
+    missing: `archteller verify needs python3 with Pillow, numpy and playwright and a Chrome install (pip install pillow numpy playwright). Set ARCHTELLER_PYTHON to use a specific interpreter.`,
   },
 };
 
-const usage = () => `Usage: arch-storyboard <command> [args]\n\n${Object.entries(commands)
+const usage = () => `Usage: archteller <command> [args]\n\n${Object.entries(commands)
   .map(([name, c]) => `  ${name} ${c.args}`).join('\n')}\n\n  --help, --version\n`;
-const commandUsage = (name) => `Usage: arch-storyboard ${name} ${commands[name].args}`.trimEnd();
+const commandUsage = (name) => `Usage: archteller ${name} ${commands[name].args}`.trimEnd();
 const HELP_FLAGS = ['--help', '-h'];
 const fail = (message, code = 2) => { process.stderr.write(`${message}\n`); process.exit(code); };
 
@@ -47,7 +47,7 @@ const runScript = (step, args) => {
   for (const [exe, ...pre] of step.interpreters()) {
     const run = spawnSync(exe, [...pre, join(root, step.script), ...args], { stdio: 'inherit' });
     if (run.error?.code === 'ENOENT') continue; // interpreter not found: try the next one
-    if (run.error) fail(`arch-storyboard could not run ${step.script}: ${run.error.message}`);
+    if (run.error) fail(`archteller could not run ${step.script}: ${run.error.message}`);
     return run.status ?? 1;
   }
   return null;
@@ -69,7 +69,7 @@ const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
 if (args.length < command.min && !(name === 'verify' && asksHelp) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);
 
 const status = runScript(command, args);
-if (status === null) fail(command.missing || `arch-storyboard could not find an interpreter for ${command.script}`);
+if (status === null) fail(command.missing || `archteller could not find an interpreter for ${command.script}`);
 if (status !== 0 || !flagged) process.exit(status);
 
 const after = runScript(command.then, command.then.pass(args));

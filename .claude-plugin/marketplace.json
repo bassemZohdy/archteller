@@ -1,5 +1,5 @@
 {
-  "name": "arch-storyboard",
+  "name": "archteller",
   "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "owner": {
     "name": "Bassem Reda Zohdy",
@@ -7,9 +7,12 @@
   },
   "plugins": [
     {
-      "name": "arch-storyboard",
-      "source": "./skills/arch-storyboard",
+      "name": "archteller",
+      "source": "./skills/archteller",
       "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states."
     }
-  ]
+  ],
+  "renames": {
+    "arch-storyboard": "archteller"
+  }
 }

@@ -33,10 +33,10 @@ test('TASK-005 SKILL.md step 1 links the interview and stays within 150 lines', 
 });
 
 test('TASK-005 the Claude plugin skill links it too, and the generated copy exists', () => {
-  const skill = read('skills/arch-storyboard/skills/arch-storyboard/references/workflow.md');
+  const skill = read('skills/archteller/skills/archteller/references/workflow.md');
   const step1 = skill.split(/\r?\n/).find((l) => /^1\.\s/.test(l)) || '';
   assert.ok(step1.includes('references/interview.md'), 'plugin workflow step 1 does not link the interview');
-  assert.ok(existsSync(join(root, 'skills/arch-storyboard/skills/arch-storyboard/references/interview.md')));
+  assert.ok(existsSync(join(root, 'skills/archteller/skills/archteller/references/interview.md')));
 });
 
 // TASK-008: both SKILL.md files document the export command.
@@ -51,8 +51,8 @@ test('TASK-008 root SKILL.md documents export and stays within 150 lines', () =>
 });
 
 test('TASK-008 the plugin SKILL.md documents export through the pinned package runner call', () => {
-  const skill = ['SKILL.md', 'references/running.md', 'references/workflow.md'].map((f) => read(`skills/arch-storyboard/skills/arch-storyboard/${f}`)).join('\n');
-  assert.ok(skill.includes('`arch-storyboard export spec.json svg/`'), 'export command missing');
+  const skill = ['SKILL.md', 'references/running.md', 'references/workflow.md'].map((f) => read(`skills/archteller/skills/archteller/${f}`)).join('\n');
+  assert.ok(skill.includes('`archteller export spec.json svg/`'), 'export command missing');
   assert.ok(skill.includes(`exactly version ${pkg.version}`), 'version pin missing');
   assert.match(skill, /png option/, 'plugin SKILL.md does not mention the png option');
   assert.doesNotMatch(skill, /scripts\//, 'plugin SKILL.md names a scripts/ path it does not ship');
@@ -84,12 +84,12 @@ test('the editor UI stays out of scope and GIF export is in, the same in every d
   // scripts/gif.py ships, so no doc may still list GIF export as out of scope or not planned.
   for (const f of ['README.md', 'TODO.md', 'docs/plans/PROJECT.md', 'docs/RESULT.md', 'references/quality-gates.md']) assert.doesNotMatch(read(f), /(video or GIF export|GIF and video export|GIF export and an editor UI)/, f);
   assert.match(read('README.md'), /animated GIF of the whole loop/);
-  for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md']) assert.match(read(f), /state machines and sequence diagrams/);
+  for (const f of ['SKILL.md', 'skills/archteller/skills/archteller/SKILL.md']) assert.match(read(f), /state machines and sequence diagrams/);
 });
 
 // TASK-176: CI runs the gates in three engines, so the skill may not say that only Chrome is tested.
 test('TASK-176 the skill docs name the tested browsers and what is still untested', () => {
-  for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md', 'references/quality-gates.md']) {
+  for (const f of ['SKILL.md', 'skills/archteller/skills/archteller/SKILL.md', 'references/quality-gates.md']) {
     const text = read(f);
     assert.match(text, /Firefox and (?:in )?WebKit/, `${f} does not name Firefox and WebKit`);
     assert.match(text, /Safari itself[^.]*not tested/, `${f} does not say that Safari itself is untested`);

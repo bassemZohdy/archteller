@@ -1,8 +1,8 @@
-# arch-storyboard project plan
+# ArchTeller project plan
 
 ## Goal
 
-arch-storyboard builds an animated, stepped diagram as one offline HTML file: architecture (current to target), process flows, state machines, sequence diagrams, timelines, entity-relationship and class diagrams, swimlanes, deployment views, trees and mind maps. archnime is archived.
+ArchTeller (formerly arch-storyboard) builds an animated, stepped diagram as one offline HTML file: architecture (current to target), process flows, state machines, sequence diagrams, timelines, entity-relationship and class diagrams, swimlanes, deployment views, trees and mind maps. archnime is archived.
 
 ## Scope
 
@@ -14,6 +14,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Decisions
 
+- Decision taken 2026-12-28 (TASK-198): arch-storyboard becomes ArchTeller, and its first release is 0.1.12. The old command goes, without a fallback; the spec format does not change. The plan is `docs/plans/TASK-198-archteller-rename.md`.
 - Decision taken 2026-12-25 (TASK-186): a CALM file may be the source of an architecture diagram, beside today's spec, which stays the one format of our own. A CALM file without a flow is refused, and what CALM has no place for goes into a second file, not into CALM's metadata. The plan is `docs/plans/TASK-186-calm.md`.
 - Decision taken 2026-12-24 (TASK-182): one diagram may tell several stories, picked from a menu, for layered and deployment diagrams. The build places the cards, and only the links of the chosen story are drawn. The design is in `docs/plans/TASK-182-several-stories.md`.
 - Decision taken 2026-12-24 (TASK-183): spoken captions and a 3D view are optional page features, chosen when a diagram is generated, so other pages do not carry them. The page limit is 100 KB, 150 KB with stories and 250 KB with the 3D view. A WebGL library stays out. The evaluation is in `docs/plans/TASK-183-3d-and-voice.md`.
@@ -31,6 +32,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Revisions
 
+- 2026-12-28 · Renamed to ArchTeller, version 0.1.12 prepared; no scope change.
 - 2026-12-26 · Version 1.7.0 prepared: CALM timelines, sequence diagrams of a CALM flow and flows from files of their own, `hidden` steps for links and boundaries and the badge `gone`; no scope change.
 - 2026-12-25 · Version 1.6.0 prepared: several stories on one diagram, CALM files as a source, card details, the route in words, voice and the 3D view as optional features, and lighter pages; the scope changes are the decisions of 2026-12-24 and 2026-12-25 above.
 - 2026-12-23 · Version 1.5.0 prepared: a warning for unknown spec fields, `verify` in Firefox and WebKit, Node 22 as the minimum, the fixes of the second audit, and C4 levels in one picture (closed boundaries and zoom, TASK-177), which brings zooming between a boundary and what is inside it into scope.

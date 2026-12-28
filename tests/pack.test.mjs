@@ -21,23 +21,30 @@ function packedPaths(cwd) {
   return { version: info.version, files: info.files.map((f) => f.path) };
 }
 
-test('package.json is 1.7.0 with a bin entry', () => {
-  assert.equal(pkg.version, '1.7.0');
-  assert.deepEqual(pkg.bin, { 'arch-storyboard': 'bin/arch-storyboard.mjs' });
+test('package.json is 0.1.12 with a bin entry', () => {
+  assert.equal(pkg.version, '0.1.12');
+  assert.deepEqual(pkg.bin, { archteller: 'bin/archteller.mjs' });
+});
+
+// TASK-203: npm refuses provenance for a package that does not exist yet unless its access is public.
+test('both packages publish with public access', () => {
+  const opencode = JSON.parse(readFileSync(join(root, 'plugins/opencode/package.json'), 'utf8'));
+  for (const p of [pkg, opencode]) assert.deepEqual(p.publishConfig, { access: 'public' }, p.name);
+  assert.equal(opencode.version, pkg.version);
 });
 
 test('FEAT-001.3 npm pack lists the bin file and the scripts it runs', () => {
   const { version, files } = packedPaths(root);
-  assert.equal(version, '1.7.0');
-  for (const want of ['bin/arch-storyboard.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py', 'scripts/voice.js', 'scripts/view3d.js', 'scripts/stories-page.js', 'scripts/route.js']) {
+  assert.equal(version, '0.1.12');
+  for (const want of ['bin/archteller.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py', 'scripts/voice.js', 'scripts/view3d.js', 'scripts/stories-page.js', 'scripts/route.js']) {
     assert.ok(files.includes(want), `${want} missing from the pack`);
   }
 });
 
 test('TASK-179 npm pack leaves Python bytecode out of both packages', (t) => {
   const cases = [
-    { name: 'arch-storyboard', pkgPath: join(root, 'package.json'), shipped: 'scripts' },
-    { name: 'opencode-arch-storyboard', pkgPath: join(root, 'plugins', 'opencode', 'package.json'), shipped: join('skill', 'scripts') },
+    { name: 'archteller', pkgPath: join(root, 'package.json'), shipped: 'scripts' },
+    { name: 'opencode-archteller', pkgPath: join(root, 'plugins', 'opencode', 'package.json'), shipped: join('skill', 'scripts') },
   ];
   for (const c of cases) {
     const dir = mkdtempSync(join(tmpdir(), 'pack-task179-'));

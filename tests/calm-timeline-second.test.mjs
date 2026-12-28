@@ -342,7 +342,7 @@ test('TASK-197.3 validate, build, export and diff take a second file over a time
   const d = spawnSync(process.execPath, [join(root, 'scripts/diff.mjs'), file, tl], { encoding: 'utf8', cwd });
   assert.equal(d.status === 0 || d.status === 1, true, d.stderr);
   const pictures = tmp();
-  const e = spawnSync(process.execPath, [join(root, 'bin/arch-storyboard.mjs'), 'export', file, pictures], { encoding: 'utf8', cwd });
+  const e = spawnSync(process.execPath, [join(root, 'bin/archteller.mjs'), 'export', file, pictures], { encoding: 'utf8', cwd });
   assert.equal(e.status, 0, e.stderr);
   assert.equal(readdirSync(pictures, { recursive: true }).filter((f) => String(f).endsWith('.svg')).length, 3, 'one picture for each moment');
 });

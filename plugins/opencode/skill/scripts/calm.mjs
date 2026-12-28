@@ -7,7 +7,7 @@ import { RESERVED } from './stories.mjs';
 
 // The mark of a spec made from a CALM file: an enumerable symbol key, so `{...spec}` keeps it while Object.keys and JSON ignore it.
 // Symbol.for, so that stories.mjs can read the mark without importing this module (which imports stories.mjs).
-export const CALM = Symbol.for('arch-storyboard.calm');
+export const CALM = Symbol.for('archteller.calm');
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
