@@ -1,4 +1,4 @@
-# RESULT — arch-storyboard skill
+# RESULT — ArchTeller skill
 
 This file has two parts: the source checkout, measured on 2026-12-26 for version 1.7.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 

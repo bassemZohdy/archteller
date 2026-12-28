@@ -1,4 +1,4 @@
-// FEAT-068: arch-storyboard fmt puts a spec in reading order, changes no content and is idempotent.
+// FEAT-068: archteller fmt puts a spec in reading order, changes no content and is idempotent.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { format } from '../scripts/fmt.mjs';
 
-const bin = (...a) => spawnSync(process.execPath, [join(import.meta.dirname, '../bin/arch-storyboard.mjs'), ...a], { encoding: 'utf8' });
+const bin = (...a) => spawnSync(process.execPath, [join(import.meta.dirname, '../bin/archteller.mjs'), ...a], { encoding: 'utf8' });
 const messy = JSON.stringify({ steps: [{ title: 't', caption: 'c' }], nodes: [{ title: 'A', kind: 'k', id: 'a' }], title: 'T', version: 1, links: [] });
 
 test('top-level keys and item keys come out in reading order, content unchanged', () => {

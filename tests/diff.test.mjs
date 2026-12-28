@@ -1,4 +1,4 @@
-// FEAT-069: arch-storyboard diff lists added, removed and changed nodes and links.
+// FEAT-069: archteller diff lists added, removed and changed nodes and links.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -19,7 +19,7 @@ test('added, removed and changed parts are listed by id', () => {
 test('the command exits 0 for identical specs and 1 for different ones', () => {
   const dir = mkdtempSync(join(tmpdir(), 'asb-diff-')), a = join(dir, 'a.json'), b = join(dir, 'b.json');
   const s = ex('05-refund-process-flow'); writeFileSync(a, JSON.stringify(s)); writeFileSync(b, JSON.stringify(s));
-  const run = () => spawnSync(process.execPath, [join(root, 'bin/arch-storyboard.mjs'), 'diff', a, b], { encoding: 'utf8' });
+  const run = () => spawnSync(process.execPath, [join(root, 'bin/archteller.mjs'), 'diff', a, b], { encoding: 'utf8' });
   assert.equal(run().status, 0);
   s.nodes.pop(); writeFileSync(b, JSON.stringify(s)); assert.equal(run().status, 1);
 });
@@ -48,7 +48,7 @@ test('diff --json reports identical, changed and invalid inputs with distinct ex
   writeFileSync(a, JSON.stringify(s));
   function run(status, value) {
     writeFileSync(b, value);
-    const r = spawnSync(process.execPath, [join(root, 'bin/arch-storyboard.mjs'), 'diff', a, b, '--full', '--json'], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [join(root, 'bin/archteller.mjs'), 'diff', a, b, '--full', '--json'], { encoding: 'utf8' });
     assert.equal(r.status, status, r.stderr);
     return JSON.parse(r.stdout);
   }

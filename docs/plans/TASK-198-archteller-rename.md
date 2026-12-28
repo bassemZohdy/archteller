@@ -1,6 +1,6 @@
 # TASK-198 to TASK-209: arch-storyboard becomes ArchTeller
 
-Plan, drafted 2026-12-27, checked against the code and the published docs on 2026-12-28, and decided by the maintainer the same day. The GitHub repository was renamed that day too, ahead of the order below (TASK-204).
+Plan, drafted 2026-12-27, checked against the code and the published docs on 2026-12-28, and decided by the maintainer the same day. The GitHub repository was renamed that day too, ahead of the order below (TASK-204), and TASK-200 to TASK-203 were done on one branch, all but the npm token.
 
 | | Now | After |
 |---|---|---|

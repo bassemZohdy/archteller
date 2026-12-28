@@ -1,4 +1,4 @@
-# Spec schema (arch-storyboard/1)
+# Spec schema (archteller/1)
 
 The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. It is JSON; `scripts/validate.mjs` is a small hand-written validator that reports `Invalid spec at $.path: problem. Fix: …`. It checks the shape of every field first (a list where a list belongs, a number where a number belongs), so a malformed spec gets a path and a fix and never a stack trace.
 

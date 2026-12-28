@@ -1,6 +1,8 @@
-# arch-storyboard
+# ArchTeller
 
 An Agent Skill that turns a data-only spec into **one self-contained, offline HTML file** that plays a diagram as a story, step by step. ELK runs at build time; the browser runtime is vanilla JS + Web Animations, with no library and no network request.
+
+Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-arch-storyboard).
 
 - Skill entry: [`SKILL.md`](SKILL.md)
 - Spec schema: [`references/spec-schema.md`](references/spec-schema.md)
@@ -29,7 +31,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
-Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
+Run `npx archteller types` to list the types, and `npx archteller init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
@@ -226,24 +228,40 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 The npm package ships a CLI, so no clone is needed (Node 22 or later):
 
 ```bash
-npx arch-storyboard@1.7.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
-npx arch-storyboard@1.7.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
-npx arch-storyboard@1.7.0 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
-npx arch-storyboard@1.7.0 fmt spec.json [--check]   # reading-order keys, two-space indent
-npx arch-storyboard@1.7.0 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
-npx arch-storyboard@1.7.0 types   # the diagram types and their init templates
-npx arch-storyboard@1.7.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx arch-storyboard@1.7.0 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx archteller@0.1.12 init flow spec.json   # a worked spec to start from; `types` lists the templates
+npx archteller@0.1.12 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
+npx archteller@0.1.12 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
+npx archteller@0.1.12 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx archteller@0.1.12 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
+npx archteller@0.1.12 types   # the diagram types and their init templates
+npx archteller@0.1.12 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
+npx archteller@0.1.12 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
-For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
+For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCHTELLER_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
+
+## Upgrade from arch-storyboard
+
+ArchTeller is the new name of arch-storyboard; the last release under the old name is 1.7.0. Specs and built pages need no change.
+
+| | Before | Now |
+|---|---|---|
+| npm package and command | `arch-storyboard` | `archteller` |
+| OpenCode package | `opencode-arch-storyboard` | `opencode-archteller` |
+| Python for `verify` and `export --png` | `ARCH_STORYBOARD_PYTHON` | `ARCHTELLER_PYTHON` |
+
+- **npm:** `npm uninstall arch-storyboard`, then `npm install --save-dev --save-exact archteller@0.1.12`. The old command and variable have no fallback, so change them in scripts and CI too.
+- **Claude Code:** an install from this repository's marketplace moves by itself: after a marketplace update, the next session loads it as `archteller`. For a clean install under the new marketplace name, run `/plugin marketplace remove arch-storyboard` (this also uninstalls the old plugin), then the install line [below](#install-the-claude-code-plugin). The skill is now `/archteller:archteller`.
+- **OpenCode:** change the package name in the `plugins` list of your configuration; the command is now `/archteller`.
+
+The number went down from 1.7.0 to 0.1.12 on purpose: the project is still under development, and 1.x read as if it were stable. 0.1.12 is the twelfth release and is newer than 1.7.0. Pin the exact version, because `^0.1.12` accepts every later 0.1.x, breaking changes included.
 
 ## Review a storyboard change
 
 In this checkout, use the CLI to compare two specs before rebuilding.
 
 ```bash
-node bin/arch-storyboard.mjs diff old.json new.json --full --json
+node bin/archteller.mjs diff old.json new.json --full --json
 ```
 
 The default comparison checks nodes and links by id plus the step count. It ignores JSON object key order. Add `--full` to include node and link ordering, changed fields in matching step positions, and top-level settings such as groups, phases, pacing or theme. Step numbers start at 1. Adding or removing a step changes the count and can shift later positions.
@@ -253,10 +271,10 @@ Use `--json` with either mode to read `different` and `changes` in CI. Invalid i
 ## Install the Claude Code plugin
 
 ```text
-/plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
+/plugin install archteller --marketplace bassemZohdy/archteller
 ```
 
-The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.7.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 22 or later; the HTML it builds works offline.
+The plugin lives in `skills/archteller/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx archteller@0.1.12` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 22 or later; the HTML it builds works offline.
 
 ## Provider packages
 
@@ -265,16 +283,16 @@ This repository is the single source of truth. The provider wrappers live in `pl
 | Provider | Manifest | Resource |
 |---|---|---|
 | Pi | `package.json` → `pi.skills: ["./"]` | root `SKILL.md` |
-| Claude Code | `.claude-plugin/marketplace.json` → `skills/arch-storyboard/` | Markdown-only plugin, builder from npm |
-| OpenCode | `opencode.jsonc` → `plugins/opencode` | plugin registers `/arch-storyboard` |
+| Claude Code | `.claude-plugin/marketplace.json` → `skills/archteller/` | Markdown-only plugin, builder from npm |
+| OpenCode | `opencode.jsonc` → `plugins/opencode` | plugin registers `/archteller` |
 
 Install/check commands are in `plugins/README.md`. No provider manifest installs anything globally by itself.
 
 ## Submission artifacts
 
-- Public repo: `https://github.com/bassemZohdy/arch-storyboard`.
-- Claude Code marketplace manifest: `.claude-plugin/marketplace.json`, with a Markdown-only plugin at `skills/arch-storyboard/` (its references are generated from the root skill).
-- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy, published as `opencode-arch-storyboard`. The main `arch-storyboard` package does not carry it.
+- Public repo: `https://github.com/bassemZohdy/archteller`.
+- Claude Code marketplace manifest: `.claude-plugin/marketplace.json`, with a Markdown-only plugin at `skills/archteller/` (its references are generated from the root skill).
+- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy, published as `opencode-archteller`. The main `archteller` package does not carry it.
 - Pi package: root `package.json` with `pi.skills: ["./"]` and the `pi-package` keyword.
 - Regenerate all committed artifacts with `node scripts/package-plugins.mjs` after editing the root skill.
 
@@ -282,9 +300,9 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome; a third (`browsers`) runs it on five pages in Firefox and in WebKit. A release is a tag:
 
-1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/arch-storyboard/.claude-plugin/plugin.json`). Change every pinned `arch-storyboard@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
-2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
-3. One-time setup: put an npm token in the repository secret `NPM_TOKEN`. A granular token needs read and write access to both packages; without it the publish step fails with `E404` on `PUT`. The Claude marketplace plugin needs no publishing — it installs from this repository.
+1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/archteller/.claude-plugin/plugin.json`). Change every pinned `archteller@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
+2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`archteller`, `opencode-archteller`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
+3. One-time setup: put an npm token in the repository secret `NPM_TOKEN`. A granular token needs read and write access to both packages, and for the first release under these names the right to create them; without it the publish step fails with `E404` on `PUT`. The Claude marketplace plugin needs no publishing — it installs from this repository.
 4. The workflow can be re-run: a package version that is already on npm is skipped, and an existing GitHub release gets its notes updated.
 5. The browser and PNG tests skip themselves in the `test` and release jobs, which have no Python browser stack; the CI `verify` and `browsers` jobs check real pages on every push. Run `python3 tests/change-test.py` and `python3 scripts/verify-all.py` locally for the full gates before tagging.
 

@@ -1,0 +1,22 @@
+{
+  "name": "archteller",
+  "displayName": "ArchTeller",
+  "version": "0.1.12",
+  "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states.",
+  "author": {
+    "name": "Bassem Reda Zohdy"
+  },
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "diagram",
+    "storyboard",
+    "animation",
+    "documentation"
+  ],
+  "homepage": "https://github.com/bassemZohdy/archteller",
+  "repository": "https://github.com/bassemZohdy/archteller",
+  "documentationUrl": "https://github.com/bassemZohdy/archteller#readme",
+  "supportUrl": "https://github.com/bassemZohdy/archteller/issues",
+  "privacyPolicyUrl": "https://github.com/bassemZohdy/archteller/blob/main/PRIVACY.md"
+}

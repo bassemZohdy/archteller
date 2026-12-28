@@ -11,11 +11,11 @@ const clean = (p) => rmSync(p, { recursive: true, force: true });
 const icon = join(root, 'assets/icon.png');
 
 // Committed Claude plugin: Markdown only, so the directory accepts it from any organization. The builder
-// ships on npm (bin/arch-storyboard.mjs); the plugin's SKILL.md is authored, its references are generated.
+// ships on npm (bin/archteller.mjs); the plugin's SKILL.md is authored, its references are generated.
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-const plugin = join(root, 'skills/arch-storyboard');
-const pluginSkill = join(plugin, 'skills/arch-storyboard');
-clean(join(root, 'marketplace/plugins')); // retired: the marketplace now points at skills/arch-storyboard
+const plugin = join(root, 'skills/archteller');
+const pluginSkill = join(plugin, 'skills/archteller');
+clean(join(root, 'marketplace/plugins')); // retired: the marketplace now points at skills/archteller
 clean(join(pluginSkill, 'references'));
 clean(join(pluginSkill, 'assets'));
 mkdirSync(join(pluginSkill, 'references'), { recursive: true });
@@ -29,11 +29,12 @@ cpSync(join(root, 'assets/plugin-references'), join(pluginSkill, 'references'), 
 // The Claude plugin directory (the listing at claude.ai) reads its own copy: the plugin folder
 // plus the listing links, which that directory reads once, when a listing is created. Its references
 // name no version number (toDirectoryDoc), so a release changes only the manifest's version.
-const repo = 'https://github.com/bassemZohdy/arch-storyboard';
-const edition = join(root, 'directory/claude/arch-storyboard');
+// directory/claude/arch-storyboard is the listing under the old name (TASK-201): this script leaves it alone.
+const repo = 'https://github.com/bassemZohdy/archteller';
+const edition = join(root, 'directory/claude/archteller');
 clean(edition);
 cpSync(plugin, edition, { recursive: true });
-const editionRefs = join(edition, 'skills/arch-storyboard/references');
+const editionRefs = join(edition, 'skills/archteller/references');
 for (const f of readdirSync(editionRefs).filter((n) => n.endsWith('.md'))) {
   const doc = toDirectoryDoc(readFileSync(join(editionRefs, f), 'utf8'), version);
   if (doc.includes(version)) throw new Error(`directory edition: ${f} still names version ${version}; extend toDirectoryDoc`);

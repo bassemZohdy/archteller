@@ -11,7 +11,7 @@ import { closest } from '../scripts/unknown-fields.mjs';
 import { TEMPLATES } from '../scripts/types.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bin = join(root, 'bin/arch-storyboard.mjs');
+const bin = join(root, 'bin/archteller.mjs');
 const spec = (n = '01-monolith-to-services') => JSON.parse(readFileSync(join(root, 'examples', n, 'spec.json'), 'utf8'));
 const unknown = (s) => validate(s).filter((w) => /^unknown field/.test(w.problem));
 const warning = (s, path) => unknown(s).find((w) => w.path === path);

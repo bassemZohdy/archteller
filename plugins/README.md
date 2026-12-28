@@ -1,6 +1,6 @@
 # Provider wrappers
 
-The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies: `skills/arch-storyboard` (committed, Markdown only, for the Claude marketplace: it runs `npx arch-storyboard@1.7.0` and needs Node 22 or later), `plugins/opencode/skill/` (committed, published to npm as `opencode-arch-storyboard`; the main `arch-storyboard` package does not carry it), and `dist/` (gitignored, for local validation). Regenerate those after any root skill edit; CI fails when a committed copy has drifted. The Claude plugin's own `SKILL.md` (`skills/arch-storyboard/skills/arch-storyboard/SKILL.md`) is written by hand, because it runs the npm package where the root skill runs local scripts: change it together with the root `SKILL.md`.
+The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies: `skills/archteller` (committed, Markdown only, for the Claude marketplace: it runs `npx archteller@0.1.12` and needs Node 22 or later), `plugins/opencode/skill/` (committed, published to npm as `opencode-archteller`; the main `archteller` package does not carry it), and `dist/` (gitignored, for local validation). Regenerate those after any root skill edit; CI fails when a committed copy has drifted. The Claude plugin's own `SKILL.md` (`skills/archteller/skills/archteller/SKILL.md`) is written by hand, because it runs the npm package where the root skill runs local scripts: change it together with the root `SKILL.md`.
 
 ## Pi
 
@@ -23,25 +23,25 @@ pi list
 
 ## Claude Code
 
-`plugins/claude/.claude-plugin/plugin.json` names the plugin; `plugins/claude/skills/arch-storyboard/` contains symlinks to the root `SKILL.md`, `references/`, `scripts/` and `assets/`.
+`plugins/claude/.claude-plugin/plugin.json` names the plugin; `plugins/claude/skills/archteller/` contains symlinks to the root `SKILL.md`, `references/`, `scripts/` and `assets/`.
 
 ```bash
 claude plugin validate ./plugins/claude
 claude --plugin-dir ./plugins/claude       # one session, no global install
 ```
 
-Skills from a plugin are prefixed with the plugin name, so invoke it as `/arch-storyboard:arch-storyboard`. For the already-installed local skill (outside this plugin) the command is `/arch-storyboard`.
+Skills from a plugin are prefixed with the plugin name, so invoke it as `/archteller:archteller`. For the already-installed local skill (outside this plugin) the command is `/archteller`.
 
 ```bash
 node scripts/package-plugins.mjs
 claude plugin validate ./dist/claude-plugin
 ```
 
-The repository is public and MIT-licensed. Validate the marketplace from the repo root with `claude plugin validate .`; install with `/plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard`.
+The repository is public and MIT-licensed. Validate the marketplace from the repo root with `claude plugin validate .`; install with `/plugin install archteller --marketplace bassemZohdy/archteller`.
 
 ## OpenCode
 
-`opencode.jsonc` at the repository root loads the local plugin directory. The plugin registers `/arch-storyboard`, which prompts the agent to follow the root `SKILL.md`.
+`opencode.jsonc` at the repository root loads the local plugin directory. The plugin registers `/archteller`, which prompts the agent to follow the root `SKILL.md`.
 
 ```bash
 npm install                                  # installs @opencode/plugin for local checks
@@ -49,7 +49,7 @@ node --check plugins/opencode/index.js
 opencode                                     # project config loads ./plugins/opencode
 ```
 
-Use `/reload` after editing plugin code. OpenCode's own skill discovery is separate: the installed skill lives in `~/.config/opencode/skills/arch-storyboard`. For npm publication, `npm pack --dry-run` from `plugins/opencode` checks the self-contained package.
+Use `/reload` after editing plugin code. OpenCode's own skill discovery is separate: the installed skill lives in `~/.config/opencode/skills/archteller`. For npm publication, `npm pack --dry-run` from `plugins/opencode` checks the self-contained package.
 
 ## Adding another provider
 

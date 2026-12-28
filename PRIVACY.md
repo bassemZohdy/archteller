@@ -1,6 +1,6 @@
 # Privacy
 
-arch-storyboard collects no data. It has no server, no account, no analytics and no telemetry.
+ArchTeller collects no data. It has no server, no account, no analytics and no telemetry.
 
 ## What it does with your data
 
@@ -12,7 +12,7 @@ arch-storyboard collects no data. It has no server, no account, no analytics and
 
 ## What touches the network
 
-Only the package manager, and only when you install or first run the package: `npx` or `npm` downloads `arch-storyboard` and its one dependency, `elkjs`, from the npm registry. That download is governed by npm's own privacy terms. The plugin asks you before it downloads anything.
+Only the package manager, and only when you install or first run the package: `npx` or `npm` downloads `archteller` and its one dependency, `elkjs`, from the npm registry. That download is governed by npm's own privacy terms. The plugin asks you before it downloads anything.
 
 ## Personal data
 
@@ -20,4 +20,4 @@ The plugin does not look for, read or keep personal data. It reads only the spec
 
 ## Contact
 
-Questions or concerns: open an issue at https://github.com/bassemZohdy/arch-storyboard/issues
+Questions or concerns: open an issue at https://github.com/bassemZohdy/archteller/issues

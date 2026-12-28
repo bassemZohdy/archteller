@@ -9,9 +9,9 @@ import { root } from './helpers-browser.mjs';
 
 export const testsDir = join(root, 'tests');
 
-// The first interpreter that imports every module wins: ARCH_STORYBOARD_PYTHON, then python3, then python.
+// The first interpreter that imports every module wins: ARCHTELLER_PYTHON, then python3, then python.
 // A program that does not exist simply fails the probe and the next one is tried.
-export const findPython = (modules) => [process.env.ARCH_STORYBOARD_PYTHON, 'python3', 'python']
+export const findPython = (modules) => [process.env.ARCHTELLER_PYTHON, 'python3', 'python']
   .filter(Boolean)
   .find((py) => spawnSync(py, ['-c', `import ${modules.join(', ')}`], { stdio: 'ignore' }).status === 0) ?? null;
 
@@ -19,8 +19,8 @@ export const findPython = (modules) => [process.env.ARCH_STORYBOARD_PYTHON, 'pyt
 // the modules or the source exits 3 (no browser); the caller must `return` on null. Any other non-zero exit fails the test.
 export const runPython = (t, { modules, source, args = [] }) => {
   const py = findPython(modules);
-  // ARCH_STORYBOARD_REQUIRE_BROWSER (set by CI's browsers job) turns a missing interpreter into a failure, not a skip (TASK-185).
-  if (!py && process.env.ARCH_STORYBOARD_REQUIRE_BROWSER) assert.fail(`python with ${modules.join(', ')} is required here`);
+  // ARCHTELLER_REQUIRE_BROWSER (set by CI's browsers job) turns a missing interpreter into a failure, not a skip (TASK-185).
+  if (!py && process.env.ARCHTELLER_REQUIRE_BROWSER) assert.fail(`python with ${modules.join(', ')} is required here`);
   if (!py) { t.skip('python deps missing'); return null; }
   const file = join(mkdtempSync(join(tmpdir(), 'asb-py-')), 'check.py');
   writeFileSync(file, source);

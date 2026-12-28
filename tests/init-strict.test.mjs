@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bin = (...a) => spawnSync(process.execPath, [join(root, 'bin/arch-storyboard.mjs'), ...a], { encoding: 'utf8' });
+const bin = (...a) => spawnSync(process.execPath, [join(root, 'bin/archteller.mjs'), ...a], { encoding: 'utf8' });
 const tmp = () => mkdtempSync(join(tmpdir(), 'asb-i-'));
 
 for (const t of ['architecture', 'streaming', 'flow', 'state', 'sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment', 'tree', 'mindmap', 'stories']) {
@@ -42,7 +42,7 @@ test('TASK-180 scripts/init.mjs treats a flag as the output name: usage, exit 2,
   for (const flag of ['--help', '-h', '--force']) {
     const r = spawnSync(process.execPath, [join(root, 'scripts/init.mjs'), 'c4', flag], { encoding: 'utf8', cwd });
     assert.equal(r.status, 2, flag);
-    assert.match(r.stderr, /^Usage: arch-storyboard init </, flag);
+    assert.match(r.stderr, /^Usage: archteller init </, flag);
     assert.deepEqual(readdirSync(cwd), [], flag);
   }
 });

@@ -6,7 +6,7 @@ import { dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const pluginDir = join(root, 'skills/arch-storyboard');
+const pluginDir = join(root, 'skills/archteller');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const p = join(dir, name);
@@ -19,7 +19,7 @@ const ALLOWED = new Set(['.md', '.json', '.png', '.txt']);
 const FORBIDDEN_NAMES = new Set(['package.json', 'package-lock.json', 'requirements.txt', 'pnpm-workspace.yaml']);
 
 test('FEAT-002.1 the plugin folder exists', () => {
-  assert.ok(existsSync(pluginDir), 'skills/arch-storyboard is missing');
+  assert.ok(existsSync(pluginDir), 'skills/archteller is missing');
 });
 
 test('FEAT-002.1 only .md, .json, .png or .txt files, no package manager files', () => {
@@ -42,26 +42,26 @@ test('FEAT-002.1 .claude-plugin holds only plugin.json and the icon', () => {
 
 test('FEAT-002.1 plugin.json names the plugin at the package version', () => {
   const plugin = JSON.parse(readFileSync(join(pluginDir, '.claude-plugin/plugin.json'), 'utf8'));
-  assert.equal(plugin.name, 'arch-storyboard');
+  assert.equal(plugin.name, 'archteller');
   assert.equal(plugin.version, pkg.version);
   assert.equal(plugin.license, 'MIT');
   assert.ok(plugin.description && plugin.description.length > 20, 'description missing');
   assert.ok(plugin.author?.name, 'author.name missing');
 });
 
-test('FEAT-002.1 the marketplace points at skills/arch-storyboard', () => {
+test('FEAT-002.1 the marketplace points at skills/archteller', () => {
   const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
   assert.equal(market.plugins.length, 1);
-  assert.equal(market.plugins[0].name, 'arch-storyboard');
-  assert.equal(market.plugins[0].source, './skills/arch-storyboard');
+  assert.equal(market.plugins[0].name, 'archteller');
+  assert.equal(market.plugins[0].source, './skills/archteller');
 });
 
 // FEAT-002.2: the skill runs the tool through a pinned npx and asks before downloading.
-const skillPath = join(pluginDir, 'skills/arch-storyboard/SKILL.md');
+const skillPath = join(pluginDir, 'skills/archteller/SKILL.md');
 const skillOnly = () => readFileSync(skillPath, 'utf8');
 // The skill reads as one text: SKILL.md plus its two plugin-only chapters.
 const skillText = () => ['SKILL.md', 'references/running.md', 'references/workflow.md']
-  .map((f) => readFileSync(join(pluginDir, 'skills/arch-storyboard', f), 'utf8')).join('\n');
+  .map((f) => readFileSync(join(pluginDir, 'skills/archteller', f), 'utf8')).join('\n');
 const frontmatter = (text) => {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(m, 'SKILL.md has no frontmatter');
@@ -70,7 +70,7 @@ const frontmatter = (text) => {
 
 test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', () => {
   const fm = frontmatter(skillOnly());
-  assert.equal(fm.name, 'arch-storyboard');
+  assert.equal(fm.name, 'archteller');
   assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
   assert.match(fm.compatibility, /Node 22/); // the same minimum as `engines` in package.json
   assert.match(fm.compatibility, /package runner/);
@@ -79,7 +79,7 @@ test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', 
 test('FEAT-002.2 the skill pins the package.json version in words', () => {
   const text = skillText();
   assert.ok(text.includes(`exactly version ${pkg.version}`), 'the exact version pin is missing');
-  assert.doesNotMatch(text, /arch-storyboard@/, 'a package spec with an at sign reads as an address to the directory check');
+  assert.doesNotMatch(text, /archteller@/, 'a package spec with an at sign reads as an address to the directory check');
   assert.doesNotMatch(text, /npx|npm /, 'the directory text check flags package-manager names');
 });
 
@@ -95,7 +95,7 @@ test('FEAT-002.2 it names no scripts/ path the plugin does not ship', () => {
 });
 
 // FEAT-002.3: references are generated from the root skill, never hand-copied, so the plugin cannot drift.
-const refsDir = join(pluginDir, 'skills/arch-storyboard/references');
+const refsDir = join(pluginDir, 'skills/archteller/references');
 const rootRefs = existsSync(join(root, 'references')) ? readdirSync(join(root, 'references')).filter((f) => f.endsWith('.md')) : [];
 const toPluginDoc = async (text) => (await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href)).toPluginDoc(text, pkg.version);
 
@@ -111,20 +111,20 @@ test('FEAT-002.3 the plugin references name no scripts/ path and run through the
   const all = rootRefs.map((f) => readFileSync(join(refsDir, f), 'utf8')).join('\n');
   assert.doesNotMatch(all, /scripts\//);
   assert.doesNotMatch(all, /python3 verify/);
-  assert.ok(all.includes(`arch-storyboard@${pkg.version} build`), 'pinned build command missing');
+  assert.ok(all.includes(`archteller@${pkg.version} build`), 'pinned build command missing');
   assert.doesNotMatch(all, /npx|npm install/);
 });
 
 test('FEAT-002.3 assets/icons.txt is copied for the icon names the references cite', () => {
-  const copy = join(pluginDir, 'skills/arch-storyboard/assets/icons.txt');
+  const copy = join(pluginDir, 'skills/archteller/assets/icons.txt');
   assert.equal(readFileSync(copy, 'utf8'), readFileSync(join(root, 'assets/icons.txt'), 'utf8'));
 });
 
 test('FEAT-002.3 every file SKILL.md points at exists', () => {
-  const text = readFileSync(join(pluginDir, 'skills/arch-storyboard/SKILL.md'), 'utf8');
+  const text = readFileSync(join(pluginDir, 'skills/archteller/SKILL.md'), 'utf8');
   const refs = [...text.matchAll(/`(references\/[\w.-]+\.md)`/g)].map((m) => m[1]);
   assert.ok(refs.length >= 4, 'SKILL.md should list the four references');
-  for (const ref of refs) assert.ok(existsSync(join(pluginDir, 'skills/arch-storyboard', ref)), `${ref} missing`);
+  for (const ref of refs) assert.ok(existsSync(join(pluginDir, 'skills/archteller', ref)), `${ref} missing`);
 });
 
 test('FEAT-002.3 the stale marketplace/plugins copy is gone', () => {
@@ -139,14 +139,14 @@ test('TASK-003 README and plugins/README name the pinned npx, the plugin path an
   const node = pkg.engines.node.match(/\d+/)[0];
   for (const p of ['README.md', 'plugins/README.md']) {
     const text = doc(p);
-    assert.ok(text.includes(`npx arch-storyboard@${pkg.version}`), `${p}: pinned npx call missing`);
-    assert.ok(text.includes('skills/arch-storyboard'), `${p}: plugin path missing`);
+    assert.ok(text.includes(`npx archteller@${pkg.version}`), `${p}: pinned npx call missing`);
+    assert.ok(text.includes('skills/archteller'), `${p}: plugin path missing`);
     assert.ok(text.includes(`Node ${node} or later`), `${p}: Node requirement missing`);
   }
 });
 
 test('TASK-003 README has the marketplace install line', () => {
-  assert.ok(doc('README.md').includes('/plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard'));
+  assert.ok(doc('README.md').includes('/plugin install archteller --marketplace bassemZohdy/archteller'));
 });
 
 test('TASK-003 no README still points at the retired marketplace/plugins copy', () => {
@@ -164,13 +164,23 @@ test('the OpenCode skill copy is byte-identical to the root skill', () => {
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
 });
 
+// TASK-201: installs of the old name move to the new one, and the live listing of the old name keeps its own folder.
+test('the marketplace renames the old plugin, and the folder of the old listing keeps its name and version', () => {
+  const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
+  assert.equal(market.name, 'archteller');
+  assert.deepEqual(market.renames, { 'arch-storyboard': 'archteller' });
+  const old = JSON.parse(readFileSync(join(root, 'directory/claude/arch-storyboard/.claude-plugin/plugin.json'), 'utf8'));
+  assert.equal(old.name, 'arch-storyboard');
+  assert.equal(old.version, '1.7.0');
+});
+
 test('the Claude directory edition is the plugin folder plus the listing links, with no version in its text', async () => {
-  const edition = join(root, 'directory/claude/arch-storyboard');
+  const edition = join(root, 'directory/claude/archteller');
   const files = (base) => walk(base).map((p) => relative(base, p).split(sep).join('/')).sort();
   assert.deepEqual(files(edition), files(pluginDir), 'different files: run node scripts/package-plugins.mjs');
   const manifest = '.claude-plugin/plugin.json';
   const { toDirectoryDoc } = await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href);
-  const isRef = (f) => f.startsWith('skills/arch-storyboard/references/') && f.endsWith('.md');
+  const isRef = (f) => f.startsWith('skills/archteller/references/') && f.endsWith('.md');
   // Text is compared with LF line endings (a Windows checkout may hold CRLF); the PNG is compared byte for byte.
   const comparable = (f, buf) => (f.endsWith('.png') ? buf : Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n')));
   const expected = (f) => comparable(f, isRef(f) ? Buffer.from(toDirectoryDoc(readFileSync(join(pluginDir, f), 'utf8'), pkg.version)) : readFileSync(join(pluginDir, f)));
@@ -181,5 +191,5 @@ test('the Claude directory edition is the plugin folder plus the listing links, 
   assert.deepEqual(naming, [], 'the directory edition names the version outside its manifest');
   const { homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl, ...rest } = JSON.parse(readFileSync(join(edition, manifest), 'utf8'));
   assert.deepEqual(rest, JSON.parse(readFileSync(join(pluginDir, manifest), 'utf8')));
-  for (const link of [homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl]) assert.match(link, /^https:\/\/github\.com\/bassemZohdy\/arch-storyboard/);
+  for (const link of [homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl]) assert.match(link, /^https:\/\/github\.com\/bassemZohdy\/archteller/);
 });

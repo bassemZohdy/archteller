@@ -1,12 +1,12 @@
 // The Claude plugin ships Markdown only; its copy of the reference docs calls the npm package, not repo scripts.
 const rules = (version) => {
-  const npx = `arch-storyboard@${version}`;
+  const npx = `archteller@${version}`;
   return [
     [/^npm install[^\n]*\n/gm, ''],
     [/node scripts\/validate\.mjs\s+examples\/01-monolith-to-services\/spec\.json/g, `${npx} validate spec.json`],
     [/node scripts\/build\.mjs\s+examples\/01-monolith-to-services\/spec\.json examples\/01-monolith-to-services/g, `${npx} build spec.json out/`],
     [/python3 scripts\/verify\.py examples\/01-monolith-to-services\/spec\.json examples\/01-monolith-to-services --shots examples\/01-monolith-to-services\/screenshots/g, `${npx} verify spec.json out/ --shots shots/`],
-    [/`node scripts\/build\.mjs`/g, '`arch-storyboard build`'],
+    [/`node scripts\/build\.mjs`/g, '`archteller build`'],
     [/`verify\.py` needs/g, '`verify` needs'],
     [/`scripts\/metrics\.mjs`/g, 'its text-metrics module'],
     [/`scripts\/validate\.mjs`/g, 'the packaged validator'],
@@ -25,7 +25,7 @@ export const toDirectoryDoc = (input, version) => {
   const text = toLf(input);
   const v = version.replace(/[.+]/g, '\\$&');
   const out = text
-    .replace(new RegExp(`arch-storyboard@${v}`, 'g'), 'arch-storyboard@VERSION')
+    .replace(new RegExp(`archteller@${v}`, 'g'), 'archteller@VERSION')
     .replace(new RegExp(`exactly version ${v}\\b`, 'g'), "exactly this plugin's version")
     .replace(new RegExp(`version ${v} of the package`, 'g'), "this plugin's version of the package")
     .replace(new RegExp(`\`${v}\``, 'g'), "this plugin's version");

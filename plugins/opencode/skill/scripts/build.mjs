@@ -30,7 +30,7 @@ const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // With --json the verdict is printed instead.
 process.on('uncaughtException', (e) => { if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(expected(e) ? e.message : e.stack); process.exit(1); });
 if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
-  const usage = 'Usage: arch-storyboard build <spec.json|architecture.json|timeline.json> <out-dir> [--json] [--features 3d,voice]';
+  const usage = 'Usage: archteller build <spec.json|architecture.json|timeline.json> <out-dir> [--json] [--features 3d,voice]';
   if (json) console.log(JSON.stringify(failure(new Error(usage))));
   else console.error(usage);
   process.exit(2);

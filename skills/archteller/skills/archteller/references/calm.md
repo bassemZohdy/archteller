@@ -1,14 +1,14 @@
 # CALM files as the source of a diagram
 
-Read this when the user has an architecture in CALM, the Common Architecture Language Model of FINOS (<https://calm.finos.org/reference/>), or asks for one. A CALM file says what the architecture is. arch-storyboard plays its flows as stories.
+Read this when the user has an architecture in CALM, the Common Architecture Language Model of FINOS (<https://calm.finos.org/reference/>), or asks for one. A CALM file says what the architecture is. ArchTeller plays its flows as stories.
 
 ## From a CALM file alone
 
 `validate`, `build`, `export`, `verify` and `diff` take the CALM file where they take a spec (`fmt` does not: it would rewrite the file):
 
 ```bash
-arch-storyboard validate shop.architecture.json
-arch-storyboard build shop.architecture.json out/
+archteller validate shop.architecture.json
+archteller build shop.architecture.json out/
 ```
 
 | CALM | Diagram |
@@ -31,7 +31,7 @@ The build places the cards. Nothing else is needed.
 A CALM timeline lists versions of one architecture, its moments, in order. Pass the timeline file itself, as the architecture:
 
 ```bash
-arch-storyboard build calm.timeline.json out/
+archteller build calm.timeline.json out/
 ```
 
 Each moment is one step. Every part of every moment is drawn in its place, so the eye finds what changed:
@@ -157,6 +157,6 @@ When the question is who calls whom and in what order, set `diagram` in the seco
 
 ## What to check with whom
 
-- `calm validate` checks the rules of CALM, and rules of an organisation belong in a CALM standard or pattern. Suggest running it first; arch-storyboard does not replace it.
-- `arch-storyboard validate` checks what is drawn. A problem in the CALM file is reported with that file's name and path; later messages name parts by their id, `$.nodes["payments"].title`.
+- `calm validate` checks the rules of CALM, and rules of an organisation belong in a CALM standard or pattern. Suggest running it first; ArchTeller does not replace it.
+- `archteller validate` checks what is drawn. A problem in the CALM file is reported with that file's name and path; later messages name parts by their id, `$.nodes["payments"].title`.
 - Nothing about hosts, ports, users, controls or metadata goes into the page. The names and descriptions do: read them before the page is shared.

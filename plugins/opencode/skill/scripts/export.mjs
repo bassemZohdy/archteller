@@ -180,7 +180,7 @@ export function pruneStale(outDir, count) {
 
 // The baked data of a spec: the build runs into a temporary folder, which is removed again.
 export function bakeSpec(specPath) {
-  const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-export-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'archteller-export-'));
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
     if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }

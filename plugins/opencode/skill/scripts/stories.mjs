@@ -220,7 +220,7 @@ export function storyAlone(s) {
 // The fix the build gives when a picture with stories is too large: name the story to drop or split.
 export function tooLargeFix(s) {
   // A picture from a CALM file (TASK-186.3): the second file decides which parts are drawn, or it holds fewer stories or transitions.
-  const mark = s[Symbol.for('arch-storyboard.calm')];
+  const mark = s[Symbol.for('archteller.calm')];
   if (mark?.timeline) return 'use fewer moments in the timeline file, or build the architecture of one version alone (references/calm.md)';
   if (mark?.unusedDrawn) return 'set "parts": "used" in a second file (references/calm.md), so that the parts no step plays are left out';
   if (mark) return 'use fewer stories, or fewer transitions in a second file';

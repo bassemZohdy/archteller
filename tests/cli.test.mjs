@@ -1,4 +1,4 @@
-// FEAT-001.1 / FEAT-001.2: the arch-storyboard bin dispatcher.
+// FEAT-001.1 / FEAT-001.2: the archteller bin dispatcher.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bin = join(root, 'bin/arch-storyboard.mjs');
+const bin = join(root, 'bin/archteller.mjs');
 const cityAgent = join(root, 'examples/04-smart-city-agent/spec.json');
 const run = (args, opts = {}) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', ...opts });
 
@@ -37,14 +37,14 @@ test('FEAT-001.1 a bad spec exits non-zero and names the path', () => {
 test('FEAT-001.1 an unknown subcommand exits non-zero with usage', () => {
   const r = run(['frobnicate']);
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /Usage: arch-storyboard/);
+  assert.match(r.stderr, /Usage: archteller/);
 });
 
 test('FEAT-001.1 validate and build without a spec path exit non-zero', () => {
   for (const cmd of ['validate', 'build']) {
     const r = run([cmd]);
     assert.notEqual(r.status, 0, cmd);
-    assert.match(r.stderr, /Usage: arch-storyboard/);
+    assert.match(r.stderr, /Usage: archteller/);
   }
 });
 
@@ -96,7 +96,7 @@ test('FEAT-004.3 export writes one SVG per step', () => {
 test('FEAT-004.3 export without arguments exits non-zero with usage', () => {
   const r = run(['export']);
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /Usage: arch-storyboard/);
+  assert.match(r.stderr, /Usage: archteller/);
 });
 
 test('FEAT-004.3 export --png without python exits non-zero naming what to install, keeping the SVGs', () => {
@@ -196,7 +196,7 @@ for (const name of helpCommands) {
     for (const args of [[name, '--help'], [name, 'x', '-h'], [name, 'x', 'y', '--help']]) {
       const r = run(args, { cwd });
       assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`);
-      assert.match(r.stdout, new RegExp(`^Usage: arch-storyboard ${name}( |\\n|$)`), args.join(' '));
+      assert.match(r.stdout, new RegExp(`^Usage: archteller ${name}( |\\n|$)`), args.join(' '));
       assert.equal(r.stderr, '', args.join(' '));
       assert.deepEqual(readdirSync(cwd), [], `${args.join(' ')} wrote a file`);
     }
@@ -206,7 +206,7 @@ test('TASK-180 export --png --profile document --help prints export usage and is
   const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
   const r = run(['export', cityAgent, 'out', '--png', '--profile', 'document', '--help'], { cwd });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^Usage: arch-storyboard export /);
+  assert.match(r.stdout, /^Usage: archteller export /);
   assert.equal(r.stderr, '');
   assert.deepEqual(readdirSync(cwd), []);
 });
@@ -215,7 +215,7 @@ test('TASK-180 init c4 --help and init c4 -h do not write a file named after the
   for (const flag of ['--help', '-h']) {
     const r = run(['init', 'c4', flag], { cwd });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Usage: arch-storyboard init /);
+    assert.match(r.stdout, /^Usage: archteller init /);
   }
   assert.deepEqual(readdirSync(cwd), []);
 });
@@ -223,7 +223,7 @@ test('TASK-180 init c4 --force through the CLI exits 2 and writes nothing', () =
   const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
   const r = run(['init', 'c4', '--force'], { cwd });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /Usage: arch-storyboard init/);
+  assert.match(r.stderr, /Usage: archteller init/);
   assert.deepEqual(readdirSync(cwd), []);
 });
 test('TASK-180 verify -h goes to the script parser like --help', { skip: !pythonHasDeps() && 'python deps missing' }, () => {

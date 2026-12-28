@@ -1,13 +1,13 @@
 ---
-name: arch-storyboard
+name: archteller
 description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target, C4 levels, or straight from a FINOS CALM file), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
 license: MIT
 compatibility: Requires Node 22 or later, with its package runner. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
 ---
 
-# arch-storyboard
+# ArchTeller
 
-One HTML file, no network, no runtime libraries. The `arch-storyboard` package runs ELK once at build time; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
+One HTML file, no network, no runtime libraries. The `archteller` package runs ELK once at build time; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
 
 ## When to use / not use
 - Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts; a process or activity flow, a state machine, a call sequence or a project timeline told in steps; a data model, a class model, a swimlane process, a deployment view, a tree or a mind map built up step by step.
