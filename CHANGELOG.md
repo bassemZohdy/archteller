@@ -7,12 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-28
+
 arch-storyboard is now **ArchTeller**. The version goes from 1.7.0 to 0.1.12 on purpose: the project is still under development, and this is its twelfth release. The upgrade steps are in the README, under "Upgrade from arch-storyboard".
 
 ### Changed
 
 - **TASK-200** — **Breaking:** the npm package and its command are `archteller`, and `ARCHTELLER_PYTHON` replaces `ARCH_STORYBOARD_PYTHON`. The old names have no fallback. The spec format does not change, and every example builds to the same page as before.
 - **TASK-201** — **Breaking:** the skill, the Claude Code plugin and its marketplace are `archteller`, and the OpenCode package is `opencode-archteller`. An install from this repository's marketplace moves to the new name after a marketplace update.
+- **TASK-202** — The docs and the gallery carry the new name, and the README has the upgrade steps.
+- **TASK-204** — The GitHub repository is `bassemZohdy/archteller`; the old address redirects.
+- **TASK-198** — The decisions behind the rename are in `docs/plans/TASK-198-archteller-rename.md`.
 
 ### Removed
 
