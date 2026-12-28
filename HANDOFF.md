@@ -7,6 +7,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
 - Last published: 1.7.0 on 2026-12-26 (tag `v1.7.0`, commit `b42a49d`, `arch-storyboard@1.7.0` and `opencode-arch-storyboard@1.7.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
+- The new name is ArchTeller, chosen on 2026-12-27. Nothing has been renamed yet, and nothing of it goes to `main` before the directory appeal is answered. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); the tasks are TASK-198 to TASK-209 in `TODO.md`.
 
 ## Claude plugin directory
 
