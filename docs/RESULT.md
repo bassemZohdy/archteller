@@ -31,7 +31,7 @@ Thirty-eight examples (45 before; twelve that repeated others left and five came
 | 27-command-undo | Class | 81.8 KB | 41.8 s | fit | 12 px | 0 px | 0.0 |
 | 31-pull-request-review | Swimlane | 76.0 KB | 59.9 s | fit | 12 px | 0 px | 0.0 |
 | 33-conference-plan | Timeline | 80.2 KB | 53.4 s | fit | 12 px | 0 px | 0.0 |
-| 34-library-classes | Class | 83.4 KB | 84.0 s | fit | 12 px | 0 px | 0.0 |
+| 34-library-classes | Class | 83.3 KB | 73.4 s | fit | 12 px | 0 px | 0.0 |
 | 35-data-platform | Architecture | 85.9 KB | 46.4 s | natural size | 12 px | 0 px | 0.0 |
 | 37-retail-schema | Entity | 85.0 KB | 53.1 s | fit | 12 px | 0 px | 0.0 |
 | 39-download-states | State machine | 84.0 KB | 52.6 s | natural size | 12 px | 0 px | 0.0 |

@@ -128,22 +128,17 @@
       ]
     },
     {
-      "id": "state",
+      "id": "genre",
       "kind": "cls",
-      "title": "LoanState",
+      "title": "Genre",
       "sub": [],
       "attributes": [
-        "OPEN",
-        "LATE",
-        "CLOSED"
+        "NOVEL",
+        "HISTORY",
+        "POETRY"
       ],
       "methods": [],
-      "stereotype": "enum",
-      "from": 2,
-      "newAt": 2,
-      "ghost": [
-        1
-      ]
+      "stereotype": "enum"
     }
   ],
   "links": [
@@ -212,14 +207,10 @@
       ]
     },
     {
-      "id": "l_st",
-      "from": "loan",
-      "to": "state",
-      "rel": "dependency",
-      "from_step": 2,
-      "ghost": [
-        1
-      ]
+      "id": "b_g",
+      "from": "book",
+      "to": "genre",
+      "rel": "dependency"
     }
   ],
   "steps": [

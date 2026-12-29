@@ -1,8 +1,8 @@
 {
-  "label": "34-library-classes",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 83.4,
+  "html_kb": 83.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,21 +24,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01282
+    "resume_diff": 0.01104
   },
   "durations": [
-    31.165,
-    39.553,
-    13.285
+    17.69,
+    40.36,
+    15.36
   ],
   "loop": {
-    "sum_1x_s": 84.0,
-    "measured_8x_to_1x_s": 84.3,
+    "sum_1x_s": 73.4,
+    "measured_8x_to_1x_s": 74.2,
     "in_45_90": true,
     "per_step_s": [
-      31.2,
-      39.6,
-      13.3
+      17.7,
+      40.4,
+      15.4
     ]
   },
   "boundaries": {
@@ -58,7 +58,7 @@
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 892,
+      "chars": 884,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -66,7 +66,7 @@
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 892,
+      "chars": 884,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -85,16 +85,16 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.25,
+    "baked_scale": 1.11,
     "readable_natural": {
-      "chars": 882,
+      "chars": 874,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 47
     },
     "readable_fit": {
-      "chars": 891,
+      "chars": 883,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -105,7 +105,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.8,
+      "mean_grey": 243.4,
       "controls": {
         "back": 215.4,
         "pp": 221.0,
@@ -120,7 +120,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.9,
+      "mean_grey": 22.1,
       "controls": {
         "back": 62.0,
         "pp": 57.3,
@@ -141,19 +141,19 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "1f70c5b9de34",
+    "original": "cbd68f6b3db8",
     "rebuilds": [
-      "1f70c5b9de34",
-      "1f70c5b9de34"
+      "cbd68f6b3db8",
+      "cbd68f6b3db8"
     ],
     "identical": true
   },
   "failed": [],
   "ok": true,
   "layout": {
-    "crossings": 2,
+    "crossings": 0,
     "againstFlow": 2,
-    "bends": 18,
+    "bends": 16,
     "groupPass": 0
   }
 }
