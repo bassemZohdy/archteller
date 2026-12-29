@@ -3,7 +3,8 @@
 #    both npm packages (archteller and opencode-archteller) are staged, and the GitHub release is written as a draft.
 #    Nobody can install a staged version, and a draft shows only to people who can write to this repository.
 # 2. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages.
-# 3. Once an hour the finish job looks for drafts whose two packages are both on npm, and publishes them as latest.
+# 3. The finish job looks for drafts whose two packages are both on npm, and publishes them as latest. It is set to run every
+#    hour, but GitHub can start it many hours late; Run workflow with the tag does it at once.
 # To repeat a step, push the tag by hand or use Run workflow, from main, with an existing tag: what is on npm or staged is
 # skipped. A run by hand reads this file from main and the packages from the tag, so a fix here needs no new tag.
 # Requires the NPM_TOKEN secret: a granular npm token that may write both packages; staging is all it needs to be allowed.
@@ -136,7 +137,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # Every hour, and at the end of every other run.
+  # On the schedule, and at the end of every other run.
   finish:
     needs: [plan, stage]
     if: ${{ !failure() && !cancelled() }}

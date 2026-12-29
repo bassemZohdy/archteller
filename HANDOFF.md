@@ -2,12 +2,12 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-27)
+## State (2026-12-29)
 
 - What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
-- Last published: 1.7.0 on 2026-12-26 (tag `v1.7.0`, commit `b42a49d`, `arch-storyboard@1.7.0` and `opencode-arch-storyboard@1.7.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
+- Last published: 0.1.12 on 2026-12-29 (tag `v0.1.12`, commit `b716a51`; `archteller@0.1.12` and `opencode-archteller@0.1.12` on npm, GitHub release with notes from the changelog). It was staged by hand from `main`, so npm's provenance names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
-- The new name is ArchTeller, chosen on 2026-12-27. The GitHub repository was renamed to `archteller` on 2026-12-28 (TASK-204), before the rest; the old address still works, git and marketplace installs included, as long as no repository with the old name is created again. What the rename does to the live directory listing is not known yet (TASK-199), so look at the listing in the portal. The package, command, skill, plugins, docs and workflows carry the new name since the branch of TASK-200 to TASK-203, at version 0.1.12, which is not on npm yet. Until it is, the plugin from our marketplace and every `npx archteller@0.1.12` in the docs point at a package that does not exist, so release (TASK-205) right after that branch is merged. The tag `v0.1.12` was pushed on 2026-12-28, but its three runs published nothing: npm refused the old token, then asked for a one-time password. Since then releases are staged (steps 5 to 7 of "Releasing"), so 0.1.12 goes out by running the workflow from `main` with that tag; do not move the tag. Decided on 2026-12-28: the first release under it is 0.1.12, the old command is dropped, and the plugin directory gets a new submission while the old listing stays live. The rename does not wait for the appeal below, which a push to `main` may close. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); the tasks are TASK-199 to TASK-209 in `TODO.md`.
+- The new name is ArchTeller, chosen on 2026-12-27. The GitHub repository was renamed to `archteller` on 2026-12-28 (TASK-204), before the rest; the old address still works, git and marketplace installs included, as long as no repository with the old name is created again. What the rename does to the live directory listing is not known yet (TASK-199), so look at the listing in the portal. The package, command, skill, plugins, docs and workflows carry the new name since 0.1.12. Decided on 2026-12-28: the first release under it is 0.1.12, the old command is dropped, and the plugin directory gets a new submission while the old listing stays live. The rename does not wait for the appeal below, which a push to `main` may close. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); the open tasks are in `TODO.md`.
 
 ## Claude plugin directory
 
@@ -21,7 +21,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open, without a reply, on 2026-12-27). `NPM_TOKEN` is a token that may only stage, by the maintainer's choice (2026-12-28): do not ask for one that bypasses 2FA. TASK-203 is open until a run has shown that it can stage both new packages.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open, without a reply, on 2026-12-27). `NPM_TOKEN` is a token that may only stage, by the maintainer's choice (2026-12-28): do not ask for one that bypasses 2FA. It can stage new packages too (0.1.12 was the first).
 
 ## Working rules
 
@@ -65,7 +65,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 4. When the look of the pages changed since the last release, renew the pictures: `sh scripts/gifs-all.sh` for every `animation.gif` (about 10 minutes and 15 MB), `python3 scripts/verify.py examples/NN-name/spec.json examples/NN-name --shots examples/NN-name/screenshots` for the screenshots, and measure `docs/RESULT.md` again.
 5. Open a pull request, wait for green CI and merge it. **Merging a new version to `main` starts its release:** the workflow tests, tags the commit, stages both packages on npm with provenance and writes the GitHub release as a draft. It fails when the version has no dated section in `CHANGELOG.md`. Do not push the tag by hand.
 6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages.
-7. Nothing: within about an hour the workflow finds both packages on npm and publishes the draft as the latest release. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the hourly check after 60 days without activity in the repository; turn it on again on the workflow's page.
+7. Nothing: a scheduled check finds both packages on npm and publishes the draft as the latest release. It is set to run every hour, but GitHub starts it far less often (once in the first 12 hours, 2026-12-28), so this can take many hours; the packages can be installed before that. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the scheduled check after 60 days without activity in the repository; turn it on again on the workflow's page.
 
 ## Gotchas
 

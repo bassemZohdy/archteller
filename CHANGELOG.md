@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **TASK-203** — Releases are staged on npm and go out when the maintainer approves them. A new version on `main` starts its release, and a scheduled check publishes the GitHub release afterwards.
+- **TASK-205** — 0.1.12 is on npm as `archteller` and `opencode-archteller`, the first release under the new names.
+
 ## [0.1.12] - 2026-12-28
 
 arch-storyboard is now **ArchTeller**. The version goes from 1.7.0 to 0.1.12 on purpose: the project is still under development, and this is its twelfth release. The upgrade steps are in the README, under "Upgrade from arch-storyboard".
