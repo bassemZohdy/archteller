@@ -37,7 +37,22 @@
       "items": {
         "enum": ["3d", "voice"]
       },
-      "description": "Optional page features. voice adds a Voice button that speaks each step with the browser's local voices. 3d adds a 3D view button, for layered and deployment diagrams only. Each adds its code to the page only when listed here, or given to build with --features."
+      "description": "Optional page features. voice adds a Voice button that speaks each step with the browser's local voices. 3d adds a three-dimensional diagram of its own, which the page opens in, for layered and deployment diagrams only. Each adds its code to the page only when listed here, or given to build with --features."
+    },
+    "floors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["title", "nodes"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string" },
+          "nodes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      },
+      "description": "The floors of the 3D diagram, the top one first, each with a title and the ids of its parts; every part stands on one floor. Left out, the build makes the floors from the flow. The flat diagram ignores it."
     },
     "diagram": {
       "enum": [

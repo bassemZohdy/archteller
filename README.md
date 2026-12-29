@@ -56,7 +56,7 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. Hosts, ports, controls and metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
+Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own). Hosts, ports, controls and other metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
 
 One flow can also be drawn as a sequence diagram, who calls whom and in what order: write `"diagram": "sequence"` in the second file.
 
@@ -185,7 +185,7 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | `r` | the route of the step in words |
 | `l` | loop on or off |
 | `v` | voice on or off (a page with the `voice` feature) |
-| `3` | 3D view on or off (a page with the `3d` feature) |
+| `3` | 3D or flat diagram (a page with the `3d` feature) |
 | `t` | light or dark |
 | Escape | close the side panel |
 
@@ -193,7 +193,9 @@ Click a card, or focus it and press Enter or Space, to open its panel: what the 
 
 The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
 
-Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a 3D view button (layered and deployment diagrams): the same layout turned and tilted, its cards raised as slabs; off on load, key `3`.
+Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a second, three-dimensional diagram (layered and deployment diagrams), and the page opens in it. It is a stack: the flow goes down through floors such as Channels, Services and Data, boundaries are boxes on the floors, and each part is a solid of its kind (server racks, database drums, queue pipes, screens, people, robots). Name the floors with `floors` in the spec, or let the build make them. The **2D view** button, key `3` or `?view=2d` shows the flat diagram. Exports show the flat one; `gif.py --view 3d` records the 3D one.
+
+![The 3D diagram: a stack of floors with boxes on them](docs/images/3d-stack.png)
 
 A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a step in the checklist, then Space or Enter to jump to it. The screen-reader outline identifies dimmed previews and collapsed boundaries and omits their hidden contents. With looping off, Play restarts a finished story from step 1.
 

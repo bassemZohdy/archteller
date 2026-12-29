@@ -550,7 +550,7 @@ with sync_playwright() as p:
     pg.goto(Path(sys.argv[1]).as_uri(), wait_until='load')
     pg.wait_for_timeout(1500)
     options = pg.eval_on_selector_all('#story option', 'els => els.map((o) => o.textContent)')
-    assert len(options) == 3, options
+    assert options[0] == 'None (all wires)' and len(options) == 4, options
     groups = pg.eval_on_selector_all('#story optgroup', 'els => els.map((o) => o.label)')
     assert sorted(groups) == ['A normal day', 'When something fails'], groups
     pg.goto(Path(sys.argv[1]).as_uri() + '?story=place-an-order&step=2', wait_until='load')

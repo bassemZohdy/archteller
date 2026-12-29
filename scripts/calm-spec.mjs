@@ -3,7 +3,7 @@
 // CALM file alone. Looks, sizes, steps, traffic and the rule for large pictures live here, so calm.mjs only reads the file.
 import { textWidth } from './metrics.mjs';
 import { textRoom, contentHeight, sectionLines } from './sections.mjs';
-import { CALM, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
+import { CALM, allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 
 // The look of each known node type (the icons are in assets/icons.txt); datastore is what official files call a database.
 const LOOKS = new Map([
@@ -13,6 +13,14 @@ const LOOKS = new Map([
   ['ldap', { color: '#f472b6', icon: 'key' }],
 ]);
 const NEUTRAL = { color: '#94a3b8' };
+// The look of each known wire type (TASK-211). Every one has a dash or width of its own, so they differ without colour too.
+const WIRE_LOOKS = new Map([
+  ['sync', { color: '#64748b', width: 2.5 }], ['async', { color: '#c084fc', dash: '8 5' }], ['event', { color: '#f59e0b', dash: '3 4' }],
+  ['stream', { color: '#2dd4bf', dash: '12 4 2 4' }], ['data', { color: '#60a5fa', width: 3 }], ['batch', { color: '#f472b6', dash: '16 6' }],
+]);
+// Any other type takes the next of these, in the order the file names them. A second file gives it a look of its own under edgeKinds.
+const OTHER_WIRES = [{ color: '#fb7185', dash: '6 3 2 3' }, { color: '#a3e635', dash: '10 3' }, { color: '#22d3ee', dash: '2 3' }, { color: '#fbbf24', dash: '14 4 4 4' }];
+const LEGEND_MAX = 6; // as validate allows
 export const TRAFFIC = { request: { color: '#38bdf8', shape: 'circle', filled: true }, answer: { color: '#4ade80', shape: 'circle', filled: false } };
 export const LABELS = { request: 'Request', answer: 'Answer' };
 const CARD_H = 44;
@@ -68,13 +76,24 @@ export function draftOf(arch) {
     if (!kinds.has(c.kind)) kinds.set(c.kind, { color: look.color, ...(look.icon ? { icon: look.icon } : {}), ...(look.shape ? { shape: look.shape } : {}) });
     return { id: c.id, kind: c.kind, title: c.name, sub: [c.type], size: sizeOf({ title: c.name, sub: [c.type] }, look), ...(c.description ? { about: c.description } : {}), ...(c.group ? { group: c.group } : {}) };
   });
+  // A typed wire's kind is its type. Drawn both ways it is a kind of its own, <type>-both, with the look of its type.
+  const wireTypes = new Map(), typed = (w) => (w.type && !['link', 'both'].includes(kindOf(w.type)) ? kindOf(w.type) : null);
+  const alloc = allocator(new Set(['link', 'both', ...arch.wires.map(typed).filter(Boolean)])), bothOf = new Map(), looks = new Map();
   const links = arch.wires.map((w) => {
-    const kind = w.both ? 'both' : 'link';
-    if (!edgeKinds.has(kind)) edgeKinds.set(kind, kind === 'both' ? { color: '#64748b', start: 'arrow', end: 'arrow' } : { color: '#64748b' });
+    const type = typed(w);
+    let kind = w.both ? 'both' : 'link', look = { color: '#64748b' };
+    if (type) {
+      if (!looks.has(type)) looks.set(type, WIRE_LOOKS.get(type) ?? OTHER_WIRES[[...looks.keys()].filter((k) => !WIRE_LOOKS.has(k)).length % OTHER_WIRES.length]);
+      look = looks.get(type);
+      if (w.both && !bothOf.has(type)) bothOf.set(type, alloc(`${type}-both`));
+      kind = w.both ? bothOf.get(type) : type;
+      wireTypes.set(kind, { type, label: w.type.charAt(0).toUpperCase() + w.type.slice(1).replace(/[-_]/g, ' ') });
+    }
+    if (!edgeKinds.has(kind)) edgeKinds.set(kind, { ...look, ...(w.both ? { start: 'arrow', end: 'arrow' } : {}) });
     return { id: w.id, from: w.from, to: w.to, kind };
   });
   const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.parent ? { parent: b.parent } : {}) }));
-  return { title: arch.title, kinds: Object.fromEntries(kinds), edgeKinds: Object.fromEntries(edgeKinds), nodes, links, groups };
+  return { title: arch.title, kinds: Object.fromEntries(kinds), edgeKinds: Object.fromEntries(edgeKinds), nodes, links, groups, wireTypes };
 }
 
 const joins = (x, y) => x.rel === y.rel && !x.back && y.back && x.moves.length === 1 && y.moves.length === 1;
@@ -261,20 +280,42 @@ const laid = (base, entries) => {
   return out;
 };
 
+// The author's look of a wire type also goes to the wires of that type drawn both ways; only the arrows stay their own.
+function wireLooks(wireTypes, overlay) {
+  const out = new Map(Object.entries(overlay));
+  for (const [kind, { type }] of wireTypes) {
+    if (kind === type || !Object.hasOwn(overlay, type)) continue;
+    const { start, end, ...look } = overlay[type];
+    out.set(kind, { ...look, ...(out.get(kind) ?? {}) });
+  }
+  return Object.fromEntries(out);
+}
+
+// One legend line for each wire type that is drawn, in the order of the wires.
+function wireLegend(wireTypes, links) {
+  const seen = new Set(), out = [];
+  for (const { kind } of links) {
+    const t = wireTypes.get(kind);
+    if (t && !seen.has(t.type)) { seen.add(t.type); out.push({ kind, label: t.label }); }
+  }
+  return out;
+}
+
 // The spec of an architecture, with the layer of a second file (or none). The layer is checked already: presentation (copied as
 // written), title, nodes, links (wire ids), groups, kinds, edgeKinds and traffic (overlays), legend, steps or stories, parts, notes.
 export function assemble(arch, layer = null) {
   const L = layer ?? {};
   const draft = draftOf(arch);
   const authoredSize = new Set((L.nodes ?? []).filter((e) => Object.hasOwn(e.rest, 'size')).map((e) => e.id));
-  const kinds = laidMap(draft.kinds, L.kinds ?? {}), edgeKinds = laidMap(draft.edgeKinds, L.edgeKinds ?? {});
+  const kinds = laidMap(draft.kinds, L.kinds ?? {}), edgeKinds = laidMap(draft.edgeKinds, wireLooks(draft.wireTypes, L.edgeKinds ?? {}));
   const nodes = laid(draft.nodes, L.nodes ?? []), links = laid(draft.links, L.links ?? []), groups = laid(draft.groups, L.groups ?? []);
   const body = L.steps !== undefined ? { steps: L.steps }
     : L.stories !== undefined ? { stories: L.stories }
       : flowBody(arch);
   const steps = body.steps ?? body.stories.flatMap((st) => st.steps);
   const fit = fitParts({ nodes, links: links, groups, steps }, L.parts, L.fromSecond === true);
-  const { traffic, legend } = trafficFor(steps, L.traffic, L.legend);
+  const { traffic, legend: moves } = trafficFor(steps, L.traffic, L.legend);
+  const legend = L.legend !== undefined ? moves : [...moves, ...wireLegend(draft.wireTypes, fit.links)].slice(0, LEGEND_MAX);
   const authored = (names) => new Set(Object.keys(names));
   const pick = (all, keep, ownKeys) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || ownKeys.has(k)));
   const drawnNodes = sizedNodes(fit.nodes, authoredSize, kinds);

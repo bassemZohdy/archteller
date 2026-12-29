@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Animated GIF of a built storyboard page: the whole loop, drawn in fit mode so the full diagram shows.
-Usage: python3 scripts/gif.py PAGE.html OUT.gif [--story <id>] [--fps 3] [--width 800] [--max-kb 1500] [--theme light|dark]
+Usage: python3 scripts/gif.py PAGE.html OUT.gif [--story <id>] [--fps 3] [--width 800] [--max-kb 1500] [--theme light|dark] [--view 2d|3d]
 A page with stories gets the steps of one story: --story names it, and the first story is used when it is left out (TASK-182.4).
 An unknown id, or --story on a page with steps, exits 2 and writes nothing.
 Frames are seeked in ONE page, step after step, through the page's own API (`go`, `play`, `pause` and the clock of each
@@ -24,6 +24,7 @@ ap.add_argument('page'); ap.add_argument('out')
 ap.add_argument('--story', default=None, help='the story of a page with stories (default: the first one)')
 ap.add_argument('--fps', type=float, default=3); ap.add_argument('--width', type=int, default=800); ap.add_argument('--max-kb', type=int, default=1500)
 ap.add_argument('--theme', default='light', choices=['light', 'dark'])
+ap.add_argument('--view', default='2d', choices=['2d', '3d'], help='the flat diagram, or the 3D one of a page with the 3d feature')
 a = ap.parse_args()
 url = Path(a.page).resolve().as_uri()
 frames = []
@@ -94,15 +95,17 @@ def steps_to_draw(stories, n):
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
-    pg.goto(f'{url}?step=1&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)
+    pg.goto(f'{url}?view={a.view}&step=1&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)
+    if a.view == '3d' and not pg.evaluate('!!window.__storyboard.view3d'):
+        fail('--view 3d needs a page with the 3D diagram. Fix: build it with --features 3d')
     n = pg.evaluate('window.__storyboard.total()')
     stories = pg.evaluate('window.__storyboard.stories ? window.__storyboard.stories() : null')
     idx = steps_to_draw(stories, n)  # a usage error is refused here, before any frame is drawn or file written
     accents = colours_of(pg.evaluate(ACCENTS_JS, idx))
-    cut = fit_frames(pg, url, idx, a.theme)  # a frame that cuts the caption or a card is said, not hidden
+    cut = fit_frames(pg, url, idx, a.theme, a.view)  # a frame that cuts the caption or a card is said, not hidden
     for c in cut: print(f'gif: {c}', file=sys.stderr)
     durs = [v / 1000 for v in pg.evaluate('(ids)=>{const s=window.__storyboard,o=[];for(const i of ids){s.go(i);o.push(s.duration())}return o}', idx)]  # seconds per step at 1x
-    pg.goto(f'{url}?step={idx[-1]+1}&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)  # the loop's last step: the first step follows it
+    pg.goto(f'{url}?view={a.view}&step={idx[-1]+1}&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)  # the loop's last step: the first step follows it
     for i, d in zip(idx, durs):
         pg.evaluate(SEEK_JS, None)  # the step on screen runs to its end and its camera arrives there
         pg.evaluate(ENTER_JS, i)

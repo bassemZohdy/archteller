@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 75.6,
+  "html_kb": 76.3,
   "steps": 2,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00464
+    "resume_diff": 0.00467
   },
   "durations": [
     9.091,
@@ -31,7 +31,7 @@
   ],
   "loop": {
     "sum_1x_s": 22.1,
-    "measured_8x_to_1x_s": 24.0,
+    "measured_8x_to_1x_s": 22.7,
     "in_45_90": false,
     "per_step_s": [
       9.1,
@@ -84,47 +84,47 @@
     "initial": "fit",
     "baked_scale": 1.11,
     "readable_natural": {
-      "chars": 1065,
+      "chars": 1053,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 34
+      "elements": 33
     },
     "readable_fit": {
-      "chars": 1074,
+      "chars": 1062,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 34
+      "elements": 33
     },
     "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.6,
+      "mean_grey": 243.8,
       "controls": {
-        "back": 219.0,
-        "pp": 219.5,
-        "next": 218.5,
+        "back": 215.4,
+        "pp": 221.4,
+        "next": 216.0,
         "loop": 220.4,
-        "fit": 207.4,
-        "theme": 219.0,
-        "rate": 226.3
+        "fit": 217.2,
+        "theme": 219.9,
+        "rate": 227.3
       },
       "controls_off_theme": []
     },
     "dark": {
       "applied": true,
-      "mean_grey": 20.6,
+      "mean_grey": 20.2,
       "controls": {
-        "back": 61.5,
-        "pp": 59.0,
-        "next": 61.9,
-        "loop": 59.7,
-        "fit": 74.4,
-        "theme": 61.1,
-        "rate": 52.3
+        "back": 61.9,
+        "pp": 56.7,
+        "next": 61.1,
+        "loop": 57.6,
+        "fit": 61.3,
+        "theme": 58.0,
+        "rate": 50.7
       },
       "controls_off_theme": []
     },
@@ -134,12 +134,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "screenshots",
   "determinism": {
-    "original": "4590984ebd79",
+    "original": "b9730f7fb4cc",
     "rebuilds": [
-      "4590984ebd79",
-      "4590984ebd79"
+      "b9730f7fb4cc",
+      "b9730f7fb4cc"
     ],
     "identical": true
   },

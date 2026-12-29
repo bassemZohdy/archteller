@@ -14,6 +14,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Decisions
 
+- Decision taken 2026-12-29 (TASK-210, TASK-211): the 3D view is a diagram of its own, a stack of floors (tiers) with the boundaries as boxes on them, drawn in plain SVG from a fixed camera. The flat diagram runs sideways and the 3D one down, because a turned flat picture was not what a reader who asks for 3D expects, and a second way to set parts apart makes it more compact. `floors` in the spec names the tiers. Of CALM's metadata only `wire-type` is read, so that wires differ by type; everything else CALM has no place for stays in the second file.
 - Decision taken 2026-12-28 (TASK-198): arch-storyboard becomes ArchTeller, and its first release is 0.1.12. The old command goes, without a fallback; the spec format does not change. The plan is `docs/plans/TASK-198-archteller-rename.md`.
 - Decision taken 2026-12-25 (TASK-186): a CALM file may be the source of an architecture diagram, beside today's spec, which stays the one format of our own. A CALM file without a flow is refused, and what CALM has no place for goes into a second file, not into CALM's metadata. The plan is `docs/plans/TASK-186-calm.md`.
 - Decision taken 2026-12-24 (TASK-182): one diagram may tell several stories, picked from a menu, for layered and deployment diagrams. The build places the cards, and only the links of the chosen story are drawn. The design is in `docs/plans/TASK-182-several-stories.md`.

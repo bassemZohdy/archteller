@@ -20,13 +20,16 @@ $('#title').title = DATA.title;
 
 // The menu: stories in spec order, under an optgroup per group (the spec keeps the groups together).
 const sel = html('select', { id: 'story', title: 'Choose a story', 'aria-label': 'Story' }, null);
+html('option', { value: '' }, sel, 'None (all wires)'); // every card and wire, whatever story uses them; no story id is empty
 let parent = sel;
 ST.forEach((st, i) => {
   if (i === 0 || st.group !== ST[i - 1].group) parent = st.group ? html('optgroup', { label: st.group }, sel) : sel;
   html('option', { value: st.id }, parent, st.title);
 });
 $('#title').after(sel);
-sel.onchange = () => goStory(sel.value);
+sel.onchange = () => (sel.value ? goStory(sel.value) : showAll());
+const WHOLE = { title: 'All parts and wires', caption: 'Nothing plays here. Choose a story in the menu, or press Play, to go back to one.' };
+const showAll = () => go(cur, WHOLE);
 
 // The footer lists the steps of the chosen story under the heading "Steps", with the story's about above them.
 $('#adds').hidden = false;
@@ -50,6 +53,16 @@ function buildList(st) {
 }
 // The picture's label, the caption's story name (the live region), the menu, the list. Runs after every step is drawn.
 HOOK.chrome = (i) => {
+  // Without a story the step controls have nothing to act on. They keep their room, so the picture does not move.
+  for (const e of [dots, $('#adds'), $('#scrub')]) e.style.visibility = all ? 'hidden' : '';
+  if (all) {
+    sel.value = '';
+    $('#capmeta').textContent = 'No story';
+    $('#captitle').textContent = all.title;
+    $('#captext').textContent = all.caption;
+    $('#svg').setAttribute('aria-label', `${DATA.title}. ${all.title}.`);
+    return;
+  }
   const k = storyAt(i), st = ST[k], n = i - st.start + 1;
   if (k !== shownStory) { shownStory = k; buildList(st); }
   sel.value = st.id;
@@ -66,7 +79,9 @@ HOOK.chrome = (i) => {
 
 // Hooks the runtime calls: the story of a step, the cards and links a story does not use, and the step a link opens.
 HOOK.span = (i) => { const k = storyAt(i); return k < 0 ? null : [ST[k].start, ST[k].start + ST[k].count - 1]; };
-HOOK.away = (item, i) => !(item.in || []).includes(storyAt(i));
+HOOK.away = (item, i) => !all && !(item.in || []).includes(storyAt(i));
+const none = q.get('story') === 'none' && !ST.some((st) => st.id === 'none'); // ?story=none; a story with that id wins
+HOOK.whole = () => (none ? WHOLE : null);
 HOOK.start = () => {
   if (!q.has('story')) return undefined; // without a story the link counts over all steps, as before
   const k = Math.max(0, ST.findIndex((st) => st.id === q.get('story'))), st = ST[k];
@@ -78,19 +93,20 @@ function goStory(ref, step = 1) {
   const st = typeof ref === 'number' ? ST[ref] : ST.find((x) => x.id === ref);
   if (st) go(st.start + Math.min(st.count - 1, Math.max(0, (Number(step) || 1) - 1)));
 }
-Object.assign(window.__storyboard, { stories: () => ST.map(({ id, title, start, count }) => ({ id, title, start, count })), story: () => storyAt(cur), goStory });
+Object.assign(window.__storyboard, { stories: () => ST.map(({ id, title, start, count }) => ({ id, title, start, count })), story: () => (all ? -1 : storyAt(cur)), goStory, showAll });
 
 // The card panel: "Other stories" lists the stories, other than the chosen one, that use the card (its `in`); each goes to the
 // first step there that names the card, or to the story's first step when only its appear, ghost or badge lists name it.
 const pother = html('section', { id: 'pother', hidden: true }, null);
-html('h3', {}, pother, 'Other stories');
+const ohead = html('h3', {}, pother, 'Other stories');
 const plist = html('div', { id: 'pstorieslist' }, pother);
 $('#psteps').after(pother);
 let pcard = '';
 HOOK.panel = (id) => {
-  const here = storyAt(cur), key = `${id}/${here}`;
+  const here = all ? -1 : storyAt(cur), key = `${id}/${here}`;
   if (pcard !== key) {
     pcard = key;
+    ohead.textContent = all ? 'Stories' : 'Other stories';
     plist.replaceChildren();
     ST.forEach((st, k) => {
       if (k === here || !nodeById[id].in.includes(k)) return;

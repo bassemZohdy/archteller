@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 210.
+Ids continue from the changelog. The next free id is 213.
 
 ## Open
 
@@ -21,4 +21,4 @@ Kept here so they are not proposed again; the reasons are in `docs/plans/PROJECT
 - An editor UI, and video export. (GIF export was listed here until `scripts/gif.py` added it in TASK-149.)
 - Search, free zoom and pan, and perspectives; Dagre and force layouts. (Zooming between a boundary and what is inside it came into scope with TASK-177.)
 - Static diagrams with no story in steps.
-- From the 3D sample (TASK-183): a WebGL library, a hand-made 3D shape per part, a phone screen inside the picture, and remembering the reader's theme. A mode that hides everything but the picture, for presenting, waits until someone asks for it.
+- From the 3D sample (TASK-183): a WebGL library, a phone screen inside the picture, and remembering the reader's theme. A mode that hides everything but the picture, for presenting, waits until someone asks for it.

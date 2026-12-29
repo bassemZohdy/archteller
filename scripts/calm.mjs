@@ -1,7 +1,7 @@
 // TASK-186.2: a CALM architecture (FINOS, schema 1.0 to 1.4) read as data. readCalm checks the file and names what it describes
 // (parts, boundaries, wires, flows with their moves, notes) under the diagram's own ids. calm-spec.mjs makes the spec from that,
-// and calm-second.mjs lays a second file over it (TASK-186.3). Nothing of interfaces, controls, metadata or details is read, and
-// no address is followed.
+// and calm-second.mjs lays a second file over it (TASK-186.3). Of metadata only the wire-type of a relationship is read (TASK-211);
+// nothing of interfaces, controls or details is, and no address is followed.
 import { closest } from './unknown-fields.mjs';
 import { RESERVED } from './stories.mjs';
 
@@ -84,7 +84,7 @@ export function readCalm(json, file, flowFiles = []) {
   const relations = relationsOf(rels, endOf, fail, note);
   const holding = containmentOf(relations, parts, fail, note);
   const ids = idsOf(parts, relations);
-  const wires = wiresOf(relations, ids);
+  const wires = wiresOf(relations, ids, note);
   const cards = drawnCards(parts, holding, wires, ids);
   const source = sourceOf(parts, holding, wires);
   const boundaries = [...holding.members.keys()].filter((c) => holding.members.get(c).length || wires.hasEnd.has(c)).map((c) => ({
@@ -126,7 +126,7 @@ function relationsOf(rels, endOf, fail, note) {
     const kinds = RELATIONS.filter((k) => has(rt, k));
     if (kinds.length !== 1) fail(`${p}.relationship-type`, kinds.length ? `has ${kinds.length} relationship types` : 'has no known relationship type', `keep exactly one of ${RELATIONS.join(', ')}`);
     const type = kinds[0], body = rt[type], bp = `${p}.relationship-type.${type}`;
-    const rel = { raw: r['unique-id'], path: p, type, ends: [], container: null, members: [] };
+    const rel = { raw: r['unique-id'], path: p, type, ends: [], container: null, members: [], wireType: wireTypeOf(r.metadata, p, note) };
     if (type === 'connects') {
       if (!isObj(body) || !isObj(body.source) || !isObj(body.destination)) fail(bp, 'must have a source and a destination', 'write it as { "source": { "node": "..." }, "destination": { "node": "..." } }');
       rel.ends = [[endOf(body.source.node, `${bp}.source.node`), endOf(body.destination.node, `${bp}.destination.node`)]];
@@ -152,6 +152,16 @@ function relationsOf(rels, endOf, fail, note) {
     out.push(rel);
   });
   return out;
+}
+
+// The type of a wire, from the relationship's metadata (TASK-211): { "wire-type": "event" }, or a list of such objects, as CALM allows
+// both. Only its own name goes on the page. null without one; a value that is not text draws the plain wire, with a note.
+function wireTypeOf(metadata, p, note) {
+  const entry = (Array.isArray(metadata) ? metadata : [metadata]).find((m) => has(m, 'wire-type'));
+  if (!entry) return null;
+  if (text(entry['wire-type'])) return flat(entry['wire-type']);
+  note(`${p}.metadata`, 'wire-type is not a name, so the wire is drawn plain', 'write a name such as "event" or "data"');
+  return null;
 }
 
 // Which container holds each part: composed-of first, then deployed-in, the first of several. A part held by another container too
@@ -193,7 +203,7 @@ function idsOf(parts, relations) {
 // Wires: all relationships between the same two parts are one wire, named by the first relationship's id, with arrows at both ends
 // when they point both ways. Each relationship gets the wires its ends use (r.wires, in the order of r.ends). A wire keeps the raw ids of
 // every relationship that draws it (rels), so that a second file can name any of them (TASK-197.3).
-function wiresOf(relations, ids) {
+function wiresOf(relations, ids, note) {
   const byPair = new Map(), list = [], made = [], hasEnd = new Set(), named = new Set();
   for (const r of relations) {
     r.wires = r.ends.map(([a, b], k) => {
@@ -204,18 +214,22 @@ function wiresOf(relations, ids) {
         const first = ids.rel.get(r.raw);
         const id = k === 0 && !named.has(first) ? first : ids.wire(`${first}-${ids.part.get(b)}`);
         named.add(id);
-        w = { id, from: a, to: b, both: false, rel: r.raw, rels: [] };
+        w = { id, from: a, to: b, both: false, type: null, rel: r.raw, rels: [] };
         byPair.set(key, w);
         list.push(w);
         made.push(w);
       }
       if (w.from !== a) w.both = true;
+      if (r.wireType && w.type && kindOf(r.wireType) !== kindOf(w.type)) {
+        note(r.path, `relationships of types "${w.type}" and "${r.wireType}" share one wire; it is drawn as "${w.type}"`, 'none needed; all relationships between two parts are one wire, and the first type gives its look');
+      }
+      w.type ??= r.wireType;
       if (!w.rels.includes(r.raw)) w.rels.push(r.raw);
       return w;
     });
   }
-  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both })), hasEnd,
-    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, rel: w.rel, rels: w.rels })) };
+  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both, type: w.type })), hasEnd,
+    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, type: w.type, rel: w.rel, rels: w.rels })) };
 }
 
 // The parts drawn as cards: every part but a container with no wire of its own, whose boundary stands for it.

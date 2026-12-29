@@ -22,9 +22,34 @@ archteller build shop.architecture.json out/
 The build places the cards. Nothing else is needed.
 
 - **A file without a flow is refused.** It has nothing to play. List its flow files in a second file, add a flow to the CALM file, or write steps in a second file.
-- Parts the flows do not use are drawn and dimmed. Wires that no flow uses are not drawn when there are several flows.
+- Parts the flows do not use are drawn and dimmed. With several flows the page draws the wires of the chosen one; **None (all wires)** in the menu shows every part and wire at once, also the wires no flow uses.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
+- **Give each connection a type** in its metadata, and the wires differ by type (see below).
 - Schema versions 1.0 to 1.4 work. Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
+
+## Types of wires
+
+`wire-type` in the `metadata` of a relationship says what kind of connection it is. The wire takes the look of its type, and the legend names it:
+
+```json
+{ "unique-id": "orders-mail-queue", "metadata": { "wire-type": "event" },
+  "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "mail-queue" } } } }
+```
+
+| `wire-type` | Use it for | Look |
+|---|---|---|
+| `sync` | a call that waits for its answer | grey, a thicker line |
+| `async` | a call that does not wait | purple, dashes |
+| `event` | a message through a queue or topic | amber, dots |
+| `stream` | a continuous flow of data | teal, dash and dot |
+| `data` | reading and writing a store | blue, a thick line |
+| `batch` | a job on a schedule | pink, long dashes |
+
+- Any other name works too, such as `"partner call"`: it gets a colour and a dash of its own. `edgeKinds` in a second file changes the look of any type, under its name.
+- Metadata may also be a list of objects, as CALM allows; the first `wire-type` counts. A relationship without one is drawn as the plain grey wire.
+- All relationships between two parts are one wire. When their types differ, the first one gives the look, and a note says so.
+- When you write a CALM file, set `wire-type` on every `connects` whose kind you know. Take it from the code or the user; do not guess it from the names.
+- The legend holds six entries. With more, write `legend` in a second file.
 
 ## A timeline: how a system changes
 
@@ -159,4 +184,4 @@ When the question is who calls whom and in what order, set `diagram` in the seco
 
 - `calm validate` checks the rules of CALM, and rules of an organisation belong in a CALM standard or pattern. Suggest running it first; ArchTeller does not replace it.
 - `archteller validate` checks what is drawn. A problem in the CALM file is reported with that file's name and path; later messages name parts by their id, `$.nodes["payments"].title`.
-- Nothing about hosts, ports, users, controls or metadata goes into the page. The names and descriptions do: read them before the page is shared.
+- Nothing about hosts, ports, users or controls goes into the page, and of the metadata only `wire-type`. The names and descriptions do: read them before the page is shared.

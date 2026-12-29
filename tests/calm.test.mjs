@@ -499,3 +499,44 @@ with sync_playwright() as p:
   if (out === null) return;
   assert.equal(out.trim(), 'ok');
 });
+
+// TASK-211: the type of a wire, from the relationship's metadata.
+const typedWire = (id, from, to, metadata) => ({ ...wire(id, from, to), metadata });
+const kindsOf = (spec) => Object.fromEntries(spec.links.map((l) => [l.id, l.kind]));
+const four = () => ['a', 'b', 'c', 'd'].map((id) => part(id));
+
+test('TASK-211 wire-type in the metadata gives a wire its look and a legend line; metadata may be an object or a list', () => {
+  const spec = built(arch(four(), [typedWire('ab', 'a', 'b', { 'wire-type': 'event' }), typedWire('bc', 'b', 'c', [{ owner: 'team' }, { 'wire-type': 'partner_call' }]), wire('cd', 'c', 'd')]));
+  assert.deepEqual(kindsOf(spec), { ab: 'event', bc: 'partner_call', cd: 'link' });
+  assert.notDeepEqual(spec.edgeKinds.event, spec.edgeKinds.partner_call);
+  assert.ok(spec.edgeKinds.event.dash && spec.edgeKinds.partner_call.dash, 'they differ without colour too');
+  assert.deepEqual(spec.edgeKinds.link, { color: '#64748b' });
+  assert.deepEqual(spec.legend.slice(1), [{ kind: 'event', label: 'Event' }, { kind: 'partner_call', label: 'Partner call' }]);
+  assert.doesNotThrow(() => validate(spec));
+});
+
+test('TASK-211 without a wire-type nothing changes, and other metadata never reaches the page', () => {
+  const bare = arch(four(), [wire('ab', 'a', 'b'), wire('bc', 'b', 'c'), wire('cd', 'c', 'd')]);
+  const noisy = { ...bare, relationships: bare.relationships.map((r) => ({ ...r, metadata: { host: 'db.internal', owner: 'team-x' } })) };
+  assert.deepEqual(built(noisy), built(bare));
+  assert.deepEqual(kindsOf(built(bare)), { ab: 'link', bc: 'link', cd: 'link' });
+  assert.ok(!/db\.internal|team-x/.test(buildPage(writeArch(noisy))));
+});
+
+test('TASK-211 relationships between the same two parts: the first type gives the look, a different one is noted, and both ways keeps both arrows', () => {
+  const spec = built(arch(four().slice(0, 2), [typedWire('ab', 'a', 'b', { 'wire-type': 'data' }), typedWire('ba', 'b', 'a', { 'wire-type': 'batch' })]));
+  assert.equal(spec.links.length, 1);
+  assert.equal(spec.links[0].kind, 'data-both');
+  assert.deepEqual([spec.edgeKinds['data-both'].start, spec.edgeKinds['data-both'].end, spec.edgeKinds['data-both'].color], ['arrow', 'arrow', '#60a5fa']);
+  assert.ok(spec[CALM].notes.some((n) => /"data" and "batch" share one wire/.test(n.problem)), JSON.stringify(spec[CALM].notes));
+});
+
+test('TASK-211 a wire-type that is not a name draws the plain wire and is noted; the legend stays within six entries', () => {
+  const odd = built(arch(four().slice(0, 2), [typedWire('ab', 'a', 'b', { 'wire-type': 7 })]));
+  assert.equal(odd.links[0].kind, 'link');
+  assert.ok(odd[CALM].notes.some((n) => /wire-type is not a name/.test(n.problem)));
+  const many = Array.from({ length: 9 }, (_, i) => part('p' + i));
+  const spec = built(arch(many, many.slice(1).map((p, i) => typedWire('w' + i, 'p' + i, p['unique-id'], { 'wire-type': 'type ' + i }))));
+  assert.ok(spec.legend.length <= 6);
+  assert.doesNotThrow(() => validate(spec));
+});

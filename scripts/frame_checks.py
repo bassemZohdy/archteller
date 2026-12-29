@@ -99,10 +99,10 @@ def exports_check(browser, spec, html_path, stories=()):
     return out
 
 
-def fit_frames(pg, url, steps, theme='light'):
+def fit_frames(pg, url, steps, theme='light', view='2d'):
     """Problems in the frames a GIF is cut from: the given steps (0-based indexes) of the page in fit mode at the current viewport."""
     bad = []
     for i in steps:
-        pg.goto(f'{url}?step={i + 1}&paused&t=1&theme={theme}&fit'); pg.wait_for_timeout(120)  # t=1 s: a zoom (0.9 s) has finished
+        pg.goto(f'{url}?view={view}&step={i + 1}&paused&t=1&theme={theme}&fit'); pg.wait_for_timeout(120)  # t=1 s: a zoom (0.9 s) has finished
         bad += [f'step {i + 1}: {p}' for p in pg.evaluate(JS_FIT_FRAME)]
     return bad

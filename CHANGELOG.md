@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-210** — The 3D view is a diagram of its own, a stack. The flow goes down through floors, one per tier, and boundaries are boxes on the floors, so a part has a layer and a box. Parts that talk to each other stand above each other, and wires drop between the columns. Each part is a solid of its kind (racks, drums, pipes, screens, people, robots) with an upright sign. The build makes the floors from the flow, or the spec names them in the new field `floors`. A page with the `3d` feature opens in it, `?view=2d` or key `3` shows the flat diagram, and `gif.py --view 3d` records it. The old view, which turned the flat picture, is gone.
+- **TASK-211** — Wires of a CALM file differ by type again: `"wire-type"` in the metadata of a relationship gives the wire its look and a line in the legend. `sync`, `async`, `event`, `stream`, `data` and `batch` have looks of their own, and any other name gets one.
+- **TASK-212** — The story menu starts with **None (all wires)**: every part and wire at once, also the wires no story uses. `?story=none` opens a page there, and Play returns to the story.
+
 ### Changed
 
 - **TASK-203** — Releases are staged on npm and go out when the maintainer approves them. A new version on `main` starts its release, and a scheduled check publishes the GitHub release afterwards.

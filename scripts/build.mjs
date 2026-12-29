@@ -10,6 +10,7 @@ import { flowAxis, makeRoom, makeRoomAcross, movedTitle } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
+import { scene3d } from './scene3d.mjs';
 import { layoutNode } from './sections.mjs';
 import { badgesOf } from './badges.mjs';
 import { layoutQuality } from './quality.mjs';
@@ -178,6 +179,8 @@ const data = {
   }),
 };
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
+// The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
+if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
