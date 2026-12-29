@@ -3,6 +3,12 @@
   "diagram": "deployment",
   "title": "Orders service: one region, then a second for failover",
   "features": ["3d"],
+  "floors": [
+    { "title": "Users", "nodes": ["user"] },
+    { "title": "Entry", "nodes": ["lb", "lb2"] },
+    { "title": "Compute", "nodes": ["api", "api2"] },
+    { "title": "Data", "nodes": ["db", "db2"] }
+  ],
   "pacing": {
     "speed": 30,
     "minHop": 2.0,

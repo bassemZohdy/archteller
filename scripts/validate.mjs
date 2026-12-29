@@ -33,9 +33,29 @@ const TONES = ['def', 'ok', 'warn', 'idle'];
 // Optional page features (TASK-184): "3d" and "voice", each once. "3d" needs a diagram the view supports. A language tag
 // (BCP 47 shape only) goes into <html lang>. Both are read here, after the diagram name is known.
 export const FEATURES = ['3d', 'voice'], FEATURE_DIAGRAMS = ['layered', 'deployment'];
+// The floors of the 3D diagram (TASK-210), from the top one down: each has a title and its parts, and every part stands on one floor.
+const checkFloors = (s, ok) => {
+  ok(FEATURE_DIAGRAMS.includes(s.diagram ?? 'layered'), '$.floors', `floors are for the 3D diagram of layered and deployment diagrams, not ${s.diagram}`, 'remove floors');
+  ok(Array.isArray(s.floors) && s.floors.length >= 1 && s.floors.length <= 8, '$.floors', 'must be a list of 1 to 8 floors', 'write [{ "title": "Services", "nodes": ["orders"] }], the top floor first');
+  const on = new Map(), ids = new Set((s.nodes || []).map((n) => n.id));
+  s.floors.forEach((f, i) => {
+    const p = `$.floors[${i}]`;
+    ok(f && typeof f === 'object' && !Array.isArray(f), p, 'must be an object with title and nodes', 'write { "title": "Services", "nodes": ["orders"] }');
+    ok(typeof f.title === 'string' && f.title.trim(), `${p}.title`, 'must be a text', 'name the floor, for example "Services"');
+    ok(Array.isArray(f.nodes) && f.nodes.length, `${p}.nodes`, 'must list at least one node id', 'name the parts that stand on this floor, or remove it');
+    f.nodes.forEach((id, k) => {
+      ok(ids.has(id), `${p}.nodes[${k}]`, `unknown node "${id}"`, 'use the id of a node');
+      ok(!on.has(id), `${p}.nodes[${k}]`, `"${id}" already stands on the floor "${s.floors[on.get(id)]?.title}"`, 'keep it on one floor');
+      on.set(id, i);
+    });
+  });
+  const left = [...ids].filter((id) => !on.has(id));
+  ok(!left.length, '$.floors', `no floor holds ${left.map((id) => `"${id}"`).join(', ')}`, 'add each part to a floor, or remove floors to let the build make them');
+};
 const checkFeatures = (s, ok) => {
   ok(s.lang === undefined || (typeof s.lang === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(s.lang)), '$.lang',
     'must be a language tag such as "en", "en-GB" or "ar"', 'use a BCP 47 tag with hyphens, for example "en-GB"');
+  if (s.floors !== undefined) checkFloors(s, ok);
   if (s.features === undefined) return;
   ok(Array.isArray(s.features), '$.features', 'must be an array of feature names', `list names from ${FEATURES.join(', ')}, or omit it`);
   s.features.forEach((f, i) => ok(FEATURES.includes(f), `$.features[${i}]`, `unknown feature "${f}"`, `use ${FEATURES.map((x) => `"${x}"`).join(' or ')}, or remove it`));

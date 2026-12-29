@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Download manager: eight states and two loops</title>
+<title>Download manager: eight states, two loops and a state that repeats</title>
 <style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-idle:#8593a6;--k-busy:#2d97c6;--k-ok:#37a660;--k-bad:#ec6b6b;--k-warn:#b08619;--e-go:#64748b;--e-wait:#b08619;--e-bad:#ec6b6b;--t-go:#2d97c6;--t-wait:#b08619;--t-bad:#ec6b6b}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-idle:#94a3b8;--k-busy:#38bdf8;--k-ok:#4ade80;--k-bad:#f87171;--k-warn:#fbbf24;--e-go:#64748b;--e-wait:#fbbf24;--e-bad:#f87171;--t-go:#38bdf8;--t-wait:#fbbf24;--t-bad:#f87171} *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
 body{display:flex;flex-direction:column}
 header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700}
+h1,#cap *,#captext{unicode-bidi:plaintext}
+h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #dots{display:flex;gap:5px;flex:1;justify-content:center}
 #dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--ctlb);background:var(--dot);color:var(--mute);font:700 12px Arial;cursor:pointer;padding:0}
 #dots button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:var(--acci)}
@@ -61,7 +62,7 @@ text{font-family:inherit;fill:var(--ink)}
 .group .hit{fill:transparent;stroke:none;cursor:pointer}
 .group .hit:focus{outline:none}
 .group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
-.group .fold{fill:var(--mute);transition:transform .15s}
+.group .fold{fill:var(--mute)}
 .group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
 .group[data-state=off] .hit{pointer-events:none}
 .group.closed .box{fill:var(--card);stroke:var(--mute);stroke-width:1.6;stroke-dasharray:none}
@@ -73,7 +74,7 @@ text{font-family:inherit;fill:var(--ink)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
 .node .t{font-size:13px;font-weight:700}
 .node .s{font-size:12px;fill:var(--mute)}
-.node .sh{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
+.node .sh{font-size:12px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
 .node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}
@@ -194,7 +195,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Download manager: eight states and two loops","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-idle":"#94a3b8","--k-busy":"#38bdf8","--k-ok":"#4ade80","--k-bad":"#f87171","--k-warn":"#fbbf24","--e-go":"#64748b","--e-wait":"#fbbf24","--e-bad":"#f87171","--t-go":"#38bdf8","--t-wait":"#fbbf24","--t-bad":"#f87171"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-idle":"#8593a6","--k-busy":"#2d97c6","--k-ok":"#37a660","--k-bad":"#ec6b6b","--k-warn":"#b08619","--e-go":"#64748b","--e-wait":"#b08619","--e-bad":"#ec6b6b","--t-go":"#2d97c6","--t-wait":"#b08619","--t-bad":"#ec6b6b"}},"kinds":{"idle":{"color":"var(--k-idle)","shape":"terminal"},"busy":{"color":"var(--k-busy)","shape":"terminal"},"ok":{"color":"var(--k-ok)","shape":"terminal"},"bad":{"color":"var(--k-bad)","shape":"terminal"},"warn":{"color":"var(--k-warn)","shape":"terminal"}},"edgeKinds":{"go":{"color":"var(--e-go)","width":2},"wait":{"color":"var(--e-wait)","width":2,"dash":"5 4"},"bad":{"color":"var(--e-bad)","width":2}},"traffic":{"go":{"color":"var(--t-go)","shape":"circle","filled":true},"wait":{"color":"var(--t-wait)","shape":"diamond","filled":false},"bad":{"color":"var(--t-bad)","shape":"square","filled":true}},"legend":[{"kind":"go","label":"Progress"},{"kind":"wait","label":"Wait"},{"kind":"bad","label":"Error"}],"badgeRules":[],"pacing":{"speed":60,"minHop":1.2,"dwell":2,"tail":4},"steps":[{"title":"The happy start","caption":"A download waits for a slot, connects and starts receiving bytes.","journeys":[{"id":"a","kind":"go","at":0.4,"route":["q","con","dl"],"hops":[["start",1],["open",1]]}]},{"title":"Pause, finish, check","caption":"The user may pause and resume; the last byte moves the file to a hash check.","journeys":[{"id":"b","kind":"wait","at":0.4,"route":["dl","pa","dl"],"hops":[["pause",1],["resume",1]]},{"id":"c","kind":"go","at":3.6,"route":["dl","ver","done"],"hops":[["fin",1],["ok",1]]}]},{"title":"When it goes wrong","caption":"Timeouts and dropped connections wait and retry; three misses, or a wrong hash, end in Failed.","journeys":[{"id":"d","kind":"bad","at":0.4,"route":["con","re","con"],"hops":[["err",1],["again",1]]},{"id":"e","kind":"bad","at":3.6,"route":["dl","re","fail"],"hops":[["err2",1],["giveup",1]]},{"id":"f","kind":"bad","at":6.8,"route":["ver","fail"],"hops":[["bad",1]]}]}],"checklist":[],"view":[2,2,1412,296],"scale":0.9008498583569405,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"q","kind":"idle","shape":"terminal","mid":1,"title":"Queued","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Queued","cls":"t","h":16,"y":24.5,"x":75},{"text":"waiting for a slot","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":85,"x":10,"y":149,"w":150,"h":56},{"id":"con","kind":"busy","shape":"terminal","mid":1,"title":"Connecting","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Connecting","cls":"t","h":16,"y":24.5,"x":75},{"text":"open the socket","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":373,"x":298,"y":149,"w":150,"h":56},{"id":"dl","kind":"busy","shape":"terminal","mid":1,"title":"Downloading","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Downloading","cls":"t","h":16,"y":24.5,"x":75},{"text":"bytes arrive","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":668,"x":593,"y":69,"w":150,"h":56},{"id":"done","kind":"ok","shape":"terminal","mid":1,"title":"Done","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Done","cls":"t","h":16,"y":24.5,"x":75},{"text":"file saved","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-ok)","cx":1323,"x":1248,"y":10,"w":150,"h":56},{"id":"pa","kind":"idle","shape":"terminal","mid":1,"title":"Paused","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Paused","cls":"t","h":16,"y":24.5,"x":75},{"text":"by the user","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":1005,"x":930,"y":101,"w":150,"h":56},{"id":"fail","kind":"bad","shape":"terminal","mid":1,"title":"Failed","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Failed","cls":"t","h":16,"y":24.5,"x":75},{"text":"gave up","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-bad)","cx":1323,"x":1248,"y":92,"w":150,"h":56},{"id":"re","kind":"warn","shape":"terminal","mid":1,"title":"Retrying","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Retrying","cls":"t","h":16,"y":24.5,"x":75},{"text":"back-off wait","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-warn)","cx":1005,"x":930,"y":218,"w":150,"h":56},{"id":"ver","kind":"busy","shape":"terminal","mid":1,"title":"Verifying","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Verifying","cls":"t","h":16,"y":24.5,"x":75},{"text":"check the hash","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":1005,"x":930,"y":19,"w":150,"h":56}],"edges":[{"id":"start","kind":"go","a":"q","b":"con","from":1,"ghost":[],"pts":[[161,177],[297,177]],"label":{"text":"slot free","x":195,"y":156,"w":68,"h":16,"beside":true}},{"id":"open","kind":"go","a":"con","b":"dl","from":1,"ghost":[],"pts":[[449,168],[459,168],[459,88],[592,88]],"label":{"text":"connected","x":488,"y":67,"w":75,"h":16,"beside":true}},{"id":"fin","kind":"go","a":"dl","b":"ver","from":2,"ghost":[1],"pts":[[744,83],[754,83],[754,47],[929,47]],"label":{"text":"last byte","x":806.5,"y":39,"w":70,"h":16}},{"id":"ok","kind":"go","a":"ver","b":"done","from":2,"ghost":[1],"pts":[[1081,38],[1247,38]],"label":{"text":"hash matches","x":1115,"y":17,"w":98,"h":16,"beside":true}},{"id":"pause","kind":"wait","a":"dl","b":"pa","from":2,"ghost":[1],"pts":[[744,97],[905,97],[905,120],[929,120]],"label":{"text":"user pauses","x":780,"y":76,"w":89,"h":16,"beside":true}},{"id":"resume","kind":"go","a":"pa","b":"dl","from":2,"ghost":[1],"pts":[[929,139],[754,139],[754,160],[568,160],[568,107],[592,107]],"label":{"text":"user resumes","x":613,"y":152,"w":96,"h":16}},{"id":"err","kind":"bad","a":"con","b":"re","from":3,"ghost":[2],"pts":[[449,187],[1005,187],[1005,217]],"label":{"text":"timeout","x":697.5,"y":179,"w":59,"h":16}},{"id":"err2","kind":"bad","a":"dl","b":"re","from":3,"ghost":[2],"pts":[[744,111],[764,111],[764,227],[905,227],[905,237],[929,237]],"label":{"text":"connection drops","x":776,"y":206,"w":117,"h":16,"beside":true}},{"id":"again","kind":"wait","a":"re","b":"con","from":3,"ghost":[2],"pts":[[929,256],[905,256],[905,265],[373,265],[373,206]],"label":{"text":"after 5 s","x":602.5,"y":257,"w":73,"h":16}},{"id":"giveup","kind":"bad","a":"re","b":"fail","from":3,"ghost":[2],"pts":[[1081,246],[1223,246],[1223,130],[1247,130]],"label":{"text":"3 tries used","x":1105.5,"y":225,"w":93,"h":16,"beside":true}},{"id":"bad","kind":"bad","a":"ver","b":"fail","from":3,"ghost":[2],"pts":[[1081,57],[1091,57],[1091,103],[1223,103],[1223,111],[1247,111]],"label":{"text":"hash differs","x":1113,"y":82,"w":88,"h":16,"beside":true}}],"frames":[],"bars":[]};
+const DATA={"title":"Download manager: eight states, two loops and a state that repeats","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-idle":"#94a3b8","--k-busy":"#38bdf8","--k-ok":"#4ade80","--k-bad":"#f87171","--k-warn":"#fbbf24","--e-go":"#64748b","--e-wait":"#fbbf24","--e-bad":"#f87171","--t-go":"#38bdf8","--t-wait":"#fbbf24","--t-bad":"#f87171"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-idle":"#8593a6","--k-busy":"#2d97c6","--k-ok":"#37a660","--k-bad":"#ec6b6b","--k-warn":"#b08619","--e-go":"#64748b","--e-wait":"#b08619","--e-bad":"#ec6b6b","--t-go":"#2d97c6","--t-wait":"#b08619","--t-bad":"#ec6b6b"}},"kinds":{"idle":{"color":"var(--k-idle)","shape":"terminal"},"busy":{"color":"var(--k-busy)","shape":"terminal"},"ok":{"color":"var(--k-ok)","shape":"terminal"},"bad":{"color":"var(--k-bad)","shape":"terminal"},"warn":{"color":"var(--k-warn)","shape":"terminal"}},"edgeKinds":{"go":{"color":"var(--e-go)","width":2},"wait":{"color":"var(--e-wait)","width":2,"dash":"5 4"},"bad":{"color":"var(--e-bad)","width":2}},"traffic":{"go":{"color":"var(--t-go)","shape":"circle","filled":true},"wait":{"color":"var(--t-wait)","shape":"diamond","filled":false},"bad":{"color":"var(--t-bad)","shape":"square","filled":true}},"legend":[{"kind":"go","label":"Progress"},{"kind":"wait","label":"Wait"},{"kind":"bad","label":"Error"}],"badgeRules":[],"pacing":{"speed":60,"minHop":1.2,"dwell":2,"tail":4},"steps":[{"title":"The happy start","caption":"A download waits for a slot, connects and takes one piece after another.","journeys":[{"id":"a","kind":"go","at":0.4,"route":["q","con","dl"],"hops":[["start",1],["open",1]]},{"id":"loop","kind":"go","at":"a.end","offset":0.3,"links":["more"],"hops":[["more",1]]}]},{"title":"Pause, finish, check","caption":"The user may pause and resume; the last byte moves the file to a hash check.","journeys":[{"id":"b","kind":"wait","at":0.4,"route":["dl","pa","dl"],"hops":[["pause",1],["resume",1]]},{"id":"c","kind":"go","at":3.6,"route":["dl","ver","done"],"hops":[["fin",1],["ok",1]]}]},{"title":"When it goes wrong","caption":"Timeouts and dropped connections wait and retry; three misses, or a wrong hash, end in Failed.","journeys":[{"id":"d","kind":"bad","at":0.4,"route":["con","re","con"],"hops":[["err",1],["again",1]]},{"id":"e","kind":"bad","at":3.6,"route":["dl","re","fail"],"hops":[["err2",1],["giveup",1]]},{"id":"f","kind":"bad","at":6.8,"route":["ver","fail"],"hops":[["bad",1]]}]}],"checklist":[],"view":[2,2,1412,296],"scale":0.9008498583569405,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"q","kind":"idle","shape":"terminal","mid":1,"title":"Queued","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Queued","cls":"t","h":16,"y":24.5,"x":75},{"text":"waiting for a slot","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":85,"x":10,"y":149,"w":150,"h":56},{"id":"con","kind":"busy","shape":"terminal","mid":1,"title":"Connecting","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Connecting","cls":"t","h":16,"y":24.5,"x":75},{"text":"open the socket","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":373,"x":298,"y":149,"w":150,"h":56},{"id":"dl","kind":"busy","shape":"terminal","mid":1,"title":"Downloading","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Downloading","cls":"t","h":16,"y":24.5,"x":75},{"text":"bytes arrive","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":668,"x":593,"y":69,"w":150,"h":56},{"id":"done","kind":"ok","shape":"terminal","mid":1,"title":"Done","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Done","cls":"t","h":16,"y":24.5,"x":75},{"text":"file saved","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-ok)","cx":1323,"x":1248,"y":10,"w":150,"h":56},{"id":"pa","kind":"idle","shape":"terminal","mid":1,"title":"Paused","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Paused","cls":"t","h":16,"y":24.5,"x":75},{"text":"by the user","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":1005,"x":930,"y":101,"w":150,"h":56},{"id":"fail","kind":"bad","shape":"terminal","mid":1,"title":"Failed","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Failed","cls":"t","h":16,"y":24.5,"x":75},{"text":"gave up","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-bad)","cx":1323,"x":1248,"y":92,"w":150,"h":56},{"id":"re","kind":"warn","shape":"terminal","mid":1,"title":"Retrying","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Retrying","cls":"t","h":16,"y":24.5,"x":75},{"text":"back-off wait","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-warn)","cx":1005,"x":930,"y":218,"w":150,"h":56},{"id":"ver","kind":"busy","shape":"terminal","mid":1,"title":"Verifying","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Verifying","cls":"t","h":16,"y":24.5,"x":75},{"text":"check the hash","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":1005,"x":930,"y":19,"w":150,"h":56}],"edges":[{"id":"start","kind":"go","a":"q","b":"con","from":1,"ghost":[],"pts":[[161,177],[297,177]],"label":{"text":"slot free","x":195,"y":156,"w":68,"h":16,"beside":true}},{"id":"open","kind":"go","a":"con","b":"dl","from":1,"ghost":[],"pts":[[449,168],[459,168],[459,88],[592,88]],"label":{"text":"connected","x":488,"y":67,"w":75,"h":16,"beside":true}},{"id":"more","kind":"go","a":"dl","b":"dl","from":1,"ghost":[],"pts":[[642.8,68],[642.8,44],[693.2,44],[693.2,68]],"label":{"text":"next piece","x":628.5,"y":23,"w":79,"h":16,"beside":true}},{"id":"fin","kind":"go","a":"dl","b":"ver","from":2,"ghost":[1],"pts":[[744,83],[754,83],[754,47],[929,47]],"label":{"text":"last byte","x":806.5,"y":39,"w":70,"h":16}},{"id":"ok","kind":"go","a":"ver","b":"done","from":2,"ghost":[1],"pts":[[1081,38],[1247,38]],"label":{"text":"hash matches","x":1115,"y":17,"w":98,"h":16,"beside":true}},{"id":"pause","kind":"wait","a":"dl","b":"pa","from":2,"ghost":[1],"pts":[[744,97],[905,97],[905,120],[929,120]],"label":{"text":"user pauses","x":780,"y":76,"w":89,"h":16,"beside":true}},{"id":"resume","kind":"go","a":"pa","b":"dl","from":2,"ghost":[1],"pts":[[929,139],[754,139],[754,160],[568,160],[568,107],[592,107]],"label":{"text":"user resumes","x":613,"y":152,"w":96,"h":16}},{"id":"err","kind":"bad","a":"con","b":"re","from":3,"ghost":[2],"pts":[[449,187],[1005,187],[1005,217]],"label":{"text":"timeout","x":697.5,"y":179,"w":59,"h":16}},{"id":"err2","kind":"bad","a":"dl","b":"re","from":3,"ghost":[2],"pts":[[744,111],[764,111],[764,227],[905,227],[905,237],[929,237]],"label":{"text":"connection drops","x":776,"y":206,"w":117,"h":16,"beside":true}},{"id":"again","kind":"wait","a":"re","b":"con","from":3,"ghost":[2],"pts":[[929,256],[905,256],[905,265],[373,265],[373,206]],"label":{"text":"after 5 s","x":602.5,"y":257,"w":73,"h":16}},{"id":"giveup","kind":"bad","a":"re","b":"fail","from":3,"ghost":[2],"pts":[[1081,246],[1223,246],[1223,130],[1247,130]],"label":{"text":"3 tries used","x":1105.5,"y":225,"w":93,"h":16,"beside":true}},{"id":"bad","kind":"bad","a":"ver","b":"fail","from":3,"ghost":[2],"pts":[[1081,57],[1091,57],[1091,103],[1223,103],[1223,111],[1247,111]],"label":{"text":"hash differs","x":1113,"y":82,"w":88,"h":16,"beside":true}}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -361,6 +362,12 @@ hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === '
 });
 function toggleGroup(id) {
 collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+redraw();
+if (closedGroup(id)) zoomClick(id);
+refresh();
+drawOutline();
+}
+function redraw() {
 applyCollapse();
 const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
 document.getAnimations().forEach((a) => a.pause());
@@ -369,18 +376,19 @@ buildTimeline(cur);
 anims.forEach((a) => a.pause());
 seek(t);
 if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-if (closedGroup(id)) zoomClick(id);
-refresh();
-drawOutline();
 }
+const lengthOf = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+function drawWire(x, pts) { x.d = [rounded(pts), rounded([...pts].reverse())]; x.len = lengthOf(pts); x.e.querySelector('path').setAttribute('d', x.d[0]); }
 function reroute(ed) {
 const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
 const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
 const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+const p3 = HOOK.wire?.(ed, moved ? fa : null, moved ? fb : null);
+if (p3) { drawWire(x, p3); return; }
 const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
 if (moved && !pts) { x.e.style.display = 'none'; return; }
 x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
-x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
+x.len = moved ? lengthOf(pts) : x.orig.len;
 x.e.querySelector('path').setAttribute('d', x.d[0]);
 const lb = ed.label;
 if (lb) {
@@ -414,6 +422,7 @@ e.querySelector('.head').style.display = shut ? 'none' : '';
 if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
 e.style.display = H.groups.has(g.id) ? 'none' : '';
 });
+HOOK.folds?.();
 }
 DATA.edges.forEach((ed) => {
 const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
@@ -421,7 +430,7 @@ const d = rounded(ed.pts);
 el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
 const lb = ed.label;
 if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
-edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: lengthOf(ed.pts) };
 });
 DATA.nodes.forEach((n) => {
 const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
@@ -453,10 +462,11 @@ el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
 barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
-const nodeState = (n, step) => { const st = DATA.steps[step - 1];
+let all = null, resume = false;
+const stateOf = (o, step) => all ? 'on' :  (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const nodeState = (n, step) => { if (all) return 'on'; const st = DATA.steps[step - 1];
 return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
-const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
+const badgeOf = (n, step) => { if (all) return ''; const st = DATA.steps[step - 1], s = nodeState(n, step);
 return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
 : (Object.hasOwn(st?.badges || {}, n.id) && st.badges[n.id]) || n.badges[step]
 || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
@@ -487,7 +497,7 @@ else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] |
 return t + (off || 0);
 };
 function buildTimeline(step) {
-const st = DATA.steps[step], tasks = [], T = Object.create(null), starts = [];
+const st = all || DATA.steps[step], tasks = [], T = Object.create(null), starts = [];
 ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
 const now = { nodes: {}, edges: {} }, fresh = [];
 DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -512,7 +522,7 @@ o.e.dataset.state = s;
 if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
 });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
+const e = groupById[g.id], s = all || groupShown(g, step + 1) ? 'on' : 'off';
 if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
 e.dataset.state = s;
 const hit = e.querySelector('.hit');
@@ -576,7 +586,7 @@ let slot = ends.findIndex((end) => end <= at);
 if (slot < 0) slot = ends.length;
 ends[slot] = at + c.dur;
 const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
-const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.up ? n.y + n.h - 42 - slot * 21 : n.y + n.h + 2 + slot * 21})` }, layer('chips'));
 if (hiddenNode(c.node)) g.style.display = 'none';
 el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
 tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
@@ -617,6 +627,7 @@ let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
 [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+if (p && all) { resume = true; go(cur); return; }
 panelPaused = false;
 if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) {
 S.playing = true;
@@ -635,15 +646,16 @@ let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, 
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const roomOf = (id) => HOOK.room?.(id) || DATA.groups.find((x) => x.id === id);
 function boxView(id) {
-const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+const g = roomOf(id), r = $('#svg').getBoundingClientRect();
 if (!r.width || !r.height) return FULL;
 const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
 const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
 return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
 }
 const viewOf = (target) => (target ? boxView(target) : FULL);
-const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
+const stepZoom = (i) => { const z = !all && DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
 const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
 function cameraNow() {
 if (isNatural()) return FULL;
@@ -657,16 +669,16 @@ return step;
 }
 function zoomClick(id) {
 if (isNatural()) return;
-const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+const g = roomOf(id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
 if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
 const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
 const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
 click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
-function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 function syncClosed(step) {
 const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
-DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+DATA.groups.forEach((g) => { if (g.closed) (!all && g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
 applyCollapse();
 reopened = [
 ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
@@ -674,7 +686,9 @@ reopened = [
 ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
 ];
 }
-function go(i) {
+function go(i, whole = null) {
+if (whole) { if (!all) resume = S.playing; S.playing = false; } else if (all) S.playing = resume;
+all = whole;
 cur = Math.max(0, Math.min(N - 1, i));
 held = false;
 manualScroll = false;
@@ -689,8 +703,9 @@ setPlaying(S.playing);
 drawChrome();
 refresh();
 reveal();
-HOOK.step?.(cur);
+if (all) HOOK.stop?.(); else HOOK.step?.(cur);
 }
+const move = (d) => go(all ? cur : cur + d);
 const dots = $('#dots'), addlist = $('#addlist');
 let dotsFrom = -1;
 function drawDots(a, b) {
@@ -742,8 +757,8 @@ $('#loop').setAttribute('aria-pressed', S.loop);
 HOOK.chrome?.(cur);
 }
 const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
-$('#back').onclick = () => go(cur - 1);
-$('#next').onclick = () => go(cur + 1);
+$('#back').onclick = () => move(-1);
+$('#next').onclick = () => move(1);
 $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
@@ -754,13 +769,13 @@ area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !
 area.addEventListener('touchend', (e) => {
 if (!swipe) return;
 const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
-if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
 }, { passive: true });
 }
 addEventListener('keydown', (e) => {
 if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-if (e.key === 'ArrowRight') go(cur + 1);
-else if (e.key === 'ArrowLeft') go(cur - 1);
+if (e.key === 'ArrowRight') move(1);
+else if (e.key === 'ArrowLeft') move(-1);
 else if (e.key === 'Home') go(range(cur)[0]);
 else if (e.key === 'End') go(range(cur)[1]);
 else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
@@ -840,13 +855,13 @@ c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); 
 return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && groupShown(x, cur + 1)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && (all || groupShown(x, cur + 1))), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
 ph.textContent = n.title;
 part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
 const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist');
 $('#plinks').hidden = !items.length;
 if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
-const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
+const [lo, hi] = all ? [N, N] : range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
 $('#psteps').hidden = !steps.length;
 if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
 for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
@@ -1025,9 +1040,95 @@ else if (e.key === 'r' && !e.target.matches('input,select') && !e.ctrlKey && !e.
 });
 Object.assign(window.__storyboard, { route: () => entries().map(words), showRoute: open });
 })();
+(() => {
+const copy = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
+const near0 = { view: DATA.view.slice(), nodes: {}, groups: {}, wires: {} };
+DATA.nodes.forEach((n) => { near0.nodes[n.id] = copy(nodeById[n.id], ['x', 'y', 'w', 'h', 'cx']); });
+DATA.groups.forEach((g) => { near0.groups[g.id] = copy(g, ['x', 'y', 'w', 'h', 'titleX', 'titleY']); });
+DATA.edges.forEach((ed) => { near0.wires[ed.id] = { pts: ed.pts, label: ed.label && [ed.label.x, ed.label.y] }; });
+const level = (p, q) => Math.abs(p[1] - q[1]) < .5, upright = (p, q) => Math.abs(p[0] - q[0]) < .5;
+function stretch(pts, ends, kx, ky) {
+const ps = pts.filter((p, i) => !i || i === pts.length - 1 || !((level(pts[i - 1], p) && level(p, pts[i + 1])) || (upright(pts[i - 1], p) && upright(p, pts[i + 1]))));
+const n = ps.length - 1, a = ends[0](ps[0]), b = ends[1](ps[n]), flat = ps.slice(1).map((q, i) => level(ps[i], q));
+if (!ps.slice(1).every((q, i) => flat[i] || upright(ps[i], q))) return [ps, [a, ...ps.slice(1, n).map(([x, y]) => [x * kx, y * ky]), b]];
+if (n === 1) {
+const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+return [ps, flat[0] && level(a, b) ? [[a[0], my], [b[0], my]] : !flat[0] && upright(a, b) ? [[mx, a[1]], [mx, b[1]]] : flat[0] ? [a, [mx, a[1]], [mx, b[1]], b] : [a, [a[0], my], [b[0], my], b]];
+}
+const at = flat.map((h, i) => { const p = i === 0 ? a : i === n - 1 ? b : [ps[i][0] * kx, ps[i][1] * ky]; return h ? p[1] : p[0]; });
+return [ps, ps.map((_, i) => (i === 0 ? a : i === n ? b : flat[i] ? [at[i - 1], at[i]] : [at[i], at[i - 1]]))];
+}
+function follow([x, y], w, h, [was, now]) {
+let best = null;
+was.slice(1).forEach((q, i) => {
+const p = was[i], l = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 || 1, k = Math.max(0, Math.min(1, ((x + w / 2 - p[0]) * (q[0] - p[0]) + (y + h / 2 - p[1]) * (q[1] - p[1])) / l));
+const c = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], d = Math.hypot(x + w / 2 - c[0], y + h / 2 - c[1]);
+if (!best || d < best.d) best = { d, i, k, c };
+});
+const j = was.length === now.length ? best.i : 1, [p, q] = [now[j], now[j + 1]];
+return [x + p[0] + (q[0] - p[0]) * best.k - best.c[0], y + p[1] + (q[1] - p[1]) * best.k - best.c[1]];
+}
+function widened(kx, ky) {
+const nodes = {}, groups = {}, wires = {};
+for (const [id, n] of Object.entries(near0.nodes)) { const dx = (n.x + n.w / 2) * (kx - 1), dy = (n.y + n.h / 2) * (ky - 1); nodes[id] = { ...n, x: rnd(n.x + dx), y: rnd(n.y + dy), cx: rnd(n.cx + dx) }; }
+for (const [id, g] of Object.entries(near0.groups)) {
+const x = rnd(g.x * kx), y = rnd(g.y * ky), h = rnd(g.h * ky);
+groups[id] = { x, y, w: rnd(g.w * kx), h, ...(g.titleX === undefined ? {} : { titleX: rnd(x + g.titleX - g.x) }), titleY: rnd(g.titleY > g.y + g.h / 2 ? y + h - (g.y + g.h - g.titleY) : y + g.titleY - g.y) };
+}
+DATA.edges.forEach((ed) => {
+const { pts, label } = near0.wires[ed.id], end = (id) => ([x, y]) => [x + nodes[id].x - near0.nodes[id].x, y + nodes[id].y - near0.nodes[id].y], both = stretch(pts, [end(ed.a), end(ed.b)], kx, ky);
+wires[ed.id] = { pts: both[1].map((p) => p.map(rnd)), label: label && follow(label, ed.label.w, ed.label.h, both).map(rnd) };
+});
+return { view: [near0.view[0] * kx, near0.view[1] * ky, near0.view[2] * kx, near0.view[3] * ky].map(rnd), nodes, groups, wires };
+}
+const set = (e, o) => { if (e) for (const [k, v] of Object.entries(o)) e.setAttribute(k, v); };
+function place(to) {
+DATA.nodes.forEach((n) => { const o = to.nodes[n.id]; Object.assign(nodeById[n.id], o); Object.assign(n, o); set(nodeById[n.id].e, { transform: `translate(${o.x} ${o.y})` }); });
+DATA.groups.forEach((g) => {
+const o = to.groups[g.id], e = groupById[g.id], was = near0.groups[g.id], x = o.titleX ?? o.x + 12, r = o.x + o.w;
+Object.assign(g, o);
+set(boxOf[g.id], { x: o.x, y: o.y, width: o.w, height: o.h });
+set(e.querySelector('.head use'), { x, y: o.y + 5 });
+set(e.querySelector('.head text'), { x: g.icon ? x + 20 : x, y: o.titleY });
+if (labOf[g.id] && to === near0) labOf[g.id].removeAttribute('transform');
+else if (labOf[g.id]) set(labOf[g.id], { transform: `translate(${rnd(o.x + o.w / 2 - was.x - was.w / 2)} ${rnd(o.y + o.h / 2 - was.y - was.h / 2)})` });
+if (stripOf[g.id] !== undefined) { stripOf[g.id] = stripY(g); set(countOf[g.id], { x: r - 26, y: o.titleY }); set(foldOf[g.id], { transform: `translate(${r - 20} ${stripOf[g.id] + 12})` }); set(e.querySelector('.hit'), { x: o.x + 2, width: o.w - 4 }); }
+});
+DATA.edges.forEach((ed) => {
+const o = to.wires[ed.id], x = edgeById[ed.id];
+ed.pts = o.pts;
+drawWire(x, o.pts);
+x.orig = { d: x.d, len: x.len, pts: o.pts };
+if (ed.label) [ed.label.x, ed.label.y] = o.label;
+});
+[DATA.view, FULL].forEach((a) => a.splice(0, 4, ...to.view));
+document.documentElement.style.setProperty('--vw', FULL[2]);
+document.documentElement.style.setProperty('--vh', FULL[3]);
+camFrom = FULL; camLast = FULL; click = null; shownView = '';
+if (shown) { redraw(); syncAccess(); reveal(); }
+showView(cameraNow());
+}
+const btn = html('button', { type: 'button', id: 'spread', 'aria-pressed': 'false', title: 'More room between the parts, or the compact picture (key S)' }, null, 'Spread');
+$('#fit').after(btn);
+let wide = false;
+function setSpread(v) {
+if (!!v === wide) return;
+wide = !!v;
+const s = $('#stage').getBoundingClientRect(), [, , w, h] = near0.view, room = (s.width / s.height || 1) * h / w, more = (k) => 1.35 * Math.max(1, Math.min(1.5, k));
+const move = () => place(wide ? widened(more(room), more(1 / room)) : near0);
+HOOK.spread ? HOOK.spread(move, wide) : move();
+btn.setAttribute('aria-pressed', String(wide));
+btn.textContent = wide ? 'Compact' : 'Spread';
+if (openId !== null) dock(openId);
+}
+btn.onclick = () => setSpread(!wide);
+addEventListener('keydown', (e) => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select')) setSpread(!wide); });
+Object.assign(window.__storyboard, { spread: () => wide, setSpread });
+if (q.has('spread')) setSpread(true);
+})();
 
 exactFrame = q.has('t') || q.has('cp');
-go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
+go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1, HOOK.whole?.());
 HOOK.ready?.();
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }

@@ -30,7 +30,7 @@ path = sys.argv[1]
 with sync_playwright() as p:
     b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
-    pg.goto(Path(path).resolve().as_uri() + '?step=7&paused&t=1', wait_until='load')
+    pg.goto(Path(path).resolve().as_uri() + '?view=2d&step=7&paused&t=1', wait_until='load')
     pg.wait_for_timeout(250)
     js = """()=>{
       const f=document.querySelector('footer'), l=document.querySelector('#addlist'), fr=f.getBoundingClientRect();

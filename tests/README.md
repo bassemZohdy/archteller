@@ -4,6 +4,7 @@ The test inputs are the worked examples in `../examples/`; this folder holds onl
 
 - `*.test.mjs` — node tests for the validator, builder, CLI, export, packaging and docs. `examples.test.mjs` builds every example; `hardening.test.mjs` feeds the validator and the build malformed and hostile specs (markup in text, bad colours and kind names, wrong field shapes) and checks a symlinked install; `plugin-folder.test.mjs` and `skill-docs.test.mjs` hold the generated plugin copies and the docs to the code.
 - `fixtures/large-diagram.json` — a picture too large for one screen, for the natural-size mode and two-axis following.
+- `fixtures/swimlane-triage.json` — a swimlane with four lanes, for the message about a label that touches a card.
 - `change-test.py` — spec-only change to `04-smart-city-agent` (sixth service/proxy, seventh step), rebuilt and verified.
 - `change-test-output/` — what `change-test.py` wrote: the changed spec, its page and the verifier result. Generated; never edit by hand. `step-7.png` is a screenshot of its new step, taken separately.
 

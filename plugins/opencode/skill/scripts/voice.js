@@ -37,7 +37,7 @@ HOOK.hold = () => VC.on && VC.qStep === cur && VC.idx < VC.list.length;
 function setOn(on) {
   VC.on = on && VC.avail;
   cut();
-  if (VC.on) { start(cur); speakFrom(); }
+  if (VC.on && !all) { start(cur); speakFrom(); }
   vbtn.textContent = VC.on ? 'Voice: on' : 'Voice: off';
   vbtn.setAttribute('aria-pressed', VC.on);
   // A screen reader does not also announce the caption while the voice reads it.

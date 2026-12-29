@@ -254,7 +254,7 @@ def loop_check(pg, N, durs, first=0):
 
 
 def text_check(pg, N, first=0):
-    pg.goto(f'{URL}?step={first + N}', wait_until='load')
+    pg.goto(f'{URL}?view=2d&step={first + N}', wait_until='load')
     if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
         pg.locator('#loop').click()
     pg.wait_for_timeout(11000)
@@ -362,7 +362,7 @@ def theme_check(pg):
     is dark in dark and light in light (controls_off_theme names those that are not)."""
     out = {}
     for t in ('light', 'dark'):
-        pg.goto(f'{URL}?step=1&paused&t=1&theme={t}', wait_until='load'); pg.wait_for_timeout(300)
+        pg.goto(f'{URL}?view=2d&step=1&paused&t=1&theme={t}', wait_until='load'); pg.wait_for_timeout(300)
         out[t] = {'applied': pg.evaluate('document.documentElement.dataset.theme') == t, 'mean_grey': round(float(np.asarray(shot(pg)).mean()), 1)}
         greys = control_greys(pg)
         out[t]['controls'] = greys
@@ -404,8 +404,8 @@ JS_STORY_STEP = """(k) => {
 }"""
 JS_STORY_MENU = """(st) => {
   const opts = [...document.querySelectorAll('#story option')], s = DATA.stories.find((x) => x.id === st.id);
-  return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify(DATA.stories.map((x) => x.id))
-      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify(DATA.stories.map((x) => x.title)),
+  return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify(['', ...DATA.stories.map((x) => x.id)])
+      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify(['None (all wires)', ...DATA.stories.map((x) => x.title)]),
     selected: document.getElementById('story').value === st.id,
     steps: document.querySelectorAll('#dots button').length === s.count,
     list: document.querySelectorAll('#addlist li').length === s.count };
@@ -453,7 +453,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
     global URL
     spec, outdir = Path(spec).resolve(), Path(outdir).resolve()
     html_path = outdir / 'index.html'
-    URL = html_path.as_uri()
+    URL = html_path.as_uri()  # the checks measure the flat diagram (?view=2d); tests/view3d.test.mjs checks the 3D one
     # Paths are written relative to the output folder: verify.json is committed and must not name a home directory.
     r = {'label': label, 'browser': browser, 'spec': os.path.relpath(spec, outdir).replace(os.sep, '/'), 'html_kb': round(html_path.stat().st_size / 1024, 1)}
     with sync_playwright() as pw:
@@ -463,7 +463,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
         pg.on('request', lambda q: ext.append(q.url) if not q.url.startswith(('file:', 'data:', 'blob:')) else None)
-        pg.goto(URL + '?step=1', wait_until='load'); pg.wait_for_timeout(700)
+        pg.goto(URL + '?view=2d&step=1', wait_until='load'); pg.wait_for_timeout(700)
         N = pg.evaluate('__storyboard.total()')
         r['steps'] = N
         initial_mode = pg.evaluate('window.__storyboard.mode()')
@@ -507,7 +507,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
                     files = []
                     for i, d in enumerate(durs):
                         t = min(4.0, max(0.8, d * .45))
-                        pg.goto(f'{URL}?step={first + i + 1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
+                        pg.goto(f'{URL}?view=2d&step={first + i + 1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
                         f = folder / f'{tag}step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
                         shrink(Image.open(f)).save(f, optimize=True)  # flat colours: about a third of the size
                     contact_sheet(files, folder / f'{tag}contact.png')

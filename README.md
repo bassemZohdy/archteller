@@ -56,7 +56,7 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. Hosts, ports, controls and metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
+Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own). Hosts, ports, controls and other metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
 
 One flow can also be drawn as a sequence diagram, who calls whom and in what order: write `"diagram": "sequence"` in the second file.
 
@@ -64,7 +64,7 @@ A [CALM timeline](references/calm.md) (a file with `moments`) builds the same wa
 
 ## Examples
 
-Each folder holds the spec, the built page (`index.html`, open it directly), the verifier result and a screenshot of every step in light and dark.
+Each example shows something no other does, and together they use nearly every field of the spec; the numbers have gaps because repeated examples were removed. Each folder holds the spec, the built page (`index.html`, open it directly), the verifier result and a screenshot of every step in light and dark.
 
 ### Layered: architecture, process flows and state machines
 
@@ -77,36 +77,33 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/05-refund-process-flow`](examples/05-refund-process-flow) | A process flow with decisions and labelled branches: manual review gains an automatic path | 8 nodes, 4 steps |
 | [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
 | [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 6 nodes, 3 steps |
-| [`examples/17-circuit-breaker`](examples/17-circuit-breaker) | A state machine with a self-loop and hand-listed ports: a circuit breaker closes, trips open and tries half-open | 3 states, 5 transitions |
-| [`examples/19-iot-telemetry`](examples/19-iot-telemetry) | A layered flow with two groups that span layers, queue, database and device shapes and fan-in bundling | a plant-floor to cloud pipeline |
-| [`examples/28-saas-platform`](examples/28-saas-platform) | A busier layered diagram: three groups, per-kind ports on a fan-out card, billing then tenant webhooks | 16 nodes, 3 steps |
 | [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
 | [`examples/40-chat-agent`](examples/40-chat-agent) | Two scenarios in one OpenShift cluster: a cluster box around two namespace boxes, named checkpoints (Model → Tools if needed → Save → Reply), an optional parallel trace and dimmed unused paths | 9 nodes, 8 links, 2 steps |
-| [`examples/36-request-lifecycle`](examples/36-request-lifecycle) | A layered diagram drawn top to bottom, with an edge group and a spanning application group | 10 nodes, 3 steps |
-| [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
+| [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a self-loop, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
 | [`examples/41-agent-c4-levels`](examples/41-agent-c4-levels) | A support agent on three C4 levels: a closed system box opens into containers, then a zoom into the orchestrator shows its loop | 12 nodes, 4 steps |
 | [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
 | [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
 | [`examples/44-shop-stories`](examples/44-shop-stories) | An online shop in four stories: an order, a refused card, the nightly check, and a card provider that is down. The build places the cards by itself | 12 nodes, 14 links, 18 steps |
 | [`examples/45-calm-shop`](examples/45-calm-shop) | An online shop from its CALM file: two flows, and a failure story from the second file | 11 nodes, 10 links, 8 steps |
+| [`examples/46-calm-history`](examples/46-calm-history) | A library over four years, from a **CALM timeline**: parts arrive, change and go, one moment per step, in 3D and with typed wires | 4 moments |
+| [`examples/48-cloud-move`](examples/48-cloud-move) | Made for the **3D view**: four named floors and two boundaries, while a data centre empties and the cloud fills; retired parts are marked GONE | 11 nodes, 4 steps |
+| [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`) with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
+| [`examples/50-event-contracts`](examples/50-event-contracts) | Cards with **sections** (the events a service sends and hears), own arrow ends, and own colours for the light theme | 5 nodes, 3 steps |
 
 ### Sequence
 
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
-| [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, a self-message and an activation list: a failed email is retried | 4 participants, 10 messages, 3 steps |
+| [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, two phases, a self-message, and activation bars: a failed email is retried | 4 participants, 10 messages, 3 steps |
 | [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
-| [`examples/29-cache-aside`](examples/29-cache-aside) | A sequence with an `alt` frame, a nested `loop` frame, an `opt` frame and self-messages: a cache-aside read that retries the database | 4 participants, 11 messages, 3 steps |
-| [`examples/32-password-reset`](examples/32-password-reset) | A sequence with two phases and status chips on the participants: a one-time password reset link | 4 participants, 9 messages, 3 steps |
-| [`examples/38-payment-saga`](examples/38-payment-saga) | A sequence with self-messages, a retry loop and chips on every step, sized to the height budget | 5 nodes, 10 messages, 2 steps |
+| [`examples/47-calm-sequence`](examples/47-calm-sequence) | One **CALM flow** drawn as a sequence; the flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 10 messages, 3 steps |
 
 ### Timeline
 
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
-| [`examples/24-migration-timeline`](examples/24-migration-timeline) | A timeline with fractional starts, shared rows and eight dependencies | W1–W17 axis |
 | [`examples/33-conference-plan`](examples/33-conference-plan) | A busy timeline: thirteen tasks in eight rows with twelve dependencies, hops kept apart | 13 tasks, 12 dependencies, 3 steps |
 
 ### Entity-relationship
@@ -114,25 +111,22 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/11-shop-data-model`](examples/11-shop-data-model) | An entity-relationship diagram: a shop data model gains returns, then categories | 6 entities, 5 relationships, 3 steps |
-| [`examples/22-library-model`](examples/22-library-model) | An entity diagram with a many-to-many junction, unique and foreign keys and a self-reference | library entities |
 | [`examples/26-ticketing-model`](examples/26-ticketing-model) | An entity diagram drawn top to bottom (`direction: "DOWN"`): venues, events, seats, orders, payments and refunds | 7 entities, 3 steps |
-| [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) that grows over three steps | 9 nodes, 3 steps |
+| [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) with unique keys, an optional parent and a self-reference, that grows over three steps | 9 nodes, 3 steps |
 
 ### Class
 
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
-| [`examples/23-observer-pattern`](examples/23-observer-pattern) | A class diagram with an interface, an abstract class and an enum | observer classes |
 | [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 5 classes, 3 steps |
-| [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with a cycle of associations whose return links loop round the outside | 7 classes, 3 steps |
+| [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with an interface, an enum and a cycle of associations whose return links loop round the outside | 8 classes, 3 steps |
 
 ### Swimlane
 
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/13-support-handoff`](examples/13-support-handoff) | A swimlane flow: a support ticket handed between customer, agent and specialist, with a yes/no decision | 3 lanes, 8 steps, 3 story steps |
-| [`examples/20-hospital-triage`](examples/20-hospital-triage) | A swimlane with four lanes and a severity decision | 4 lanes |
 | [`examples/31-pull-request-review`](examples/31-pull-request-review) | A swimlane with a rework loop: checks, review and a loop back when changes are requested | 4 lanes, 7 steps, 3 story steps |
 
 ### Deployment
@@ -149,9 +143,8 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/15-product-areas`](examples/15-product-areas) | A tree: a product breaks into three areas, their features and then details, one level per step | 16 topics, 3 steps |
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
 | [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
-| [`examples/30-learning-rust`](examples/30-learning-rust) | A larger mind map: a goal, five branches, topics and sub-topics on both sides, revealed over three steps | 24 topics, 3 steps |
 
-The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
+The first four are architecture stories, ordered from simplest to fullest. Start from the first one. For the 3D view open `48-cloud-move`, `04-smart-city-agent`, `14-deployment-regions` or `46-calm-history`; for CALM, `45`, `46` and `47`.
 
 ![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
 
@@ -169,6 +162,8 @@ The picture fits the stage by default: it scales down so you see all of it, and 
 
 While playing, the stage follows the moving packet on both axes. Scroll or drag yourself and the page stops following for the rest of the step (the next step re-arms it); with `prefers-reduced-motion` the page never auto-scrolls.
 
+A crowded picture gets more room from the **Spread** button: the cards keep their size and move apart, in the flat diagram and in 3D, and **Compact** brings the picture back. Pages where a place has a meaning (sequence, timeline, swimlane and tree) do not have it.
+
 Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires between them hide, wires to cards outside are redrawn to the pill, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
 
 A story can also draw a boundary closed: in the steps a group lists in `closed` it is one solid box with a name and a type, and `"zoom": "group id"` on a step moves the camera into it. Click a closed box to open it and zoom in; click its title row to close it. The exports draw closed boxes too, and always show the whole picture. [`references/c4.md`](references/c4.md) uses this to tell the C4 levels of a system, AI agents included.
@@ -185,7 +180,8 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | `r` | the route of the step in words |
 | `l` | loop on or off |
 | `v` | voice on or off (a page with the `voice` feature) |
-| `3` | 3D view on or off (a page with the `3d` feature) |
+| `3` | 3D or flat diagram (a page with the `3d` feature) |
+| `s` | Spread the parts apart, or back to the compact picture (architecture, flow, state, deployment, entity and class pages) |
 | `t` | light or dark |
 | Escape | close the side panel |
 
@@ -193,7 +189,11 @@ Click a card, or focus it and press Enter or Space, to open its panel: what the 
 
 The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
 
-Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a 3D view button (layered and deployment diagrams): the same layout turned and tilted, its cards raised as slabs; off on load, key `3`.
+Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a second, three-dimensional diagram (layered and deployment diagrams), and the page opens in it. It is a stack: the flow goes down through floors such as Channels, Services and Data, boundaries are boxes on the floors, and each part is a solid of its kind (server racks, database drums, queue pipes, screens, people, robots). Name the floors with `floors` in the spec, or let the build make them. The **2D view** button, key `3` or `?view=2d` shows the flat diagram. Exports show the flat one; `gif.py --view 3d` records the 3D one.
+
+![The 3D diagram: a stack of floors with boxes on them](docs/images/3d-stack.png)
+
+![The 3D diagram spread apart: a data centre empties while the cloud fills](docs/images/3d-spread.png)
 
 A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a step in the checklist, then Space or Enter to jump to it. The screen-reader outline identifies dimmed previews and collapsed boundaries and omits their hidden contents. With looping off, Play restarts a finished story from step 1.
 
@@ -205,6 +205,9 @@ A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a s
 | `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
 | `?theme=light`, `?theme=dark` | fixes the theme |
 | `?fit` | opens the scaled overview of a large picture |
+| `?spread` | opens with the parts spread apart |
+| `?view=2d` | opens the flat diagram of a page that has the 3D one |
+| `?story=none` | opens the whole picture without a story |
 | `?step=N&cp=M` | opens step N at its Mth checkpoint |
 
 ## Light and dark

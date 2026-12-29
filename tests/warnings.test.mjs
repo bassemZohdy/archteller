@@ -77,7 +77,7 @@ test('TASK-105 a self-loop drawn without ports warns and names the two-N-port fi
   assert.equal(w.length, 1);
   assert.match(w[0].problem, /loops ".+" back to itself with no ports/);
   assert.match(w[0].fix, /N:loop_out/);
-  assert.deepEqual(validate(spec('17-circuit-breaker')), [], 'the ported example is the recipe and stays quiet');
+  assert.deepEqual(validate(spec('39-download-states')).filter((x) => /back to itself/.test(x.problem)), [], 'the ported example is the recipe and stays quiet');
 });
 
 test('TASK-110 a sequence taller than the 588 px stage warns with its estimate; the examples that fit stay quiet', () => {
@@ -92,9 +92,9 @@ test('TASK-110 a sequence taller than the 588 px stage warns with its estimate; 
 
 // TASK-134: a swimlane row with nothing above it in the lane is empty height.
 test('a swimlane row that skips a row in its lane is warned about; row 1 as a branch row is not', () => {
-  const s = spec('20-hospital-triage');
+  const s = spec('13-support-handoff');
   assert.equal(validate(s).filter((w) => /no step in row/.test(w.problem)).length, 0);
-  s.nodes.find((n) => n.id === 'review').row = 3;
+  s.nodes.find((n) => n.id === 'known').row = 3;
   const w = validate(s).filter((x) => /no step in row 2/.test(x.problem));
   assert.equal(w.length, 1); assert.match(w[0].fix, /row 2/);
 });

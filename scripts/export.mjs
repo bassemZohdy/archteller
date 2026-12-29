@@ -145,7 +145,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const d = n.shape && outline(n.shape, n.w, n.h), life = n.life ? `<path class="life" d="M${n.w / 2} ${n.h}v${n.life}"${asAttrs(cssAttrs(['.node .life'], vars))}/>` : '';
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
-    const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 11, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
+    const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 12, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
     return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });

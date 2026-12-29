@@ -251,7 +251,7 @@ function pictureOf(vs, S, parts, order, warnings) {
   });
   const allocWire = allocator(new Set());
   const wires = wiresOf(vs, S, parts, warnings).map((w) => ({
-    id: allocWire(idOf(w.rel)), key: [w.latest.from, w.latest.to].sort().join('\n'), from: id.get(w.latest.from), to: id.get(w.latest.to), both: w.latest.both,
+    id: allocWire(idOf(w.rel)), key: [w.latest.from, w.latest.to].sort().join('\n'), from: id.get(w.latest.from), to: id.get(w.latest.to), both: w.latest.both, type: w.latest.type,
     hidden: stepsHidden(n, w.ks), rels: w.rels,
   }));
   return { cards, boundaries, wires, marks };
@@ -428,7 +428,7 @@ function drawTimeline(m, s) {
     file: basename(m.file), title: m.title, names: new Map(), notes: [], aliases: new Map(), flows: [],
     cards: pic.cards.map(({ id, name, type, kind, description, group }) => ({ id, name, type, kind, description, group })),
     boundaries: pic.boundaries.map(({ id, name, parent }) => ({ id, name, parent })),
-    wires: pic.wires.map(({ id, from, to, both }) => ({ id, from, to, both })),
+    wires: pic.wires.map(({ id, from, to, both, type }) => ({ id, from, to, both, type })),
   };
   const layer = {
     timeline: true, parts: 'all', title: s?.title !== undefined ? s.title : m.title, notes: notesOf(m, s?.titled ?? new Set()),
@@ -437,7 +437,7 @@ function drawTimeline(m, s) {
     links: [...over.links, ...pic.wires.map((w) => ({ id: w.id, rest: w.hidden.length ? { hidden: w.hidden } : {} }))],
     groups: [...over.groups, ...pic.boundaries.map((b) => ({ id: b.id, rest: b.hidden.length ? { hidden: b.hidden } : {} }))],
     kinds: over.kinds, edgeKinds: over.edgeKinds,
-    steps: overlaidSteps(m.steps, s?.steps), legend: s?.legend !== undefined ? s.legend : [],
+    steps: overlaidSteps(m.steps, s?.steps), legend: s?.legend, // without one: only the wire types, since a timeline has no traffic
   };
   const out = assemble(arch, layer);
   // The merge's own ids, for tests and tools: a raw unique-id (of the file as written) and a wire's two raw ends, each with its diagram id,

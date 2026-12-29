@@ -1,0 +1,121 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "title": "A library, version 1",
+  "nodes": [
+    {
+      "unique-id": "library",
+      "node-type": "system",
+      "name": "The library",
+      "description": "Everything the library runs itself."
+    },
+    {
+      "unique-id": "reader",
+      "node-type": "actor",
+      "name": "Reader",
+      "description": "Borrows and returns books."
+    },
+    {
+      "unique-id": "site",
+      "node-type": "webclient",
+      "name": "Library site",
+      "description": "Search, borrow and return."
+    },
+    {
+      "unique-id": "desk",
+      "node-type": "service",
+      "name": "Desk program",
+      "description": "One program for loans, books and letters."
+    },
+    {
+      "unique-id": "books",
+      "node-type": "database",
+      "name": "Library data",
+      "description": "Books, readers and loans."
+    },
+    {
+      "unique-id": "post",
+      "node-type": "ecosystem",
+      "name": "Post office",
+      "description": "Another company. Delivers the letters."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "reader-site",
+      "description": "Searches and borrows.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "reader",
+          "nodes": [
+            "site"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "site-desk",
+      "description": "Every action of the page.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "site"
+          },
+          "destination": {
+            "node": "desk"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "desk-books",
+      "description": "Reads and writes all data.",
+      "metadata": {
+        "wire-type": "data"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "desk"
+          },
+          "destination": {
+            "node": "books"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "desk-post",
+      "description": "Prints late letters every night.",
+      "metadata": {
+        "wire-type": "batch"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "desk"
+          },
+          "destination": {
+            "node": "post"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "library-parts",
+      "description": "What stands inside.",
+      "relationship-type": {
+        "composed-of": {
+          "container": "library",
+          "nodes": [
+            "site",
+            "desk",
+            "books"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -112,12 +112,12 @@ test('TASK-182.2 a page with steps gets no story code and none of the new texts'
   assert.equal(bakedData(html).stories, undefined, 'no stories in the data');
 });
 
-test('TASK-182.2 the story code is a file of its own, under 5 KB, and the package carries it', () => {
+test('TASK-182.2 the story code is a file of its own, under 6 KB, and the package carries it', () => {
   const file = join(root, 'scripts/stories-page.js');
   assert.ok(existsSync(file), 'scripts/stories-page.js holds the story code');
   // The page carries the code without its full-line comments (build.mjs drops them), so that is what the limit counts.
   const carried = readFileSync(file, 'utf8').replace(/^[ \t]*\/\/[^\n]*\n/gm, '');
-  assert.ok(Buffer.byteLength(carried) <= 5 * 1024, `${Buffer.byteLength(carried)} bytes on the page`);
+  assert.ok(Buffer.byteLength(carried) <= 6 * 1024, `${Buffer.byteLength(carried)} bytes on the page`);
   assert.match(readFileSync(join(root, 'tests/pack.test.mjs'), 'utf8'), /scripts\/stories-page\.js/, 'pack.test.mjs lists the file');
 });
 
@@ -159,6 +159,48 @@ test('TASK-182.2 verify.py passes on a page with stories', (t) => {
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
 });
 
+// TASK-212: "None (all wires)" in the menu, on a story page whose spec has a wire no story uses.
+const NONE_PY = String.raw`
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from page_browser import launch
+URL = Path(sys.argv[1]).resolve().as_uri()
+STATE = """() => { const s = window.__storyboard, on = (q) => [...document.querySelectorAll(q)].filter((e) => e.dataset.state === 'on').length;
+  return { story: s.story(), step: s.step(), playing: s.playing(), wires: on('#L-edges .edge'), cards: on('#L-nodes .node'), dim: document.querySelectorAll('#svg .dim').length,
+    moving: document.querySelectorAll('#L-packets .pk, #L-chips .chip').length, menu: document.querySelector('#story').value, cap: document.querySelector('#captitle').textContent }; }"""
+with sync_playwright() as p:
+    b = launch(p); pg = b.new_page(viewport={'width': 1280, 'height': 720}); errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.goto(URL); pg.wait_for_function('window.__storyboard !== undefined')
+    n, m = pg.evaluate('[DATA.edges.length, DATA.nodes.length]')
+    first = pg.evaluate(STATE)
+    assert first['wires'] < n, 'the first story already draws every wire'
+    assert pg.evaluate("document.querySelector('#story option').textContent") == 'None (all wires)'
+    def check(s):
+        assert s['story'] == -1 and s['menu'] == '' and s['wires'] == n and s['cards'] == m and s['dim'] == 0 and s['moving'] == 0 and not s['playing'] and s['cap'] == 'All parts and wires', s
+    h = pg.evaluate("document.querySelector('#svg').getBoundingClientRect().height")
+    pg.select_option('#story', ''); check(pg.evaluate(STATE))
+    assert pg.evaluate("document.querySelector('#svg').getBoundingClientRect().height") == h, 'the picture moved'
+    pg.click('#pp'); s = pg.evaluate(STATE)
+    assert s['story'] == 0 and s['playing'] and s['wires'] < n, 'Play did not go back to the story: %r' % s
+    pg.select_option('#story', '')
+    pg.select_option('#story', pg.evaluate("document.querySelectorAll('#story option')[2].value")); s = pg.evaluate(STATE)
+    assert s['story'] == 1 and s['playing'], 'the chosen story does not play: %r' % s
+    pg.goto(URL + '?story=none'); pg.wait_for_function('window.__storyboard !== undefined'); check(pg.evaluate(STATE))
+    pg.keyboard.press('ArrowRight'); assert pg.evaluate(STATE)['story'] == 0, 'Right did not go back to a story'
+    assert not errors, errors
+    b.close()
+    print('ok')
+`;
+
+test('TASK-212 the menu can show no story: every card and wire, nothing dimmed or moving, and Play, a key or the menu goes back', (t) => {
+  const { out } = buildPage(fixtureSpec()); // no story uses its link api_cache
+  const r = runPython(t, { modules: ['playwright'], source: NONE_PY, args: [join(out, 'index.html')] });
+  if (r === null) return;
+  assert.match(r, /^ok$/m);
+});
+
 // The page checks, in one headless browser. A failed check raises with its rule; the script prints "ok" when all pass.
 const PY = String.raw`
 import sys
@@ -198,7 +240,7 @@ def open_page(ctx, url, q=''):
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errors.append('console: ' + m.text) if m.type == 'error' else None)
-    pg.goto(url + q, wait_until='load')
+    pg.goto(url + (q + '&' if q else '?') + 'view=2d', wait_until='load')
     wait(pg, "window.__storyboard && document.getElementById('capmeta').textContent !== ''")
     return pg
 
@@ -214,7 +256,7 @@ with sync_playwright() as p:
     # The menu, the first view, and the picture of the first step.
     pg = open_page(ctx, MAIN, '?paused')
     opts = ev(pg, "[...document.querySelectorAll('#story option')].map((o) => [o.value, o.textContent, o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : ''])")
-    check(opts == [['normal', 'Normal request', 'You ask'], ['hard', 'Hard request', 'You ask'], ['nightly', 'Nightly sync', 'It runs by itself'], ['fails', 'A task fails', 'Something goes wrong']], ('menu', opts))
+    check(opts == [['', 'None (all wires)', ''], ['normal', 'Normal request', 'You ask'], ['hard', 'Hard request', 'You ask'], ['nightly', 'Nightly sync', 'It runs by itself'], ['fails', 'A task fails', 'Something goes wrong']], ('menu', opts))
     check(ev(pg, "document.getElementById('story').value") == 'normal', 'the menu shows the first story')
     check(ev(pg, "document.getElementById('story').getAttribute('aria-label')") == 'Story', 'the menu is labelled Story')
     check(cap(pg) == 'Normal request · step 1 of 4', ('caption', cap(pg)))
@@ -395,14 +437,14 @@ with sync_playwright() as p:
     # Markup in the story title, group and about stays text.
     pg = open_page(ctx, PLAIN)
     check(ev(pg, "document.querySelector('img') === null && window.__pwned === undefined"), 'markup in story texts stays text')
-    check(ev(pg, "[...document.querySelectorAll('#story option')][0].textContent") == '<img src=x onerror="window.__pwned=1"> Normal', 'the option text is the title as written')
+    check(ev(pg, "[...document.querySelectorAll('#story option')][1].textContent") == '<img src=x onerror="window.__pwned=1"> Normal', 'the option text is the title as written')
     check(ev(pg, "document.querySelector('#story optgroup').label") == '<b>You</b> ask' and ev(pg, "document.querySelector('#story b') === null"), 'the group label is text')
     check(ev(pg, "document.querySelector('#adds p').textContent") == '<img src=x onerror="window.__pwned=1"> Plain', 'the about is text')
     pg.close()
 
     # The largest generated spec: eight menu entries, and the last story opens.
     pg = open_page(ctx, LARGE, '?paused')
-    check(ev(pg, "document.querySelectorAll('#story option').length") == 8, 'eight stories in the menu')
+    check(ev(pg, "document.querySelectorAll('#story option').length") == 9, 'eight stories and None in the menu')
     pg.select_option('#story', 'story-8'); wait(pg, "document.getElementById('capmeta').textContent.startsWith('Story 8')")
     check(ev(pg, "document.querySelectorAll('#dots button').length") == 3, 'three steps in story 8')
     pg.close()

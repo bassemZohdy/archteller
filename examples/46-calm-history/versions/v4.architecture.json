@@ -1,0 +1,234 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "title": "A library, version 4",
+  "nodes": [
+    {
+      "unique-id": "library",
+      "node-type": "system",
+      "name": "The library",
+      "description": "Everything the library runs itself."
+    },
+    {
+      "unique-id": "reader",
+      "node-type": "actor",
+      "name": "Reader",
+      "description": "Borrows and returns books."
+    },
+    {
+      "unique-id": "site",
+      "node-type": "webclient",
+      "name": "Library site",
+      "description": "Search, borrow and return."
+    },
+    {
+      "unique-id": "books",
+      "node-type": "database",
+      "name": "Library data",
+      "description": "Books, readers and loans."
+    },
+    {
+      "unique-id": "loans",
+      "node-type": "service",
+      "name": "Loans",
+      "description": "Who has which book, and until when."
+    },
+    {
+      "unique-id": "loan-topic",
+      "node-type": "queue",
+      "name": "Loan events",
+      "description": "Every loan and return, in order."
+    },
+    {
+      "unique-id": "reminders",
+      "node-type": "service",
+      "name": "Reminders",
+      "description": "Tells a reader before a book is late."
+    },
+    {
+      "unique-id": "mail",
+      "node-type": "ecosystem",
+      "name": "Mail service",
+      "description": "Another company. Delivers the mails."
+    },
+    {
+      "unique-id": "search",
+      "node-type": "service",
+      "name": "Search",
+      "description": "Finds a book by any word."
+    },
+    {
+      "unique-id": "search-index",
+      "node-type": "database",
+      "name": "Search index",
+      "description": "A copy of the books, made for searching."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "reader-site",
+      "description": "Searches and borrows.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "reader",
+          "nodes": [
+            "site"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "site-loans",
+      "description": "Borrow and return.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "site"
+          },
+          "destination": {
+            "node": "loans"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "site-search",
+      "description": "Asks for books.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "site"
+          },
+          "destination": {
+            "node": "search"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "search-search-index",
+      "description": "Looks a word up.",
+      "metadata": {
+        "wire-type": "data"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "search"
+          },
+          "destination": {
+            "node": "search-index"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "books-search-index",
+      "description": "Copies every change.",
+      "metadata": {
+        "wire-type": "stream"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "books"
+          },
+          "destination": {
+            "node": "search-index"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "loans-books",
+      "description": "Reads and writes loans.",
+      "metadata": {
+        "wire-type": "data"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "books"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "loans-loan-topic",
+      "description": "Reports every loan.",
+      "metadata": {
+        "wire-type": "event"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "loan-topic"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "loan-topic-reminders",
+      "description": "Hands over the next loan.",
+      "metadata": {
+        "wire-type": "event"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loan-topic"
+          },
+          "destination": {
+            "node": "reminders"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "reminders-mail",
+      "description": "Sends a mail.",
+      "metadata": {
+        "wire-type": "async"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "reminders"
+          },
+          "destination": {
+            "node": "mail"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "library-parts",
+      "description": "What stands inside.",
+      "relationship-type": {
+        "composed-of": {
+          "container": "library",
+          "nodes": [
+            "site",
+            "books",
+            "loans",
+            "loan-topic",
+            "reminders",
+            "search",
+            "search-index"
+          ]
+        }
+      }
+    }
+  ]
+}

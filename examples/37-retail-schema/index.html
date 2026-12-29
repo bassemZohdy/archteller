@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Retail schema: wide tables, three layers of detail</title>
-<style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-ent:#8490ca;--e-rel:#64748b;--e-rel_1_0__N:#64748b;--e-rel_1_N:#64748b;--t-q:#2d97c6}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-ent:#a5b4fc;--e-rel:#64748b;--e-rel_1_0__N:#64748b;--e-rel_1_N:#64748b;--t-q:#38bdf8} *{box-sizing:border-box}
+<style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-ent:#8490ca;--e-rel:#64748b;--e-rel_1_0__N:#64748b;--e-rel_0__1_N:#64748b;--e-rel_1_N:#64748b;--t-q:#2d97c6}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-ent:#a5b4fc;--e-rel:#64748b;--e-rel_1_0__N:#64748b;--e-rel_0__1_N:#64748b;--e-rel_1_N:#64748b;--t-q:#38bdf8} *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
 body{display:flex;flex-direction:column}
 header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700}
+h1,#cap *,#captext{unicode-bidi:plaintext}
+h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #dots{display:flex;gap:5px;flex:1;justify-content:center}
 #dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--ctlb);background:var(--dot);color:var(--mute);font:700 12px Arial;cursor:pointer;padding:0}
 #dots button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:var(--acci)}
@@ -61,7 +62,7 @@ text{font-family:inherit;fill:var(--ink)}
 .group .hit{fill:transparent;stroke:none;cursor:pointer}
 .group .hit:focus{outline:none}
 .group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
-.group .fold{fill:var(--mute);transition:transform .15s}
+.group .fold{fill:var(--mute)}
 .group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
 .group[data-state=off] .hit{pointer-events:none}
 .group.closed .box{fill:var(--card);stroke:var(--mute);stroke-width:1.6;stroke-dasharray:none}
@@ -73,7 +74,7 @@ text{font-family:inherit;fill:var(--ink)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
 .node .t{font-size:13px;font-weight:700}
 .node .s{font-size:12px;fill:var(--mute)}
-.node .sh{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
+.node .sh{font-size:12px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
 .node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}
@@ -194,7 +195,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Retail schema: wide tables, three layers of detail","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-ent":"#a5b4fc","--e-rel":"#64748b","--e-rel_1_0__N":"#64748b","--e-rel_1_N":"#64748b","--t-q":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-ent":"#8490ca","--e-rel":"#64748b","--e-rel_1_0__N":"#64748b","--e-rel_1_N":"#64748b","--t-q":"#2d97c6"}},"kinds":{"ent":{"color":"var(--k-ent)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~1:0..N":{"color":"var(--e-rel_1_0__N)","width":2,"start":"one","end":"zero-many"},"rel~1:N":{"color":"var(--e-rel_1_N)","width":2,"start":"one","end":"many"}},"traffic":{"q":{"color":"var(--t-q)","shape":"circle","filled":true}},"legend":[{"kind":"q","label":"Join path"}],"badgeRules":[],"pacing":{"speed":40,"minHop":1.6,"dwell":3,"tail":9},"steps":[{"title":"Who ordered what","caption":"A customer places orders to a saved address; each order has lines that point at a SKU.","journeys":[{"id":"a","kind":"q","at":0.4,"route":["cust","ord","line","sku"],"hops":[["c_o",1],["o_l",1],["s_l",-1]]}]},{"title":"SKUs belong to products","caption":"A SKU is one size and colour of a product; products sit in a category tree.","journeys":[{"id":"b","kind":"q","at":0.4,"route":["line","sku","prod","cat"],"hops":[["s_l",-1],["p_s",-1],["ca_p",-1]]}]},{"title":"Money and parcels","caption":"An order can have several payments and several shipments.","journeys":[{"id":"c","kind":"q","at":0.4,"route":["ord","pay"],"hops":[["o_p",1]]},{"id":"d","kind":"q","at":0.8,"route":["ord","ship"],"hops":[["o_sh",1]]}]}],"checklist":[],"view":[-15,-3,1041,519],"scale":1.1329479768786128,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"cust","kind":"ent","title":"Customer","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Customer","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"UK email : text","cls":"s","h":15,"y":59,"x":14},{"text":"name : text","cls":"s","h":15,"y":74,"x":14},{"text":"phone : text","cls":"s","h":15,"y":89,"x":14},{"text":"tier : text","cls":"s","h":15,"y":104,"x":14},{"text":"created_at : timestamp","cls":"s","h":15,"y":119,"x":14},{"text":"deleted_at : timestamp","cls":"s","h":15,"y":134,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":106.5,"x":10,"y":149,"w":193,"h":146},{"id":"addr","kind":"ent","title":"Address","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Address","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK customer_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"line1 : text","cls":"s","h":15,"y":74,"x":14},{"text":"line2 : text","cls":"s","h":15,"y":89,"x":14},{"text":"city : text","cls":"s","h":15,"y":104,"x":14},{"text":"region : text","cls":"s","h":15,"y":119,"x":14},{"text":"postcode : text","cls":"s","h":15,"y":134,"x":14},{"text":"country : char(2)","cls":"s","h":15,"y":149,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":373,"x":277,"y":56,"w":192,"h":161},{"id":"ord","kind":"ent","title":"Order","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK customer_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"FK ship_to : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"status : text","cls":"s","h":15,"y":89,"x":14},{"text":"subtotal : numeric","cls":"s","h":15,"y":104,"x":14},{"text":"tax : numeric","cls":"s","h":15,"y":119,"x":14},{"text":"total : numeric","cls":"s","h":15,"y":134,"x":14},{"text":"placed_at : timestamp","cls":"s","h":15,"y":149,"x":14},{"text":"note : text","cls":"s","h":15,"y":164,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":637,"x":541,"y":129,"w":192,"h":176},{"id":"pay","kind":"ent","title":"Payment","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Payment","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"method : text","cls":"s","h":15,"y":74,"x":14},{"text":"amount : numeric","cls":"s","h":15,"y":89,"x":14},{"text":"state : text","cls":"s","h":15,"y":104,"x":14},{"text":"paid_at : timestamp","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":892,"x":805,"y":10,"w":174,"h":131},{"id":"sku","kind":"ent","title":"SKU","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"SKU","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"UK code : text","cls":"s","h":15,"y":59,"x":14},{"text":"FK product_id : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"size : text","cls":"s","h":15,"y":89,"x":14},{"text":"colour : text","cls":"s","h":15,"y":104,"x":14},{"text":"price : numeric","cls":"s","h":15,"y":119,"x":14},{"text":"weight_g : int","cls":"s","h":15,"y":134,"x":14},{"text":"active : bool","cls":"s","h":15,"y":149,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":637,"x":546.5,"y":331,"w":181,"h":161},{"id":"prod","kind":"ent","title":"Product","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Product","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"name : text","cls":"s","h":15,"y":59,"x":14},{"text":"brand : text","cls":"s","h":15,"y":74,"x":14},{"text":"FK category_id : uuid","cls":"s","h":15,"y":89,"x":14},{"text":"description : text","cls":"s","h":15,"y":104,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":373,"x":278.5,"y":354,"w":189,"h":116},{"id":"cat","kind":"ent","title":"Category","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Category","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"name : text","cls":"s","h":15,"y":59,"x":14},{"text":"FK parent_id : uuid","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":108,"x":21,"y":383,"w":174,"h":86},{"id":"ship","kind":"ent","title":"Shipment","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Shipment","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"carrier : text","cls":"s","h":15,"y":74,"x":14},{"text":"tracking : text","cls":"s","h":15,"y":89,"x":14},{"text":"shipped_at : timestamp","cls":"s","h":15,"y":104,"x":14},{"text":"delivered_at : timestamp","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":907.5,"x":805,"y":167,"w":205,"h":131},{"id":"line","kind":"ent","title":"Order line","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order line","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"FK sku_id : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"qty : int","cls":"s","h":15,"y":89,"x":14},{"text":"unit_price : numeric","cls":"s","h":15,"y":104,"x":14},{"text":"discount : numeric","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":892.5,"x":805,"y":324,"w":175,"h":131}],"edges":[{"id":"c_a","kind":"rel~1:0..N","a":"cust","b":"addr","from":1,"ghost":[],"pts":[[204,198],[228,198],[228,137],[276,137]]},{"id":"c_o","kind":"rel~1:0..N","a":"cust","b":"ord","from":1,"ghost":[],"pts":[[204,247],[540,247]]},{"id":"a_o","kind":"rel~1:0..N","a":"addr","b":"ord","from":1,"ghost":[],"pts":[[470,137],[494,137],[494,188],[540,188]]},{"id":"o_l","kind":"rel~1:N","a":"ord","b":"line","from":1,"ghost":[],"pts":[[734,261],[758,261],[758,368],[804,368]]},{"id":"s_l","kind":"rel~1:0..N","a":"sku","b":"line","from":1,"ghost":[],"pts":[[728.5,412],[804,412]]},{"id":"p_s","kind":"rel~1:N","a":"prod","b":"sku","from":2,"ghost":[],"pts":[[468.5,412],[545.5,412]]},{"id":"ca_p","kind":"rel~1:0..N","a":"cat","b":"prod","from":2,"ghost":[],"pts":[[196,412],[277.5,412]]},{"id":"ca_ca","kind":"rel~1:0..N","a":"cat","b":"cat","from":2,"ghost":[],"pts":[[196,441],[220,440.5],[220,479],[-4,479],[-4,426],[20,426]]},{"id":"o_p","kind":"rel~1:0..N","a":"ord","b":"pay","from":3,"ghost":[],"pts":[[734,173],[758,173],[758,76],[804,76]]},{"id":"o_sh","kind":"rel~1:0..N","a":"ord","b":"ship","from":3,"ghost":[],"pts":[[734,217],[758,217],[758,233],[804,233]]}],"frames":[],"bars":[]};
+const DATA={"title":"Retail schema: wide tables, three layers of detail","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-ent":"#a5b4fc","--e-rel":"#64748b","--e-rel_1_0__N":"#64748b","--e-rel_0__1_N":"#64748b","--e-rel_1_N":"#64748b","--t-q":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-ent":"#8490ca","--e-rel":"#64748b","--e-rel_1_0__N":"#64748b","--e-rel_0__1_N":"#64748b","--e-rel_1_N":"#64748b","--t-q":"#2d97c6"}},"kinds":{"ent":{"color":"var(--k-ent)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~1:0..N":{"color":"var(--e-rel_1_0__N)","width":2,"start":"one","end":"zero-many"},"rel~0..1:N":{"color":"var(--e-rel_0__1_N)","width":2,"start":"zero-one","end":"many"},"rel~1:N":{"color":"var(--e-rel_1_N)","width":2,"start":"one","end":"many"}},"traffic":{"q":{"color":"var(--t-q)","shape":"circle","filled":true}},"legend":[{"kind":"q","label":"Join path"}],"badgeRules":[],"pacing":{"speed":40,"minHop":1.6,"dwell":3,"tail":9},"steps":[{"title":"Who ordered what","caption":"A customer places orders to a saved address; each order has lines that point at a SKU.","journeys":[{"id":"a","kind":"q","at":0.4,"route":["cust","ord","line","sku"],"hops":[["c_o",1],["o_l",1],["s_l",-1]]}]},{"title":"SKUs belong to products","caption":"A SKU is one size and colour of a product; products sit in a category tree.","journeys":[{"id":"b","kind":"q","at":0.4,"route":["line","sku","prod","cat"],"hops":[["s_l",-1],["p_s",-1],["ca_p",-1]]}]},{"title":"Money and parcels","caption":"An order can have several payments and several shipments.","journeys":[{"id":"c","kind":"q","at":0.4,"route":["ord","pay"],"hops":[["o_p",1]]},{"id":"d","kind":"q","at":0.8,"route":["ord","ship"],"hops":[["o_sh",1]]}]}],"checklist":[],"view":[-15,-3,1041,519],"scale":1.1329479768786128,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"cust","kind":"ent","title":"Customer","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Customer","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"UK email : text","cls":"s","h":15,"y":59,"x":14},{"text":"name : text","cls":"s","h":15,"y":74,"x":14},{"text":"phone : text","cls":"s","h":15,"y":89,"x":14},{"text":"tier : text","cls":"s","h":15,"y":104,"x":14},{"text":"created_at : timestamp","cls":"s","h":15,"y":119,"x":14},{"text":"deleted_at : timestamp","cls":"s","h":15,"y":134,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":106.5,"x":10,"y":149,"w":193,"h":146},{"id":"addr","kind":"ent","title":"Address","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Address","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK customer_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"line1 : text","cls":"s","h":15,"y":74,"x":14},{"text":"line2 : text","cls":"s","h":15,"y":89,"x":14},{"text":"city : text","cls":"s","h":15,"y":104,"x":14},{"text":"region : text","cls":"s","h":15,"y":119,"x":14},{"text":"postcode : text","cls":"s","h":15,"y":134,"x":14},{"text":"country : char(2)","cls":"s","h":15,"y":149,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":373,"x":277,"y":56,"w":192,"h":161},{"id":"ord","kind":"ent","title":"Order","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK customer_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"FK ship_to : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"status : text","cls":"s","h":15,"y":89,"x":14},{"text":"subtotal : numeric","cls":"s","h":15,"y":104,"x":14},{"text":"tax : numeric","cls":"s","h":15,"y":119,"x":14},{"text":"total : numeric","cls":"s","h":15,"y":134,"x":14},{"text":"placed_at : timestamp","cls":"s","h":15,"y":149,"x":14},{"text":"note : text","cls":"s","h":15,"y":164,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":637,"x":541,"y":129,"w":192,"h":176},{"id":"pay","kind":"ent","title":"Payment","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Payment","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"method : text","cls":"s","h":15,"y":74,"x":14},{"text":"amount : numeric","cls":"s","h":15,"y":89,"x":14},{"text":"state : text","cls":"s","h":15,"y":104,"x":14},{"text":"paid_at : timestamp","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":892,"x":805,"y":10,"w":174,"h":131},{"id":"sku","kind":"ent","title":"SKU","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"SKU","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"UK code : text","cls":"s","h":15,"y":59,"x":14},{"text":"FK product_id : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"size : text","cls":"s","h":15,"y":89,"x":14},{"text":"colour : text","cls":"s","h":15,"y":104,"x":14},{"text":"price : numeric","cls":"s","h":15,"y":119,"x":14},{"text":"weight_g : int","cls":"s","h":15,"y":134,"x":14},{"text":"active : bool","cls":"s","h":15,"y":149,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":637,"x":546.5,"y":331,"w":181,"h":161},{"id":"prod","kind":"ent","title":"Product","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Product","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"name : text","cls":"s","h":15,"y":59,"x":14},{"text":"brand : text","cls":"s","h":15,"y":74,"x":14},{"text":"FK category_id : uuid","cls":"s","h":15,"y":89,"x":14},{"text":"description : text","cls":"s","h":15,"y":104,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":373,"x":278.5,"y":354,"w":189,"h":116},{"id":"cat","kind":"ent","title":"Category","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Category","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"name : text","cls":"s","h":15,"y":59,"x":14},{"text":"FK parent_id : uuid","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":108,"x":21,"y":383,"w":174,"h":86},{"id":"ship","kind":"ent","title":"Shipment","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Shipment","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"carrier : text","cls":"s","h":15,"y":74,"x":14},{"text":"tracking : text","cls":"s","h":15,"y":89,"x":14},{"text":"shipped_at : timestamp","cls":"s","h":15,"y":104,"x":14},{"text":"delivered_at : timestamp","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":907.5,"x":805,"y":167,"w":205,"h":131},{"id":"line","kind":"ent","title":"Order line","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order line","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"FK sku_id : uuid","cls":"s","h":15,"y":74,"x":14},{"text":"qty : int","cls":"s","h":15,"y":89,"x":14},{"text":"unit_price : numeric","cls":"s","h":15,"y":104,"x":14},{"text":"discount : numeric","cls":"s","h":15,"y":119,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":892.5,"x":805,"y":324,"w":175,"h":131}],"edges":[{"id":"c_a","kind":"rel~1:0..N","a":"cust","b":"addr","from":1,"ghost":[],"pts":[[204,198],[228,198],[228,137],[276,137]]},{"id":"c_o","kind":"rel~1:0..N","a":"cust","b":"ord","from":1,"ghost":[],"pts":[[204,247],[540,247]]},{"id":"a_o","kind":"rel~0..1:N","a":"addr","b":"ord","from":1,"ghost":[],"pts":[[470,137],[494,137],[494,188],[540,188]]},{"id":"o_l","kind":"rel~1:N","a":"ord","b":"line","from":1,"ghost":[],"pts":[[734,261],[758,261],[758,368],[804,368]]},{"id":"s_l","kind":"rel~1:0..N","a":"sku","b":"line","from":1,"ghost":[],"pts":[[728.5,412],[804,412]]},{"id":"p_s","kind":"rel~1:N","a":"prod","b":"sku","from":2,"ghost":[],"pts":[[468.5,412],[545.5,412]]},{"id":"ca_p","kind":"rel~1:0..N","a":"cat","b":"prod","from":2,"ghost":[],"pts":[[196,412],[277.5,412]]},{"id":"ca_ca","kind":"rel~1:0..N","a":"cat","b":"cat","from":2,"ghost":[],"pts":[[196,441],[220,440.5],[220,479],[-4,479],[-4,426],[20,426]]},{"id":"o_p","kind":"rel~1:0..N","a":"ord","b":"pay","from":3,"ghost":[],"pts":[[734,173],[758,173],[758,76],[804,76]]},{"id":"o_sh","kind":"rel~1:0..N","a":"ord","b":"ship","from":3,"ghost":[],"pts":[[734,217],[758,217],[758,233],[804,233]]}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -361,6 +362,12 @@ hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === '
 });
 function toggleGroup(id) {
 collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+redraw();
+if (closedGroup(id)) zoomClick(id);
+refresh();
+drawOutline();
+}
+function redraw() {
 applyCollapse();
 const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
 document.getAnimations().forEach((a) => a.pause());
@@ -369,18 +376,19 @@ buildTimeline(cur);
 anims.forEach((a) => a.pause());
 seek(t);
 if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-if (closedGroup(id)) zoomClick(id);
-refresh();
-drawOutline();
 }
+const lengthOf = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+function drawWire(x, pts) { x.d = [rounded(pts), rounded([...pts].reverse())]; x.len = lengthOf(pts); x.e.querySelector('path').setAttribute('d', x.d[0]); }
 function reroute(ed) {
 const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
 const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
 const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+const p3 = HOOK.wire?.(ed, moved ? fa : null, moved ? fb : null);
+if (p3) { drawWire(x, p3); return; }
 const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
 if (moved && !pts) { x.e.style.display = 'none'; return; }
 x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
-x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
+x.len = moved ? lengthOf(pts) : x.orig.len;
 x.e.querySelector('path').setAttribute('d', x.d[0]);
 const lb = ed.label;
 if (lb) {
@@ -414,6 +422,7 @@ e.querySelector('.head').style.display = shut ? 'none' : '';
 if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
 e.style.display = H.groups.has(g.id) ? 'none' : '';
 });
+HOOK.folds?.();
 }
 DATA.edges.forEach((ed) => {
 const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
@@ -421,7 +430,7 @@ const d = rounded(ed.pts);
 el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
 const lb = ed.label;
 if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
-edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: lengthOf(ed.pts) };
 });
 DATA.nodes.forEach((n) => {
 const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
@@ -453,10 +462,11 @@ el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
 barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
-const nodeState = (n, step) => { const st = DATA.steps[step - 1];
+let all = null, resume = false;
+const stateOf = (o, step) => all ? 'on' :  (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const nodeState = (n, step) => { if (all) return 'on'; const st = DATA.steps[step - 1];
 return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
-const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
+const badgeOf = (n, step) => { if (all) return ''; const st = DATA.steps[step - 1], s = nodeState(n, step);
 return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
 : (Object.hasOwn(st?.badges || {}, n.id) && st.badges[n.id]) || n.badges[step]
 || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
@@ -487,7 +497,7 @@ else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] |
 return t + (off || 0);
 };
 function buildTimeline(step) {
-const st = DATA.steps[step], tasks = [], T = Object.create(null), starts = [];
+const st = all || DATA.steps[step], tasks = [], T = Object.create(null), starts = [];
 ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
 const now = { nodes: {}, edges: {} }, fresh = [];
 DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -512,7 +522,7 @@ o.e.dataset.state = s;
 if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
 });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
+const e = groupById[g.id], s = all || groupShown(g, step + 1) ? 'on' : 'off';
 if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
 e.dataset.state = s;
 const hit = e.querySelector('.hit');
@@ -576,7 +586,7 @@ let slot = ends.findIndex((end) => end <= at);
 if (slot < 0) slot = ends.length;
 ends[slot] = at + c.dur;
 const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
-const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.up ? n.y + n.h - 42 - slot * 21 : n.y + n.h + 2 + slot * 21})` }, layer('chips'));
 if (hiddenNode(c.node)) g.style.display = 'none';
 el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
 tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
@@ -617,6 +627,7 @@ let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
 [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+if (p && all) { resume = true; go(cur); return; }
 panelPaused = false;
 if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) {
 S.playing = true;
@@ -635,15 +646,16 @@ let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, 
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const roomOf = (id) => HOOK.room?.(id) || DATA.groups.find((x) => x.id === id);
 function boxView(id) {
-const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+const g = roomOf(id), r = $('#svg').getBoundingClientRect();
 if (!r.width || !r.height) return FULL;
 const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
 const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
 return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
 }
 const viewOf = (target) => (target ? boxView(target) : FULL);
-const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
+const stepZoom = (i) => { const z = !all && DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
 const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
 function cameraNow() {
 if (isNatural()) return FULL;
@@ -657,16 +669,16 @@ return step;
 }
 function zoomClick(id) {
 if (isNatural()) return;
-const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+const g = roomOf(id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
 if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
 const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
 const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
 click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
-function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 function syncClosed(step) {
 const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
-DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+DATA.groups.forEach((g) => { if (g.closed) (!all && g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
 applyCollapse();
 reopened = [
 ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
@@ -674,7 +686,9 @@ reopened = [
 ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
 ];
 }
-function go(i) {
+function go(i, whole = null) {
+if (whole) { if (!all) resume = S.playing; S.playing = false; } else if (all) S.playing = resume;
+all = whole;
 cur = Math.max(0, Math.min(N - 1, i));
 held = false;
 manualScroll = false;
@@ -689,8 +703,9 @@ setPlaying(S.playing);
 drawChrome();
 refresh();
 reveal();
-HOOK.step?.(cur);
+if (all) HOOK.stop?.(); else HOOK.step?.(cur);
 }
+const move = (d) => go(all ? cur : cur + d);
 const dots = $('#dots'), addlist = $('#addlist');
 let dotsFrom = -1;
 function drawDots(a, b) {
@@ -742,8 +757,8 @@ $('#loop').setAttribute('aria-pressed', S.loop);
 HOOK.chrome?.(cur);
 }
 const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
-$('#back').onclick = () => go(cur - 1);
-$('#next').onclick = () => go(cur + 1);
+$('#back').onclick = () => move(-1);
+$('#next').onclick = () => move(1);
 $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
@@ -754,13 +769,13 @@ area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !
 area.addEventListener('touchend', (e) => {
 if (!swipe) return;
 const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
-if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
 }, { passive: true });
 }
 addEventListener('keydown', (e) => {
 if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-if (e.key === 'ArrowRight') go(cur + 1);
-else if (e.key === 'ArrowLeft') go(cur - 1);
+if (e.key === 'ArrowRight') move(1);
+else if (e.key === 'ArrowLeft') move(-1);
 else if (e.key === 'Home') go(range(cur)[0]);
 else if (e.key === 'End') go(range(cur)[1]);
 else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
@@ -840,13 +855,13 @@ c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); 
 return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && groupShown(x, cur + 1)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && (all || groupShown(x, cur + 1))), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
 ph.textContent = n.title;
 part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
 const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist');
 $('#plinks').hidden = !items.length;
 if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
-const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
+const [lo, hi] = all ? [N, N] : range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
 $('#psteps').hidden = !steps.length;
 if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
 for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
@@ -1025,9 +1040,95 @@ else if (e.key === 'r' && !e.target.matches('input,select') && !e.ctrlKey && !e.
 });
 Object.assign(window.__storyboard, { route: () => entries().map(words), showRoute: open });
 })();
+(() => {
+const copy = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
+const near0 = { view: DATA.view.slice(), nodes: {}, groups: {}, wires: {} };
+DATA.nodes.forEach((n) => { near0.nodes[n.id] = copy(nodeById[n.id], ['x', 'y', 'w', 'h', 'cx']); });
+DATA.groups.forEach((g) => { near0.groups[g.id] = copy(g, ['x', 'y', 'w', 'h', 'titleX', 'titleY']); });
+DATA.edges.forEach((ed) => { near0.wires[ed.id] = { pts: ed.pts, label: ed.label && [ed.label.x, ed.label.y] }; });
+const level = (p, q) => Math.abs(p[1] - q[1]) < .5, upright = (p, q) => Math.abs(p[0] - q[0]) < .5;
+function stretch(pts, ends, kx, ky) {
+const ps = pts.filter((p, i) => !i || i === pts.length - 1 || !((level(pts[i - 1], p) && level(p, pts[i + 1])) || (upright(pts[i - 1], p) && upright(p, pts[i + 1]))));
+const n = ps.length - 1, a = ends[0](ps[0]), b = ends[1](ps[n]), flat = ps.slice(1).map((q, i) => level(ps[i], q));
+if (!ps.slice(1).every((q, i) => flat[i] || upright(ps[i], q))) return [ps, [a, ...ps.slice(1, n).map(([x, y]) => [x * kx, y * ky]), b]];
+if (n === 1) {
+const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+return [ps, flat[0] && level(a, b) ? [[a[0], my], [b[0], my]] : !flat[0] && upright(a, b) ? [[mx, a[1]], [mx, b[1]]] : flat[0] ? [a, [mx, a[1]], [mx, b[1]], b] : [a, [a[0], my], [b[0], my], b]];
+}
+const at = flat.map((h, i) => { const p = i === 0 ? a : i === n - 1 ? b : [ps[i][0] * kx, ps[i][1] * ky]; return h ? p[1] : p[0]; });
+return [ps, ps.map((_, i) => (i === 0 ? a : i === n ? b : flat[i] ? [at[i - 1], at[i]] : [at[i], at[i - 1]]))];
+}
+function follow([x, y], w, h, [was, now]) {
+let best = null;
+was.slice(1).forEach((q, i) => {
+const p = was[i], l = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 || 1, k = Math.max(0, Math.min(1, ((x + w / 2 - p[0]) * (q[0] - p[0]) + (y + h / 2 - p[1]) * (q[1] - p[1])) / l));
+const c = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], d = Math.hypot(x + w / 2 - c[0], y + h / 2 - c[1]);
+if (!best || d < best.d) best = { d, i, k, c };
+});
+const j = was.length === now.length ? best.i : 1, [p, q] = [now[j], now[j + 1]];
+return [x + p[0] + (q[0] - p[0]) * best.k - best.c[0], y + p[1] + (q[1] - p[1]) * best.k - best.c[1]];
+}
+function widened(kx, ky) {
+const nodes = {}, groups = {}, wires = {};
+for (const [id, n] of Object.entries(near0.nodes)) { const dx = (n.x + n.w / 2) * (kx - 1), dy = (n.y + n.h / 2) * (ky - 1); nodes[id] = { ...n, x: rnd(n.x + dx), y: rnd(n.y + dy), cx: rnd(n.cx + dx) }; }
+for (const [id, g] of Object.entries(near0.groups)) {
+const x = rnd(g.x * kx), y = rnd(g.y * ky), h = rnd(g.h * ky);
+groups[id] = { x, y, w: rnd(g.w * kx), h, ...(g.titleX === undefined ? {} : { titleX: rnd(x + g.titleX - g.x) }), titleY: rnd(g.titleY > g.y + g.h / 2 ? y + h - (g.y + g.h - g.titleY) : y + g.titleY - g.y) };
+}
+DATA.edges.forEach((ed) => {
+const { pts, label } = near0.wires[ed.id], end = (id) => ([x, y]) => [x + nodes[id].x - near0.nodes[id].x, y + nodes[id].y - near0.nodes[id].y], both = stretch(pts, [end(ed.a), end(ed.b)], kx, ky);
+wires[ed.id] = { pts: both[1].map((p) => p.map(rnd)), label: label && follow(label, ed.label.w, ed.label.h, both).map(rnd) };
+});
+return { view: [near0.view[0] * kx, near0.view[1] * ky, near0.view[2] * kx, near0.view[3] * ky].map(rnd), nodes, groups, wires };
+}
+const set = (e, o) => { if (e) for (const [k, v] of Object.entries(o)) e.setAttribute(k, v); };
+function place(to) {
+DATA.nodes.forEach((n) => { const o = to.nodes[n.id]; Object.assign(nodeById[n.id], o); Object.assign(n, o); set(nodeById[n.id].e, { transform: `translate(${o.x} ${o.y})` }); });
+DATA.groups.forEach((g) => {
+const o = to.groups[g.id], e = groupById[g.id], was = near0.groups[g.id], x = o.titleX ?? o.x + 12, r = o.x + o.w;
+Object.assign(g, o);
+set(boxOf[g.id], { x: o.x, y: o.y, width: o.w, height: o.h });
+set(e.querySelector('.head use'), { x, y: o.y + 5 });
+set(e.querySelector('.head text'), { x: g.icon ? x + 20 : x, y: o.titleY });
+if (labOf[g.id] && to === near0) labOf[g.id].removeAttribute('transform');
+else if (labOf[g.id]) set(labOf[g.id], { transform: `translate(${rnd(o.x + o.w / 2 - was.x - was.w / 2)} ${rnd(o.y + o.h / 2 - was.y - was.h / 2)})` });
+if (stripOf[g.id] !== undefined) { stripOf[g.id] = stripY(g); set(countOf[g.id], { x: r - 26, y: o.titleY }); set(foldOf[g.id], { transform: `translate(${r - 20} ${stripOf[g.id] + 12})` }); set(e.querySelector('.hit'), { x: o.x + 2, width: o.w - 4 }); }
+});
+DATA.edges.forEach((ed) => {
+const o = to.wires[ed.id], x = edgeById[ed.id];
+ed.pts = o.pts;
+drawWire(x, o.pts);
+x.orig = { d: x.d, len: x.len, pts: o.pts };
+if (ed.label) [ed.label.x, ed.label.y] = o.label;
+});
+[DATA.view, FULL].forEach((a) => a.splice(0, 4, ...to.view));
+document.documentElement.style.setProperty('--vw', FULL[2]);
+document.documentElement.style.setProperty('--vh', FULL[3]);
+camFrom = FULL; camLast = FULL; click = null; shownView = '';
+if (shown) { redraw(); syncAccess(); reveal(); }
+showView(cameraNow());
+}
+const btn = html('button', { type: 'button', id: 'spread', 'aria-pressed': 'false', title: 'More room between the parts, or the compact picture (key S)' }, null, 'Spread');
+$('#fit').after(btn);
+let wide = false;
+function setSpread(v) {
+if (!!v === wide) return;
+wide = !!v;
+const s = $('#stage').getBoundingClientRect(), [, , w, h] = near0.view, room = (s.width / s.height || 1) * h / w, more = (k) => 1.35 * Math.max(1, Math.min(1.5, k));
+const move = () => place(wide ? widened(more(room), more(1 / room)) : near0);
+HOOK.spread ? HOOK.spread(move, wide) : move();
+btn.setAttribute('aria-pressed', String(wide));
+btn.textContent = wide ? 'Compact' : 'Spread';
+if (openId !== null) dock(openId);
+}
+btn.onclick = () => setSpread(!wide);
+addEventListener('keydown', (e) => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select')) setSpread(!wide); });
+Object.assign(window.__storyboard, { spread: () => wide, setSpread });
+if (q.has('spread')) setSpread(true);
+})();
 
 exactFrame = q.has('t') || q.has('cp');
-go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
+go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1, HOOK.whole?.());
 HOOK.ready?.();
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }

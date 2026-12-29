@@ -238,12 +238,12 @@ test('TASK-182.4 the steps and document exports of three examples are byte-ident
     return dest;
   };
   const cases = [
-    [exp('01-monolith-to-services', [], 'a'), 'step-1.svg', 'b9047b9cd6b8b499fbbba00f7602cd58a57c4414b789ab52ba741d04f45e6ca7'],
+    [exp('01-monolith-to-services', [], 'a'), 'step-1.svg', '32e25b4cdb3ff64f2bda62806c4d6b7dc909c86dc921ab420ff8522771681c29'],
     [exp('01-monolith-to-services', ['--profile', 'document', '--animated'], 'b'), 'diagram-animated.svg', 'b5dc988a5266865cfb30b9c88c60c0ce5e32f39e8458e812c59f9dfa7c1bb63c'],
     [exp('01-monolith-to-services', ['--profile', 'document'], 'c'), 'summary.md', '850bfc7bc5999a8d1063dc07ed4d72ba16a5d48b59a4deba0bb9b257fe37ada6'],
-    [exp('04-smart-city-agent', ['--theme', 'light'], 'd'), 'step-1.svg', 'a77731a44eeecf61e8f3bf81102e01390a57f703f34d402672bde8cd4e462f65'],
-    [exp('04-smart-city-agent', ['--profile', 'document'], 'e'), 'diagram.svg', '0cebc65f7751186b3c07baecb86eed36dc228541d24a1875d834db73ad9e0853'],
-    [exp('03-building-access-policy', ['--profile', 'document', '--theme', 'dark'], 'f'), 'diagram.svg', 'f83991d38e5d14283cdcec9a7cb6cf08347c3198aee9188c60f4d8e526920806'],
+    [exp('04-smart-city-agent', ['--theme', 'light'], 'd'), 'step-1.svg', '8b52873eba3c393bf41e86d202ab8477c37812dc8a654e026458b3615795ce27'],
+    [exp('04-smart-city-agent', ['--profile', 'document'], 'e'), 'diagram.svg', 'b47e8ff916ebed0984caff7598d53bb294f0498d706ba31aef6836b5e082d4d6'],
+    [exp('03-building-access-policy', ['--profile', 'document', '--theme', 'dark'], 'f'), 'diagram.svg', '7fad480f61a6d8349cefe62ec42a21b7a8fc5754d357ef2b12c52eef83408b62'],
   ];
   for (const [dir, name, hash] of cases) assert.equal(sha(join(dir, name)), hash, `${dir}/${name} changed`);
 });

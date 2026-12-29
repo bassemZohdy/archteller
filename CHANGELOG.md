@@ -7,10 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-210** — The 3D view is a diagram of its own, a stack. The flow goes down through floors, one per tier, and boundaries are boxes on the floors, so a part has a layer and a box. Parts that talk to each other stand above each other, and wires drop between the columns. Each part is a solid of its kind (racks, drums, pipes, screens, people, robots) with an upright sign. The build makes the floors from the flow, or the spec names them in the new field `floors`. A page with the `3d` feature opens in it, `?view=2d` or key `3` shows the flat diagram, and `gif.py --view 3d` records it. The old view, which turned the flat picture, is gone.
+- **TASK-211** — Wires of a CALM file differ by type again: `"wire-type"` in the metadata of a relationship gives the wire its look and a line in the legend. `sync`, `async`, `event`, `stream`, `data` and `batch` have looks of their own, and any other name gets one.
+- **TASK-212** — The story menu starts with **None (all wires)**: every part and wire at once, also the wires no story uses. `?story=none` opens a page there, and Play returns to the story.
+- **TASK-213** — A **Spread** button (key `s`, `?spread`) gives the parts more room, in the flat diagram and in 3D, and Compact brings the picture back. It is on layered, deployment, entity and class pages.
+- **TASK-215** — Five examples for cases that had none: `46-calm-history` (a CALM timeline), `47-calm-sequence` (a CALM flow file as a sequence), `48-cloud-move` (made for the 3D view), `49-arabic-clinic` (Arabic text and the voice) and `50-event-contracts` (sections on cards, own arrow ends, own light colours).
+
 ### Changed
 
 - **TASK-203** — Releases are staged on npm and go out when the maintainer approves them. A new version on `main` starts its release, and a scheduled check publishes the GitHub release afterwards.
 - **TASK-205** — 0.1.12 is on npm as `archteller` and `opencode-archteller`, the first release under the new names.
+- **TASK-214** — Tuning of the 3D view: wires of one kind that share a part run as one trunk, the build picks the floors that show the parts largest, and a wire's label no longer hides behind a part. A long title is cut with dots instead of pushing the buttons off the page, the fold arrow stands still in its corner, and text in a right-to-left language keeps its full stop at the right end. The headings of sections on a card are 12 px, not 11.
+
+### Removed
+
+- **TASK-215** — Twelve examples that repeated others: 17, 19, 20, 22, 23, 24, 28, 29, 30, 32, 36 and 38. What only they showed moved into `34`, `37`, `39` and `47`. The other numbers stay as they are, so links to them keep working.
 
 ## [0.1.12] - 2026-12-28
 

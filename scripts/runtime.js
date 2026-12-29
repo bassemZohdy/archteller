@@ -79,6 +79,12 @@ DATA.groups.forEach((g) => {
 // at the same time position, so packets and chips respect the hidden cards and wires.
 function toggleGroup(id) {
   collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+  redraw();
+  if (closedGroup(id)) zoomClick(id);
+  refresh();
+  drawOutline();
+}
+function redraw() {
   applyCollapse();
   const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
   document.getAnimations().forEach((a) => a.pause()); // hold the frame while the pieces change
@@ -87,19 +93,20 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  if (closedGroup(id)) zoomClick(id);
-  refresh();
-  drawOutline();
 }
+const lengthOf = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+function drawWire(x, pts) { x.d = [rounded(pts), rounded([...pts].reverse())]; x.len = lengthOf(pts); x.e.querySelector('path').setAttribute('d', x.d[0]); }
 // A wire with a folded end is cut where it enters that boundary and its label moves to the part of the wire that is left.
 function reroute(ed) {
   const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
   const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
   const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+  const p3 = HOOK.wire?.(ed, moved ? fa : null, moved ? fb : null);
+  if (p3) { drawWire(x, p3); return; }
   const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
   if (moved && !pts) { x.e.style.display = 'none'; return; }
   x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
-  x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
+  x.len = moved ? lengthOf(pts) : x.orig.len;
   x.e.querySelector('path').setAttribute('d', x.d[0]);
   const lb = ed.label;
   if (lb) {
@@ -133,6 +140,7 @@ function applyCollapse() {
     if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
     e.style.display = H.groups.has(g.id) ? 'none' : '';
   });
+  HOOK.folds?.();
 }
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
@@ -140,7 +148,7 @@ DATA.edges.forEach((ed) => {
   el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
   const lb = ed.label;
   if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
-  edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+  edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: lengthOf(ed.pts) };
 });
 DATA.nodes.forEach((n) => {
   const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
@@ -173,11 +181,14 @@ DATA.bars.forEach((b) => {
   barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
+// The whole picture without a story (stories-page.js, "None"): a blank step that is shown in place of step cur. Every card and wire is
+// on, no boundary is closed and nothing plays; the next go() leaves it. null while a step is shown.
+let all = null, resume = false; // resume: whether the story played when the whole picture opened
+const stateOf = (o, step) => all ? 'on' :  (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
 // A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
-const nodeState = (n, step) => { const st = DATA.steps[step - 1];
+const nodeState = (n, step) => { if (all) return 'on'; const st = DATA.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
-const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
+const badgeOf = (n, step) => { if (all) return ''; const st = DATA.steps[step - 1], s = nodeState(n, step);
   // A ghost badge only for a node-level ghost: a step-level ghost is dimmed without NOT YET.
   return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
   : (Object.hasOwn(st?.badges || {}, n.id) && st.badges[n.id]) || n.badges[step]
@@ -191,13 +202,14 @@ let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [
 const S = { playing: true, loop: true, rate: 1 };
 // Feature hooks (TASK-184). A feature file is inlined at the marker near the end of this file, only when the spec lists it, and
 // sets these optional functions: step(i) after step i is shown; play(on) after play (true) or pause (false); stop() when the reader
-// scrubs or opens a card; hold() returns true to keep a step's end waiting, and release() then lets it go on; view(v) maps the
-// camera before it is written to the viewBox. Without a feature none is set, so each call is a no-op.
+// scrubs or opens a card; hold() returns true to keep a step's end waiting, and release() then lets it go on. Without a
+// feature none is set, so each call is a no-op. The 3D diagram (view3d.js) swaps in its own elements and sizes, and adds wire(link, a, b),
+// the points of a wire whose ends may be folded into boundaries a and b; room(id), the box of a boundary; folds() after a fold.
 // route.js (TASK-187, TASK-188) adds card(id) when a card opens, refresh() after a step or a fold, and ready() after the first step.
 const HOOK = {};
 // Stories (TASK-182.2, stories-page.js): span(i) is the first and last step of the story step i is in; away(item, i) is true when
 // a card or link is not in that story; start() is the step to show first (undefined: ?step); chrome(i) runs after the controls
-// show step i; panel(id) after the card panel is drawn. Without a story page none of them is set.
+// show step i; whole() is the blank step when the page opens without a story; panel(id) after the card panel is drawn. Without a story page none of them is set.
 const range = (i) => HOOK.span?.(i) || [0, N - 1];
 let held = false; // the end of a step waits on HOOK.hold
 // The clock of a step has ended: the next step, the loop of its story, or the stop on its last step. A held end waits for release().
@@ -219,7 +231,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = Object.create(null), starts = []; // starts: each journey and chip with its start time (route.js)
+  const st = all || DATA.steps[step], tasks = [], T = Object.create(null), starts = []; // starts: each journey and chip with its start time (route.js)
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} }, fresh = []; // fresh: what this step shows that the last one did not, for revealing it
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -244,7 +256,7 @@ function buildTimeline(step) {
     if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
   });
   DATA.groups.forEach((g) => {
-    const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
+    const e = groupById[g.id], s = all || groupShown(g, step + 1) ? 'on' : 'off';
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
     const hit = e.querySelector('.hit');
@@ -310,7 +322,7 @@ function buildTimeline(step) {
     if (slot < 0) slot = ends.length;
     ends[slot] = at + c.dur;
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
-    const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.up ? n.y + n.h - 42 - slot * 21 : n.y + n.h + 2 + slot * 21})` }, layer('chips'));
     if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
     el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
@@ -354,6 +366,7 @@ function markCheckpoint(t) {
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+  if (p && all) { resume = true; go(cur); return; } // Play leaves the whole picture for the step it was opened from
   panelPaused = false; // a play or pause by the reader is their own choice: closing the card panel does not resume
   // With looping off the clock stops on the last frame. Play starts a fresh run.
   if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
@@ -380,15 +393,16 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 // so a resize leaves no stale camera: the boundary keeps its room, and the on-screen scale stays between the whole picture's
 // and twice it (grown around the boundary's centre). The picture fits the stage with preserveAspectRatio, so a viewBox w wide
 // shows at the stage width over w.
+const roomOf = (id) => HOOK.room?.(id) || DATA.groups.find((x) => x.id === id);
 function boxView(id) {
-  const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+  const g = roomOf(id), r = $('#svg').getBoundingClientRect();
   if (!r.width || !r.height) return FULL;
   const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
   const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
   return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
 }
 const viewOf = (target) => (target ? boxView(target) : FULL);
-const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
+const stepZoom = (i) => { const z = !all && DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
 const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
 // The camera now: the step's own camera, or a click's zoom over it while that runs (and held after it, when it opened a box).
 function cameraNow() {
@@ -404,19 +418,19 @@ function cameraNow() {
 // A click on a closed box zooms to it, or back out, on the click's own clock, so it runs while the story is paused.
 function zoomClick(id) {
   if (isNatural()) return;
-  const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+  const g = roomOf(id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
   if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
   const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
   // The step's view pointing inside the box that just closed shows the whole picture; otherwise the step's own camera.
   const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
   click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
-function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 // A step sets its closed boxes: one it closes here is closed, one it opens is open. The reader's toggles of those boxes last
 // until the next step; the folds of other boundaries persist. What a step opens fades in and counts as new.
 function syncClosed(step) {
   const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
-  DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+  DATA.groups.forEach((g) => { if (g.closed) (!all && g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
   applyCollapse();
   reopened = [
     ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
@@ -424,7 +438,9 @@ function syncClosed(step) {
     ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
   ];
 }
-function go(i) {
+function go(i, whole = null) {
+  if (whole) { if (!all) resume = S.playing; S.playing = false; } else if (all) S.playing = resume;
+  all = whole;
   cur = Math.max(0, Math.min(N - 1, i));
   held = false;
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
@@ -440,8 +456,9 @@ function go(i) {
   drawChrome();
   refresh();
   reveal();
-  HOOK.step?.(cur);
+  if (all) HOOK.stop?.(); else HOOK.step?.(cur);
 }
+const move = (d) => go(all ? cur : cur + d); // Back and Next; from the whole picture both return to its step
 const dots = $('#dots'), addlist = $('#addlist');
 let dotsFrom = -1; // the first step the buttons show, in the chosen story; rebuilt when the story changes (numbered from 1)
 function drawDots(a, b) {
@@ -494,8 +511,8 @@ function syncUI() {
   HOOK.chrome?.(cur);
 }
 const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
-$('#back').onclick = () => go(cur - 1);
-$('#next').onclick = () => go(cur + 1);
+$('#back').onclick = () => move(-1);
+$('#next').onclick = () => move(1);
 $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
@@ -507,14 +524,14 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   area.addEventListener('touchend', (e) => {
     if (!swipe) return;
     const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
   // A fold button stops Space/Enter itself before this sees it. Browser shortcuts (Ctrl+L, Cmd+T, Alt+Left) are not ours.
   if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'ArrowRight') go(cur + 1);
-  else if (e.key === 'ArrowLeft') go(cur - 1);
+  if (e.key === 'ArrowRight') move(1);
+  else if (e.key === 'ArrowLeft') move(-1);
   else if (e.key === 'Home') go(range(cur)[0]);
   else if (e.key === 'End') go(range(cur)[1]);
   else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
@@ -610,13 +627,13 @@ function linksOf(id) {
   return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && groupShown(x, cur + 1)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && (all || groupShown(x, cur + 1))), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
   ph.textContent = n.title;
   part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
   const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
   $('#plinks').hidden = !items.length;
   if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
-  const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
+  const [lo, hi] = all ? [N, N] : range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
   $('#psteps').hidden = !steps.length;
   if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
   for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
@@ -717,7 +734,7 @@ addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
 /*FEATURES*/
 exactFrame = q.has('t') || q.has('cp');
-go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
+go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1, HOOK.whole?.());
 HOOK.ready?.(); // TASK-188: ?card=ID (route.js), after the first step is drawn
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }

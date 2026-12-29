@@ -126,6 +126,19 @@
       "ghost": [
         2
       ]
+    },
+    {
+      "id": "genre",
+      "kind": "cls",
+      "title": "Genre",
+      "sub": [],
+      "attributes": [
+        "NOVEL",
+        "HISTORY",
+        "POETRY"
+      ],
+      "methods": [],
+      "stereotype": "enum"
     }
   ],
   "links": [
@@ -192,6 +205,12 @@
       "ghost": [
         2
       ]
+    },
+    {
+      "id": "b_g",
+      "from": "book",
+      "to": "genre",
+      "rel": "dependency"
     }
   ],
   "steps": [
