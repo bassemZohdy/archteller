@@ -9,7 +9,7 @@ const storyAt = (i) => ST.findIndex((st) => i >= st.start && i < st.start + st.c
 // checkpoint row in a story that has checkpoints, so its height does not change from one of its steps to the next.
 // Below 1181 px the header wraps as it always did.
 html('style', {}, document.head, '@media(min-width:1181px){h1{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}}'
-  + '#story{max-width:200px;font-weight:700}'
+  + '#story{max-width:200px;font-weight:700}@media(min-width:1181px) and (max-width:1400px){header{gap:8px}#story{max-width:160px}#ctl button{padding:5px 6px}}'
   + '#adds p.about{margin:1px 0 3px;color:var(--sub);font-size:12px;line-height:14px;overflow-wrap:anywhere}'
   + '#addlist.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column}#addlist li{min-width:0}'
   + '#addlist button span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'

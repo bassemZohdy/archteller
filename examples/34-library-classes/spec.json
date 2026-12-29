@@ -126,6 +126,24 @@
       "ghost": [
         2
       ]
+    },
+    {
+      "id": "state",
+      "kind": "cls",
+      "title": "LoanState",
+      "sub": [],
+      "attributes": [
+        "OPEN",
+        "LATE",
+        "CLOSED"
+      ],
+      "methods": [],
+      "stereotype": "enum",
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
     }
   ],
   "links": [
@@ -191,6 +209,16 @@
       "from_step": 3,
       "ghost": [
         2
+      ]
+    },
+    {
+      "id": "l_st",
+      "from": "loan",
+      "to": "state",
+      "rel": "dependency",
+      "from_step": 2,
+      "ghost": [
+        1
       ]
     }
   ],

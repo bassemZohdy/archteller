@@ -5,6 +5,55 @@
     "voice",
     "3d"
   ],
+  "floors": [
+    {
+      "title": "Channels",
+      "nodes": [
+        "mobile",
+        "web",
+        "ai",
+        "deadline"
+      ]
+    },
+    {
+      "title": "Application and agent",
+      "nodes": [
+        "backend",
+        "gw",
+        "agent",
+        "deleg"
+      ]
+    },
+    {
+      "title": "Integration",
+      "nodes": [
+        "p_mob",
+        "p_permit",
+        "p_energy",
+        "p_pay",
+        "p_water",
+        "p_waste"
+      ]
+    },
+    {
+      "title": "Hub",
+      "nodes": [
+        "hub",
+        "obs"
+      ]
+    },
+    {
+      "title": "City services",
+      "nodes": [
+        "e_mob",
+        "e_permit",
+        "e_energy",
+        "e_pay",
+        "e_water",
+        "e_waste"
+      ]
+    }
+  ],
   "pacing": {
     "speed": 330,
     "minHop": 0.34,

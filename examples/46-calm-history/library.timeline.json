@@ -1,0 +1,43 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/timeline.json",
+  "name": "A library over four years",
+  "current-moment": "mail-not-paper",
+  "moments": [
+    {
+      "unique-id": "one-program",
+      "name": "One program does everything",
+      "description": "The desk program keeps the books and the loans, and prints letters at night.",
+      "valid-from": "2023-02-01",
+      "details": {
+        "detailed-architecture": "versions/v1.architecture.json"
+      }
+    },
+    {
+      "unique-id": "loans-apart",
+      "name": "Loans get their own service",
+      "description": "Borrowing goes on while the desk program is repaired.",
+      "valid-from": "2024-06-15",
+      "details": {
+        "detailed-architecture": "versions/v2.architecture.json"
+      }
+    },
+    {
+      "unique-id": "mail-not-paper",
+      "name": "Mails replace the letters",
+      "description": "Every loan is an event now. Reminders listens and sends a mail; the post office is no longer needed.",
+      "valid-from": "2026-01-20",
+      "details": {
+        "detailed-architecture": "versions/v3.architecture.json"
+      }
+    },
+    {
+      "unique-id": "search-leaves",
+      "name": "The desk program is retired",
+      "description": "A search service takes over its last task, with an index that follows the library data.",
+      "valid-from": "2027-03-01",
+      "details": {
+        "detailed-architecture": "versions/v4.architecture.json"
+      }
+    }
+  ]
+}

@@ -145,8 +145,8 @@ for (const e of document.querySelectorAll('#L3-edges .edge')) {
 }
 return [...new Set(bad)];
 })()"""
-def run(pw, page_path):
-    b, p, errors = open_page(pw, page_path, '?paused')
+def run(pw, page_path, query):
+    b, p, errors = open_page(pw, page_path, '?paused' + query)
     assert p.evaluate('window.__storyboard.view3d()') is True
     found = []
     for i in range(p.evaluate('window.__storyboard.total()')):
@@ -156,13 +156,13 @@ def run(pw, page_path):
     b.close()
     return found + errors
 with sync_playwright() as pw:
-    bad = {page: run(pw, page) for page in sys.argv[1:]}
+    bad = {page: run(pw, page, '') + ['spread: ' + x for x in run(pw, page, '&spread')] for page in sys.argv[1:]}
 for k, page in enumerate(sys.argv[1:]):
     for line in bad[page]: print('BAD %d %s' % (k, line))
 print('ok ' + ENGINE)
 `;
 
-test('TASK-210 scene: on every layered and deployment example nothing leaves the picture, every sign can be read, and every arrow can be seen', (t) => {
+test('TASK-210, TASK-213 scene: on every layered and deployment example, compact and spread, nothing leaves the picture, every sign can be read, and every arrow can be seen', (t) => {
   const out = runPython(t, { modules: ['playwright'], source: GEOMETRY_PY, args: LAYERED_OR_DEPLOYMENT.map((name) => pageOf(name)) });
   if (out === null) return;
   const bad = out.split(/\r?\n/).filter((l) => l.startsWith('BAD ')).map((l) => l.replace(/^BAD (\d+)/, (_, k) => LAYERED_OR_DEPLOYMENT[+k]));

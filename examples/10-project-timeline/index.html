@@ -5,7 +5,8 @@
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
 body{display:flex;flex-direction:column}
 header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700}
+h1,#cap *,#captext{unicode-bidi:plaintext}
+h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #dots{display:flex;gap:5px;flex:1;justify-content:center}
 #dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--ctlb);background:var(--dot);color:var(--mute);font:700 12px Arial;cursor:pointer;padding:0}
 #dots button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:var(--acci)}
@@ -61,7 +62,7 @@ text{font-family:inherit;fill:var(--ink)}
 .group .hit{fill:transparent;stroke:none;cursor:pointer}
 .group .hit:focus{outline:none}
 .group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
-.group .fold{fill:var(--mute);transition:transform .15s}
+.group .fold{fill:var(--mute)}
 .group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
 .group[data-state=off] .hit{pointer-events:none}
 .group.closed .box{fill:var(--card);stroke:var(--mute);stroke-width:1.6;stroke-dasharray:none}
@@ -73,7 +74,7 @@ text{font-family:inherit;fill:var(--ink)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
 .node .t{font-size:13px;font-weight:700}
 .node .s{font-size:12px;fill:var(--mute)}
-.node .sh{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
+.node .sh{font-size:12px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
 .node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}

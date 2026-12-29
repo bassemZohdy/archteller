@@ -1,8 +1,8 @@
 {
-  "label": "example",
+  "label": "25-org-chart-tree",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.2,
+  "html_kb": 77.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02731
+    "resume_diff": 0.02736
   },
   "durations": [
     18.235,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 54.0,
-    "measured_8x_to_1x_s": 55.2,
+    "measured_8x_to_1x_s": 55.1,
     "in_45_90": true,
     "per_step_s": [
       18.2,
@@ -137,11 +137,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "6a6fbe0a2896",
+    "original": "7b489ada2e51",
     "rebuilds": [
-      "6a6fbe0a2896",
-      "6a6fbe0a2896"
+      "7b489ada2e51",
+      "7b489ada2e51"
     ],
     "identical": true
   },

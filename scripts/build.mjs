@@ -184,7 +184,9 @@ if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
-const featureCode = text('route.js') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '');
+// spread.js (TASK-213) comes before view3d.js, on the types whose cards may move freely.
+const SPREADS = ['layered', 'deployment', 'entity', 'class'];
+const featureCode = text('route.js') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '');
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
 const strip = (code) => code.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/[ \t]*\/\/ [^\r\n'"`\/]*(?=\r?$)/gm, '').replace(/^[ \t]+/gm, '');

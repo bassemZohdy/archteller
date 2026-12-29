@@ -5,11 +5,10 @@
 // Switching swaps the elements and sizes the runtime plays on (nodeById, edgeById, groupById, the view), then draws the step again at
 // the same time, so the step, the clock, the folds and the open card carry over.
 (() => {
-const D = DATA.scene, PLAT = 6, SLAB = 9, TALL = 46, root3 = document.documentElement;
+const PLAT = 6, SLAB = 9, TALL = 46, root3 = document.documentElement;
 // The camera: the stack is turned a little and seen from above. AX and AY are one step along the floor and one towards the reader.
-const [ta, da] = D.cam.map((v) => v * Math.PI / 180), RX = 1 / Math.cos(da), RY = Math.tan(da);
+const [ta, da] = DATA.scene.cam.map((v) => v * Math.PI / 180), RX = 1 / Math.cos(da), RY = Math.tan(da);
 const AX = [Math.cos(ta) * RX, -Math.sin(ta) * RY], AY = [Math.sin(ta) * RX, Math.cos(ta) * RY];
-const [X0, X1, DEPTH, RISE] = D.size, floorZ = (r) => -r * RISE;
 // A point (x along the floor, y towards the reader, z up) on the screen. While a part is built with its face to the reader, turned
 // holds its middle, and what the part calls its left side comes to the front.
 let turned = null;
@@ -91,35 +90,9 @@ const SOLIDS = {
   terminal(g, x, y, z) { drum(g, x, y, 24, z, z + 13); drum(g, x, y, 17, z + 13, z + 19); },
 };
 const FACING = ['server', 'device', 'phone', 'robot', 'building'];
-// The boxes: a boundary has one on every floor where it has parts, on top of the box that holds it.
-const tiles = Object.entries(D.groups).flatMap(([id, all]) => all.map(([r, x, y, w, h, level, title]) => ({ id, r, x, y, w, h, level, title, z: floorZ(r) + PLAT * level })));
-const tilesOf = (id) => tiles.filter((p) => p.id === id), groupOf = (id) => DATA.groups.find((g) => g.id === id);
-const spot = Object.fromEntries(DATA.nodes.map((n) => { const [r, x, y, w] = D.nodes[n.id], on = tiles.filter((p) => p.r === r && x > p.x && x < p.x + p.w && groupOf(p.id).members.includes(n.id));
-  return [n.id, { n, r, x, y, w, h: w, z: floorZ(r) + PLAT * Math.max(0, ...on.map((p) => p.level)), front: Math.max(y + w, ...on.map((p) => p.y + p.h)) }]; }));
-const cornersOf = (p, z) => [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([x, y]) => flatP(x, y, z));
-// A folded or closed boundary is one block, on the highest floor where it has a box.
-const massOf = (id) => { const p = tilesOf(id)[0]; return { ...p, z: p.z - PLAT, tall: 34, front: Math.max(p.y + p.h, ...tiles.filter((o) => o.r === p.r && o.level < p.level && o.x <= p.x && o.x + o.w >= p.x + p.w).map((o) => o.y + o.h)) }; };
-// The points of a wire. Two neighbours are joined side to side. Any other wire leaves the front of its part at xa, takes the lane ya
-// along the floor, drops at the front edge to the other floor, and comes in the same way. With folded ends it does so between the blocks.
-function wireOf(ed, fa, fb) {
-  const a = fa ? massOf(fa) : spot[ed.a], b = fb ? massOf(fb) : spot[ed.b], ends = endsOf(DATA.edgeKinds[ed.kind]), w = D.wires[ed.id];
-  if (!fa && !fb && w.length === 1) {
-    const right = b.x > a.x, z = Math.max(a.z, b.z), gap = (s, m) => (m === 'none' ? 0 : s ? 2 : 12); // an arrow behind a part would be hidden, so it stops earlier
-    return [flatP(right ? a.x + a.w + gap(false, ends.start) : a.x - gap(true, ends.start), w[0], z), flatP(right ? b.x - gap(true, ends.end) : b.x + b.w + gap(false, ends.end), w[0], z)];
-  }
-  const [xa, ya, drop, xb, yb] = w.length > 1 ? w : [null, DEPTH - 14, null, null, DEPTH - 14], mid = (s) => s.x + s.w / 2;
-  const leave = (s, x, y) => { const z = floorZ(s.r); return [[x, s.y + s.h + 2, s.z], [x, s.front, s.z], [x, s.front, z], [x, y, z]].filter((p, i, all) => !i || p.some((v, k) => v !== all[i - 1][k])); };
-  const A = leave(a, fa || xa === null ? mid(a) : xa, ya), B = leave(b, fb || xb === null ? mid(b) : xb, yb), out = [...A];
-  if (a.r !== b.r) { const x = drop ?? a.x + a.w + 6, y = DEPTH + 3; out.push([x, ya, floorZ(a.r)], [x, y, floorZ(a.r)], [x, y, floorZ(b.r)], [x, yb, floorZ(b.r)]); }
-  out.push(...B.reverse());
-  return out.map((p) => flatP(...p)).filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > .5);
-}
-// The layers of the scene go between the shared ones: the wires and what moves on them lie on the floor, under the solids.
 // Only the layers of the diagram on screen are in the page; an empty comment keeps the place of the others.
 const keep = (e) => ({ e, spot: document.createComment('') });
 const flatLayers = ['groups', 'frames', 'bars', 'edges', 'nodes'].map((k) => keep(layer(k)));
-const put = (id, before) => { const g = el('g', { id, class: 'scene' }, null); before.before(g); return g; };
-const L = { groups: put('L3-groups', layer('trail')), edges: put('L3-edges', layer('trail')), nodes: put('L3-nodes', layer('chips')) };
 $('#defs').insertAdjacentHTML('beforeend', '<linearGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>'
   + '<radialGradient id="b3" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>');
 const lit = (k, c, w) => `.scene .${k}{fill:color-mix(in srgb,${c} ${w}%,`;
@@ -144,6 +117,33 @@ function signOn(g, sg, x, y, big) {
   return [x - sg.w / 2, y - sg.h, sg.w, sg.h];
 }
 const press = (e, fn) => { e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); fn(); } }); };
+// The whole scene from its places: the floors, the boxes, the parts and the wires, in layers of their own that are not yet in the page.
+function compose(D) {
+const [X0, X1, DEPTH, RISE] = D.size, floorZ = (r) => -r * RISE;
+const L = Object.fromEntries(['groups', 'edges', 'nodes'].map((k) => [k, el('g', { id: 'L3-' + k, class: 'scene' }, null)]));
+// The boxes: a boundary has one on every floor where it has parts, on top of the box that holds it.
+const tiles = Object.entries(D.groups).flatMap(([id, all]) => all.map(([r, x, y, w, h, level, title]) => ({ id, r, x, y, w, h, level, title, z: floorZ(r) + PLAT * level })));
+const tilesOf = (id) => tiles.filter((p) => p.id === id), groupOf = (id) => DATA.groups.find((g) => g.id === id);
+const spot = Object.fromEntries(DATA.nodes.map((n) => { const [r, x, y, w] = D.nodes[n.id], on = tiles.filter((p) => p.r === r && x > p.x && x < p.x + p.w && groupOf(p.id).members.includes(n.id));
+  return [n.id, { n, r, x, y, w, h: w, z: floorZ(r) + PLAT * Math.max(0, ...on.map((p) => p.level)), front: Math.max(y + w, ...on.map((p) => p.y + p.h)) }]; }));
+const cornersOf = (p, z) => [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([x, y]) => flatP(x, y, z));
+// A folded or closed boundary is one block, on the highest floor where it has a box.
+const massOf = (id) => { const p = tilesOf(id)[0]; return { ...p, z: p.z - PLAT, tall: 34, front: Math.max(p.y + p.h, ...tiles.filter((o) => o.r === p.r && o.level < p.level && o.x <= p.x && o.x + o.w >= p.x + p.w).map((o) => o.y + o.h)) }; };
+// The points of a wire. Two neighbours are joined side to side. Any other wire leaves the front of its part at xa, takes the lane ya
+// along the floor, drops at the front edge to the other floor, and comes in the same way. With folded ends it does so between the blocks.
+function wireOf(ed, fa, fb) {
+  const a = fa ? massOf(fa) : spot[ed.a], b = fb ? massOf(fb) : spot[ed.b], ends = endsOf(DATA.edgeKinds[ed.kind]), w = D.wires[ed.id];
+  if (!fa && !fb && w.length === 1) {
+    const right = b.x > a.x, z = Math.max(a.z, b.z), gap = (s, m) => (m === 'none' ? 0 : s ? 2 : 12); // an arrow behind a part would be hidden, so it stops earlier
+    return [flatP(right ? a.x + a.w + gap(false, ends.start) : a.x - gap(true, ends.start), w[0], z), flatP(right ? b.x - gap(true, ends.end) : b.x + b.w + gap(false, ends.end), w[0], z)];
+  }
+  const [xa, ya, drop, xb, yb] = w.length > 1 ? w : [null, DEPTH - 14, null, null, DEPTH - 14], mid = (s) => s.x + s.w / 2;
+  const leave = (s, x, y) => { const z = floorZ(s.r); return [[x, s.y + s.h + 2, s.z], [x, s.front, s.z], [x, s.front, z], [x, y, z]].filter((p, i, all) => !i || p.some((v, k) => v !== all[i - 1][k])); };
+  const A = leave(a, fa || xa === null ? mid(a) : xa, ya), B = leave(b, fb || xb === null ? mid(b) : xb, yb), out = [...A];
+  if (a.r !== b.r) { const x = drop ?? a.x + a.w + 6, y = DEPTH + 3; out.push([x, ya, floorZ(a.r)], [x, y, floorZ(a.r)], [x, y, floorZ(b.r)], [x, yb, floorZ(b.r)]); }
+  out.push(...B.reverse());
+  return out.map((p) => flatP(...p)).filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > .5);
+}
 // The floors, the lowest one first, then the boundaries. Open, a boundary is a box with its title painted along its front edge;
 // folded or closed, it is one block with a sign.
 const NAME = 26; // the name of a floor stands to the left of it
@@ -212,10 +212,10 @@ function labelAt(ed, pts, keep) {
   let best = null;
   for (const k of [.5, .42, .58, .34, .66, .26, .74, .18, .82]) {
     const [x, y] = at(total * k), r = [x - w / 2, y - 8, w, 16];
-    const cost = Object.values(parts3).reduce((s, p) => s + hit(r, p.sign) + hit(r, p.solid), 0) + [...placed, ...titles].reduce((s, p) => s + hit(r, p), 0);
+    const cost = Object.values(parts3).reduce((s, p) => s + hit(r, p.sign) + hit(r, [p.solid[0] - 9, p.solid[1], p.solid[2] + 18, p.solid[3] + 8]), 0) + [...placed.filter((p) => p[4] !== ed.id), ...titles].reduce((s, p) => s + hit(r, p), 0);
     if (!best || cost < best.cost - 1) best = { cost, r };
   }
-  if (keep) placed.push(best.r);
+  if (keep) placed.push([...best.r, ed.id]); // its own place does not count when it is placed again
   const [bg, tx] = e.querySelectorAll('rect,text');
   bg.setAttribute('x', f(best.r[0])); bg.setAttribute('y', f(best.r[1])); tx.setAttribute('x', f(best.r[0] + w / 2)); tx.setAttribute('y', f(best.r[1] + 12));
 }
@@ -229,21 +229,34 @@ D.floors.forEach(({ w = 0 }, r) => all3.push(flatP(X0, DEPTH / 3, floorZ(r)).map
 Object.values(linesOf).forEach((ps) => all3.push(...ps));
 placed.forEach(([x, y, w, h]) => all3.push([x, y], [x + w, y + h]));
 const VIEW = bbox(all3).map((v, i) => f(i < 2 ? v - 14 : v + 28));
+const rooms = (id) => { const shut = folded.has(id), all = shut ? [massOf(id)] : tilesOf(id), [x, y, w, h] = bbox(all.flatMap((p) => [...cornersOf(p, p.z - PLAT), ...cornersOf(p, p.z + (shut ? 64 : TALL + 44))])); return { x, y, w, h }; };
+return { L, parts: parts3, wires: wires3, groups: groups3, view: VIEW, wireOf, linesOf, labelAt, rooms };
+}
+// The same scene pulled apart (spread.js): the columns move away from each other and the floors rise.
+function pulled(D) {
+  const cols = [...new Set(Object.values(D.nodes).map((n) => n[1] + n[3] / 2))].sort((a, b) => a - b), [x0, x1, depth, rise] = D.size, n = cols.length, E = n < 4 ? 120 : 72;
+  const before = (x) => cols.filter((c) => c < x).length, lean = Math.tan(ta) * (depth - 30);
+  const near = (x) => E * cols.reduce((b, c, i) => (Math.abs(c - x) < Math.abs(cols[b] - x) ? i : b), 0), gap = (x) => { const g = before(x + lean); return g === 0 ? 0 : g === n ? E * (n - 1) : E * (g - .5); };
+  return { ...D, size: [x0, x1 + E * (n - 1), depth, Math.round(rise * 1.2)],
+    nodes: Object.fromEntries(Object.entries(D.nodes).map(([id, [r, x, y, w]]) => [id, [r, x + near(x + w / 2), y, w]])),
+    groups: Object.fromEntries(Object.entries(D.groups).map(([id, all]) => [id, all.map(([r, x, y, w, h, level, title]) => { const own = cols.filter((c) => c > x && c < x + w), a = near(own[0]), b = near(own.at(-1)); return [r, x + a, y, w + b - a, h, level, title + a]; })])),
+    wires: Object.fromEntries(Object.entries(D.wires).map(([id, w]) => [id, w.length === 1 ? w : [w[0] + near(w[0]), w[1], w[2] === null ? null : w[2] + gap(w[2]), w[3] + near(w[3]), w[4]]])) };
+}
+let scene = compose(window.__storyboard.spread?.() ? pulled(DATA.scene) : DATA.scene);
 const btn = html('button', { type: 'button', id: 'view3d', 'aria-pressed': 'false', title: 'Switch between the 3D and the flat diagram (key 3)' }, null, '3D view');
 $('#fit').after(btn);
-const sceneLayers = Object.values(L).map(keep);
-sceneLayers.forEach((k) => k.e.replaceWith(k.spot));
 let on3 = false;
 const KEYS = ['e', 'glow', 'x', 'y', 'w', 'h', 'cx', 'up'], pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
-const flat = { view: DATA.view.slice(), parts: {}, wires: {}, groups: {} };
-DATA.nodes.forEach(({ id }) => { flat.parts[id] = pick(nodeById[id], KEYS); });
-DATA.edges.forEach(({ id }) => { flat.wires[id] = pick(edgeById[id], ['e']); });
-DATA.groups.forEach(({ id }) => { flat.groups[id] = groupById[id]; });
-HOOK.wire = (ed, fa, fb) => { if (!on3) return null; const pts = fa || fb ? wireOf(ed, fa, fb) : linesOf[ed.id]; if (ed.label) labelAt(ed, pts); return pts; };
-HOOK.room = (id) => { if (!on3) return null; const shut = folded.has(id), all = shut ? [massOf(id)] : tilesOf(id), [x, y, w, h] = bbox(all.flatMap((p) => [...cornersOf(p, p.z - PLAT), ...cornersOf(p, p.z + (shut ? 64 : TALL + 44))])); return { x, y, w, h }; };
+// The flat diagram as it is now, to come back to.
+const flatNow = () => ({ view: DATA.view.slice(), parts: Object.fromEntries(DATA.nodes.map(({ id }) => [id, pick(nodeById[id], KEYS)])), wires: Object.fromEntries(DATA.edges.map(({ id }) => [id, pick(edgeById[id], ['e'])])), groups: { ...groupById } });
+let flat = null;
+HOOK.wire = (ed, fa, fb) => { if (!on3) return null; const pts = fa || fb ? scene.wireOf(ed, fa, fb) : scene.linesOf[ed.id]; if (ed.label) scene.labelAt(ed, pts); return pts; };
+HOOK.room = (id) => (on3 ? scene.rooms(id) : null);
+// spread.js: move() moves the flat diagram, which has to be the one on screen meanwhile.
+HOOK.spread = (move, wide) => { const was = on3; if (was) set3d(false); move(); scene = compose(wide ? pulled(DATA.scene) : DATA.scene); if (was) set3d(true); };
 HOOK.folds = () => {
   if (!on3) return;
-  for (const [id, { e, hit, strip, whole }] of Object.entries(groups3)) {
+  for (const [id, { e, hit, strip, whole }] of Object.entries(scene.groups)) {
     const shut = folded.has(id), name = DATA.groups.find((g) => g.id === id).title || id;
     e.classList.toggle('shut3', shut);
     if (hit) { hit.setAttribute('d', shut ? whole : strip); hit.setAttribute('aria-label', `${shut ? 'Expand' : 'Collapse'} ${name} boundary`); }
@@ -254,9 +267,16 @@ function set3d(v) {
   if (v !== on3) {
     on3 = v;
     root3.classList.toggle('v3', on3);
-    (on3 ? flatLayers : sceneLayers).forEach((k) => k.e.replaceWith(k.spot));
-    (on3 ? sceneLayers : flatLayers).forEach((k) => k.spot.replaceWith(k.e));
-    const now = on3 ? { view: VIEW, parts: parts3, wires: wires3, groups: pickE(groups3) } : flat;
+    if (on3) {
+      flatLayers.forEach((k) => k.e.replaceWith(k.spot));
+      layer('trail').before(scene.L.groups, scene.L.edges);
+      layer('chips').before(scene.L.nodes);
+      flat = flatNow();
+    } else {
+      Object.values(scene.L).forEach((e) => e.remove());
+      flatLayers.forEach((k) => k.spot.replaceWith(k.e));
+    }
+    const now = on3 ? { ...scene, groups: pickE(scene.groups) } : flat;
     // The states of the step move over, so nothing fades in again.
     const swap = (o, next) => { const was = o.e; Object.assign(o, next); o.e.dataset.state = was.dataset.state || 'on'; ['dim', 'changed', 'failed', 'sel'].forEach((c) => o.e.classList.toggle(c, was.classList.contains(c))); };
     DATA.nodes.forEach(({ id }) => swap(nodeById[id], pick(now.parts[id], KEYS)));
@@ -276,7 +296,7 @@ function set3d(v) {
 const pickE = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.e]));
 btn.onclick = () => set3d(!on3);
 addEventListener('keydown', (e) => { if (e.key === '3' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select')) set3d(!on3); });
-Object.assign(window.__storyboard, { view3d: () => on3, set3d, view3dBox: () => VIEW.slice() });
+Object.assign(window.__storyboard, { view3d: () => on3, set3d, view3dBox: () => scene.view.slice() });
 // Who asked for 3D gets it at once, the whole of it on a large screen; ?view=2d opens the flat diagram.
 if (q.get('view') !== '2d') {
   if (!matchMedia('(max-width:900px)').matches) setMode(false);

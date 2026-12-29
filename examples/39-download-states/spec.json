@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "Download manager: eight states and two loops",
+  "title": "Download manager: eight states, two loops and a state that repeats",
   "direction": "RIGHT",
   "pacing": {
     "speed": 60,
@@ -128,6 +128,8 @@
       "layer": 2,
       "order": 1,
       "ports": [
+        "N:more",
+        "N:more_in",
         "W:open_in",
         "W:resume_in",
         "E:fin",
@@ -264,6 +266,13 @@
       "label": "connected"
     },
     {
+      "id": "more",
+      "from": "dl.more",
+      "to": "dl.more_in",
+      "kind": "go",
+      "label": "next piece"
+    },
+    {
       "id": "fin",
       "from": "dl.fin",
       "to": "ver.fin_in",
@@ -366,7 +375,7 @@
   "steps": [
     {
       "title": "The happy start",
-      "caption": "A download waits for a slot, connects and starts receiving bytes.",
+      "caption": "A download waits for a slot, connects and takes one piece after another.",
       "journeys": [
         {
           "id": "a",
@@ -376,6 +385,15 @@
             "q",
             "con",
             "dl"
+          ]
+        },
+        {
+          "id": "loop",
+          "kind": "go",
+          "at": "a.end",
+          "offset": 0.3,
+          "links": [
+            "more"
           ]
         }
       ]

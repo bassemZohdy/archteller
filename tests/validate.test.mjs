@@ -186,7 +186,7 @@ test('TASK-114 the architecture icons database, cloud, user, gear, server and bu
 
 // TASK-116: every text that does not fit is reported in one run.
 test('all text-fit failures are listed together', () => {
-  const s = JSON.parse(readFileSync(new URL('../examples/20-hospital-triage/spec.json', import.meta.url), 'utf8'));
+  const s = JSON.parse(readFileSync(new URL('../examples/31-pull-request-review/spec.json', import.meta.url), 'utf8'));
   s.nodes[0].title = 'An extremely long title that cannot fit'; s.nodes[1].title = 'Another extremely long title that cannot fit';
   assert.throws(() => validate(s), (e) => /nodes\[0\]\.title/.test(e.message) && /1 more to fix in the same run: \$\.nodes\[1\]\.title/.test(e.message));
 });

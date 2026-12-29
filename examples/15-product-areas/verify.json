@@ -1,5 +1,5 @@
 {
-  "label": "example",
+  "label": "15-product-areas",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 77.6,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 48.8,
+    "measured_8x_to_1x_s": 48.6,
     "in_45_90": true,
     "per_step_s": [
       15.9,
@@ -137,11 +137,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "d81c3eeab2b4",
+    "original": "77d97e9428af",
     "rebuilds": [
-      "d81c3eeab2b4",
-      "d81c3eeab2b4"
+      "77d97e9428af",
+      "77d97e9428af"
     ],
     "identical": true
   },

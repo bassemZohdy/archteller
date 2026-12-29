@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "calm": "garage.architecture.json",
+  "flows": [
+    "leave.flow.json"
+  ],
+  "diagram": "sequence",
+  "title": "Leaving a parking garage, from a CALM flow file",
+  "links": [
+    {
+      "id": "t1",
+      "label": "at the exit"
+    },
+    {
+      "id": "t2",
+      "label": "what is open?"
+    },
+    {
+      "id": "t3",
+      "label": "when did it come?"
+    },
+    {
+      "id": "t8",
+      "label": "visit ended"
+    }
+  ],
+  "stories": [
+    {
+      "id": "leave-the-garage",
+      "steps": [
+        {
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "title": "What is open?",
+          "chips": [
+            {
+              "node": "till",
+              "text": "6 euro",
+              "at": "t4.end",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "transitions": [
+            5,
+            6,
+            7
+          ],
+          "title": "The money",
+          "chips": [
+            {
+              "node": "bank",
+              "text": "paid",
+              "at": "t6.start",
+              "dur": 2,
+              "tone": "ok"
+            }
+          ]
+        },
+        {
+          "transitions": [
+            8,
+            9,
+            10
+          ],
+          "title": "The gate opens"
+        }
+      ]
+    }
+  ]
+}

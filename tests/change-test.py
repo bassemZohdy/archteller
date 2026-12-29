@@ -41,6 +41,10 @@ def patch(s):
         {'id': 'obs', 'kind': 'hub', 'title': 'Observability', 'sub': ['traces + audit'],  # one line: the view now includes the badge above the top card
          'size': [150, 46], 'layer': 4, 'order': 99, 'ports': ['W:in'], 'from': 7, 'newAt': 7},
     ]
+    # The floors of the 3D view: the hub gets one of its own, so none holds more than six parts.
+    s['floors'][2]['nodes'] = [n for n in s['floors'][2]['nodes'] if n != 'hub'] + ['p_waste']
+    s['floors'][3]['nodes'].append('e_waste')
+    s['floors'].insert(3, {'title': 'Hub', 'nodes': ['hub', 'obs']})
     s['links'] += [
         {'id': 'g_p_waste', 'from': 'gw.p6', 'to': 'p_waste.in', 'kind': 'proxy'},
         {'id': 'p_i_waste', 'from': 'p_waste.out', 'to': 'hub.i6', 'kind': 'proxy'},

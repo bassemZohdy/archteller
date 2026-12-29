@@ -1,8 +1,8 @@
 {
-  "label": "example",
+  "label": "07-checkout-sequence",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.9,
+  "html_kb": 78.0,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00617
+    "resume_diff": 0.00618
   },
   "durations": [
     16.394,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 51.7,
-    "measured_8x_to_1x_s": 52.0,
+    "measured_8x_to_1x_s": 53.5,
     "in_45_90": true,
     "per_step_s": [
       16.4,
@@ -137,11 +137,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "f4f6e8221dba",
+    "original": "0a9d542aa1f4",
     "rebuilds": [
-      "f4f6e8221dba",
-      "f4f6e8221dba"
+      "0a9d542aa1f4",
+      "0a9d542aa1f4"
     ],
     "identical": true
   },

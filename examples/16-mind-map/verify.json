@@ -1,8 +1,8 @@
 {
-  "label": "example",
+  "label": "16-mind-map",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.0,
+  "html_kb": 77.1,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 56.3,
-    "measured_8x_to_1x_s": 56.7,
+    "measured_8x_to_1x_s": 56.8,
     "in_45_90": true,
     "per_step_s": [
       15.9,
@@ -137,11 +137,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "68dddc5e82a9",
+    "original": "a7e9b935a185",
     "rebuilds": [
-      "68dddc5e82a9",
-      "68dddc5e82a9"
+      "a7e9b935a185",
+      "a7e9b935a185"
     ],
     "identical": true
   },

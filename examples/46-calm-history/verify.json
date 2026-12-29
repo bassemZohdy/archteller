@@ -1,0 +1,173 @@
+{
+  "label": "46-calm-history",
+  "browser": "chrome",
+  "spec": "spec.json",
+  "html_kb": 110.0,
+  "steps": 4,
+  "console_errors": [],
+  "external_requests": [],
+  "controls_playing": {
+    "next": true,
+    "back": true,
+    "arrow_next": true,
+    "jump2": true,
+    "jump4": true,
+    "while_playing": true,
+    "nav": {
+      "label": "Storyboard steps",
+      "labelled": true,
+      "current": 1
+    },
+    "nav_ok": true
+  },
+  "pause": {
+    "frozen": true,
+    "paused_diff": 0.0,
+    "running_while_paused": 0,
+    "resume_diff": 0.02775
+  },
+  "durations": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+  ],
+  "loop": {
+    "sum_1x_s": 20.0,
+    "measured_8x_to_1x_s": 21.1,
+    "in_45_90": false,
+    "per_step_s": [
+      5.0,
+      5.0,
+      5.0,
+      5.0
+    ]
+  },
+  "boundaries": {
+    "groups": 1,
+    "foldable": 1,
+    "folds": [
+      {
+        "group": "library",
+        "expanded_px": 316,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 8,
+        "edges_hidden": 9
+      }
+    ],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 4,
+    "after_11s_playing": false,
+    "at_1280": {
+      "chars": 857,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 857,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    }
+  },
+  "visible": {
+    "ok": true,
+    "problems": []
+  },
+  "exports": {
+    "ok": true,
+    "frames": 6,
+    "problems": [],
+    "gif_frames": []
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.26,
+    "readable_natural": {
+      "chars": 848,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "readable_fit": {
+      "chars": 857,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 242.3,
+      "controls": {
+        "back": 215.4,
+        "pp": 220.3,
+        "next": 217.0,
+        "loop": 220.2,
+        "fit": 216.8,
+        "view3d": 219.4,
+        "spread": 217.7,
+        "theme": 219.9,
+        "rate": 227.3
+      },
+      "controls_off_theme": []
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 22.2,
+      "controls": {
+        "back": 62.0,
+        "pp": 56.2,
+        "next": 61.4,
+        "loop": 57.5,
+        "fit": 60.6,
+        "view3d": 59.1,
+        "spread": 60.2,
+        "theme": 58.0,
+        "rate": 50.7
+      },
+      "controls_off_theme": []
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "45d8c1c7128b",
+    "rebuilds": [
+      "45d8c1c7128b",
+      "45d8c1c7128b"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 0,
+    "bends": 16,
+    "groupPass": 0
+  }
+}

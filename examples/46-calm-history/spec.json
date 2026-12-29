@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "calm": "library.timeline.json",
+  "title": "A library over four years, from its CALM timeline",
+  "kinds": {
+    "queue": {
+      "color": "#c084fc",
+      "shape": "queue"
+    }
+  },
+  "features": [
+    "3d"
+  ]
+}

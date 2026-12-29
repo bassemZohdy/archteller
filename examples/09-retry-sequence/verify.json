@@ -1,8 +1,8 @@
 {
-  "label": "example",
+  "label": "09-retry-sequence",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.6,
+  "html_kb": 77.7,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.0,
-    "measured_8x_to_1x_s": 48.7,
+    "measured_8x_to_1x_s": 48.6,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -137,11 +137,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "57b1412dd60d",
+    "original": "fc2c310288af",
     "rebuilds": [
-      "57b1412dd60d",
-      "57b1412dd60d"
+      "fc2c310288af",
+      "fc2c310288af"
     ],
     "identical": true
   },

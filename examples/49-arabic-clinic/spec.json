@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "title": "حجز موعد في العيادة",
+  "features": [
+    "voice"
+  ],
+  "pacing": {
+    "speed": 60,
+    "minHop": 1.2,
+    "dwell": 2.4,
+    "tail": 5
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "icon": "user"
+    },
+    "app": {
+      "color": "#a5b4fc",
+      "icon": "phone"
+    },
+    "svc": {
+      "color": "#2dd4bf",
+      "icon": "gear"
+    },
+    "data": {
+      "color": "#818cf8",
+      "icon": "database",
+      "shape": "database"
+    },
+    "ext": {
+      "color": "#fbbf24",
+      "icon": "chat",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "event": {
+      "color": "#fbbf24",
+      "width": 2,
+      "dash": "2 5"
+    }
+  },
+  "traffic": {
+    "ask": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "note": {
+      "color": "#fbbf24",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "ask",
+      "label": "طلب"
+    },
+    {
+      "kind": "note",
+      "label": "رسالة"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "patient",
+      "kind": "person",
+      "title": "المريض",
+      "sub": [
+        "يحجز من الهاتف"
+      ],
+      "size": [
+        160,
+        56
+      ],
+      "layer": 0,
+      "order": 1
+    },
+    {
+      "id": "app",
+      "kind": "app",
+      "title": "تطبيق العيادة",
+      "sub": [
+        "المواعيد المتاحة"
+      ],
+      "size": [
+        170,
+        56
+      ],
+      "layer": 1,
+      "order": 1
+    },
+    {
+      "id": "book",
+      "kind": "svc",
+      "title": "خدمة الحجز",
+      "sub": [
+        "موعد واحد لكل مريض"
+      ],
+      "size": [
+        190,
+        56
+      ],
+      "layer": 2,
+      "order": 1
+    },
+    {
+      "id": "db",
+      "kind": "data",
+      "title": "جدول المواعيد",
+      "sub": [
+        "كل الأطباء"
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "layer": 3,
+      "order": 1,
+      "gap": 60
+    },
+    {
+      "id": "sms",
+      "kind": "ext",
+      "title": "خدمة الرسائل",
+      "sub": [
+        "شركة أخرى"
+      ],
+      "size": [
+        170,
+        60
+      ],
+      "layer": 3,
+      "order": 2,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "p_a",
+      "from": "patient",
+      "to": "app",
+      "kind": "call"
+    },
+    {
+      "id": "a_b",
+      "from": "app",
+      "to": "book",
+      "kind": "call"
+    },
+    {
+      "id": "b_d",
+      "from": "book",
+      "to": "db",
+      "kind": "call"
+    },
+    {
+      "id": "b_s",
+      "from": "book",
+      "to": "sms",
+      "kind": "event",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "اختيار الموعد",
+      "caption": "يفتح المريض التطبيق ويختار موعدا، وتكتبه خدمة الحجز في الجدول.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "ask",
+          "at": 0.4,
+          "route": [
+            "patient",
+            "app",
+            "book",
+            "db"
+          ],
+          "roundTrip": true
+        }
+      ],
+      "chips": [
+        {
+          "node": "db",
+          "text": "تم الحجز",
+          "at": "a.turn",
+          "dur": 2,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "رسالة تذكير",
+      "caption": "قبل الموعد بيوم ترسل خدمة الرسائل تذكيرا إلى المريض.",
+      "journeys": [
+        {
+          "id": "n",
+          "kind": "note",
+          "at": 0.4,
+          "route": [
+            "book",
+            "sms"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "sms",
+          "text": "غدا الساعة ٩",
+          "at": "n.end",
+          "dur": 2.4
+        }
+      ]
+    },
+    {
+      "title": "تغيير الموعد",
+      "caption": "إذا تغير الموعد يعدله المريض من التطبيق، وتصل إليه رسالة جديدة.",
+      "badges": {
+        "book": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "ask",
+          "at": 0.4,
+          "route": [
+            "patient",
+            "app",
+            "book",
+            "db"
+          ]
+        },
+        {
+          "id": "n",
+          "kind": "note",
+          "at": "a.end",
+          "offset": 0.3,
+          "route": [
+            "book",
+            "sms"
+          ]
+        }
+      ]
+    }
+  ]
+}

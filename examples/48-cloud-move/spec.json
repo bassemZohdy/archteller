@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "title": "Leaving the data centre: one floor at a time",
+  "features": [
+    "3d"
+  ],
+  "pacing": {
+    "speed": 60,
+    "minHop": 1.1,
+    "dwell": 2.4,
+    "tail": 4
+  },
+  "floors": [
+    {
+      "title": "People",
+      "nodes": [
+        "staff",
+        "shops"
+      ]
+    },
+    {
+      "title": "Entry",
+      "nodes": [
+        "fw",
+        "edge"
+      ]
+    },
+    {
+      "title": "Programs",
+      "nodes": [
+        "erp",
+        "api",
+        "jobs"
+      ]
+    },
+    {
+      "title": "Data",
+      "nodes": [
+        "old",
+        "link",
+        "new",
+        "files"
+      ]
+    }
+  ],
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "icon": "user"
+    },
+    "site": {
+      "color": "#38bdf8",
+      "icon": "building"
+    },
+    "net": {
+      "color": "#fbbf24",
+      "icon": "shield"
+    },
+    "box": {
+      "color": "#94a3b8",
+      "icon": "server"
+    },
+    "svc": {
+      "color": "#a5b4fc",
+      "icon": "gear"
+    },
+    "data": {
+      "color": "#818cf8",
+      "icon": "database",
+      "shape": "database"
+    },
+    "olddata": {
+      "color": "#94a3b8",
+      "icon": "database",
+      "shape": "database"
+    },
+    "sync": {
+      "color": "#2dd4bf",
+      "icon": "bolt",
+      "shape": "queue"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "copy": {
+      "color": "#2dd4bf",
+      "width": 2,
+      "dash": "7 4 2 4"
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "copy": {
+      "color": "#2dd4bf",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "Daily work"
+    },
+    {
+      "kind": "copy",
+      "label": "Copied data"
+    }
+  ],
+  "groups": [
+    {
+      "id": "dc",
+      "title": "Data centre",
+      "icon": "building"
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud",
+      "icon": "cloud",
+      "from": 2
+    },
+    {
+      "id": "safe",
+      "title": "Private network",
+      "icon": "lock",
+      "parent": "cloud",
+      "from": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "staff",
+      "kind": "person",
+      "title": "Office staff",
+      "sub": [
+        "orders, bills"
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "shops",
+      "kind": "site",
+      "title": "Shops",
+      "sub": [
+        "40 tills"
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "fw",
+      "kind": "net",
+      "title": "Firewall",
+      "sub": [
+        "the old door"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "dc"
+    },
+    {
+      "id": "erp",
+      "kind": "box",
+      "title": "Main program",
+      "sub": [
+        "one big server"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "dc",
+      "watch": "Runs until the last order is moved."
+    },
+    {
+      "id": "old",
+      "kind": "olddata",
+      "title": "Old database",
+      "sub": [
+        "15 years"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "dc"
+    },
+    {
+      "id": "link",
+      "kind": "sync",
+      "title": "Copy line",
+      "sub": [
+        "every change"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "from": 2,
+      "newAt": 2
+    },
+    {
+      "id": "edge",
+      "kind": "net",
+      "title": "Front door",
+      "sub": [
+        "signs people in"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "cloud",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "Orders service",
+      "sub": [
+        "3 copies"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "safe",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "jobs",
+      "kind": "svc",
+      "title": "Night jobs",
+      "sub": [
+        "bills, reports"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "safe",
+      "from": 4,
+      "newAt": 4,
+      "ghost": [
+        3
+      ]
+    },
+    {
+      "id": "new",
+      "kind": "data",
+      "title": "New database",
+      "sub": [
+        "managed"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "safe",
+      "from": 2,
+      "newAt": 2
+    },
+    {
+      "id": "files",
+      "kind": "data",
+      "title": "Archive",
+      "sub": [
+        "old bills"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "group": "safe",
+      "from": 4,
+      "newAt": 4,
+      "ghost": [
+        3
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "s_fw",
+      "from": "staff",
+      "to": "fw",
+      "kind": "call",
+      "hidden": [
+        4
+      ]
+    },
+    {
+      "id": "h_fw",
+      "from": "shops",
+      "to": "fw",
+      "kind": "call",
+      "hidden": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "fw_erp",
+      "from": "fw",
+      "to": "erp",
+      "kind": "call",
+      "hidden": [
+        4
+      ]
+    },
+    {
+      "id": "erp_old",
+      "from": "erp",
+      "to": "old",
+      "kind": "call",
+      "hidden": [
+        4
+      ]
+    },
+    {
+      "id": "old_l",
+      "from": "old",
+      "to": "link",
+      "kind": "copy",
+      "from_step": 2,
+      "hidden": [
+        4
+      ]
+    },
+    {
+      "id": "l_new",
+      "from": "link",
+      "to": "new",
+      "kind": "copy",
+      "from_step": 2,
+      "hidden": [
+        4
+      ]
+    },
+    {
+      "id": "h_e",
+      "from": "shops",
+      "to": "edge",
+      "kind": "call",
+      "from_step": 3
+    },
+    {
+      "id": "s_e",
+      "from": "staff",
+      "to": "edge",
+      "kind": "call",
+      "from_step": 4
+    },
+    {
+      "id": "e_api",
+      "from": "edge",
+      "to": "api",
+      "kind": "call",
+      "from_step": 3
+    },
+    {
+      "id": "api_new",
+      "from": "api",
+      "to": "new",
+      "kind": "call",
+      "from_step": 3
+    },
+    {
+      "id": "j_new",
+      "from": "jobs",
+      "to": "new",
+      "kind": "call",
+      "from_step": 4
+    },
+    {
+      "id": "j_f",
+      "from": "jobs",
+      "to": "files",
+      "kind": "call",
+      "from_step": 4
+    }
+  ],
+  "steps": [
+    {
+      "title": "Everything in one room",
+      "caption": "The offices and forty shops work on one big server in the data centre.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "staff",
+            "fw",
+            "erp",
+            "old"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": 1.4,
+          "route": [
+            "shops",
+            "fw",
+            "erp"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The data goes first",
+      "caption": "A new database starts in the cloud, and a copy line keeps it equal to the old one. Nobody notices.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "staff",
+            "fw",
+            "erp",
+            "old"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "copy",
+          "at": "a.end",
+          "offset": 0.2,
+          "route": [
+            "old",
+            "link",
+            "new"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "new",
+          "text": "equal",
+          "at": "c.end",
+          "dur": 2,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "The shops move over",
+      "caption": "The tills use the new front door and the orders service. The offices still work the old way.",
+      "journeys": [
+        {
+          "id": "b",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "shops",
+            "edge",
+            "api",
+            "new"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 1.2,
+          "route": [
+            "staff",
+            "fw",
+            "erp",
+            "old"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "copy",
+          "at": "a.end",
+          "offset": 0.2,
+          "route": [
+            "old",
+            "link",
+            "new"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The room is empty",
+      "caption": "The offices follow, the night jobs start, and the data centre is closed.",
+      "ghost": [
+        "fw",
+        "erp",
+        "old",
+        "link"
+      ],
+      "badges": {
+        "fw": "gone",
+        "erp": "gone",
+        "old": "gone",
+        "link": "gone"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "staff",
+            "edge",
+            "api",
+            "new"
+          ]
+        },
+        {
+          "id": "j",
+          "kind": "work",
+          "at": "a.end",
+          "offset": 0.2,
+          "route": [
+            "jobs",
+            "files"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "files",
+          "text": "15 years kept",
+          "at": "j.end",
+          "dur": 2,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Copy of the data",
+      "step": 2
+    },
+    {
+      "label": "Shops in the cloud",
+      "step": 3
+    },
+    {
+      "label": "Data centre closed",
+      "step": 4
+    }
+  ]
+}

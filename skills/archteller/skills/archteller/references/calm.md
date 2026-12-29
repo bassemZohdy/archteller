@@ -59,7 +59,7 @@ A CALM timeline lists versions of one architecture, its moments, in order. Pass 
 archteller build calm.timeline.json out/
 ```
 
-Each moment is one step. Every part of every moment is drawn in its place, so the eye finds what changed:
+`examples/46-calm-history` in the repository is a worked timeline. Each moment is one step. Every part of every moment is drawn in its place, so the eye finds what changed:
 
 | In this moment | On the picture |
 |---|---|
@@ -158,6 +158,8 @@ Some projects keep each flow in its own file, a document with `transitions` at t
 - A flow that is also written inside the architecture is refused as a duplicate. Keep it in one place.
 
 ## One flow as a sequence diagram
+
+`examples/47-calm-sequence` in the repository is a worked one, with its flow in a file of its own.
 
 When the question is who calls whom and in what order, set `diagram` in the second file. The parts of one flow stand side by side, and each transition is a message:
 

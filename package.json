@@ -24,6 +24,10 @@
     "tests/README.md",
     "examples/*/spec.json",
     "examples/45-calm-shop/shop.architecture.json",
+    "examples/46-calm-history/library.timeline.json",
+    "examples/46-calm-history/versions",
+    "examples/47-calm-sequence/garage.architecture.json",
+    "examples/47-calm-sequence/leave.flow.json",
     "plugins/README.md",
     "!**/__pycache__"
   ],
