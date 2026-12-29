@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-29
+
+The 3D view is a real three-dimensional diagram, a stack of floors, and a Spread button gives a crowded picture more room.
+
 ### Added
 
 - **TASK-210** — The 3D view is a diagram of its own, a stack. The flow goes down through floors, one per tier, and boundaries are boxes on the floors, so a part has a layer and a box. Parts that talk to each other stand above each other, and wires drop between the columns. Each part is a solid of its kind (racks, drums, pipes, screens, people, robots) with an upright sign. The build makes the floors from the flow, or the spec names them in the new field `floors`. A page with the `3d` feature opens in it, `?view=2d` or key `3` shows the flat diagram, and `gif.py --view 3d` records it. The old view, which turned the flat picture, is gone.

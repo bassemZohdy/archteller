@@ -8,4 +8,4 @@ Invoke it as `/archteller:archteller` when installed as a plugin, or `/archtelle
 /plugin install archteller --marketplace bassemZohdy/archteller
 ```
 
-Development uses symlinks to the repository root; `node scripts/package-plugins.mjs` regenerates the Markdown-only marketplace plugin at `skills/archteller` (its `SKILL.md` runs `npx archteller@0.1.12`, Node 22 or later) and a local validation copy at `dist/claude-plugin`.
+Development uses symlinks to the repository root; `node scripts/package-plugins.mjs` regenerates the Markdown-only marketplace plugin at `skills/archteller` (its `SKILL.md` runs `npx archteller@0.1.13`, Node 22 or later) and a local validation copy at `dist/claude-plugin`.
