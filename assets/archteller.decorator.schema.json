@@ -68,6 +68,18 @@
        },
        "description": "TASK-229: with calm, the paths, from this file's folder, of CALM decorator files about that architecture. The status of a deployment is a badge on the parts it applies to, the result of a control evaluation a badge on the control in the panel; any other decorator, and an evidence document, is named in the panel."
       },
+      "c4": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "string",
+         "minLength": 1
+        }
+       ],
+       "description": "TASK-230: with calm, draw the C4 levels of the architecture: a step for the system context, one for the containers of each system, one for the components of each container, then one for each flow. true uses the default mapping of the CALM C4 mapping standard; a path, from this file's folder, names a mapping that extends or replaces it."
+      },
       "info": {
        "$ref": "#/$defs/info",
        "description": "Text about the whole diagram, shown by the page's Details button."

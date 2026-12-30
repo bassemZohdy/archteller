@@ -345,6 +345,7 @@ const pacingOf = (p) => (p === undefined ? { tail: TAIL } : obj(p) ? { tail: TAI
 // The top-level fields a timeline does not draw (TASK-197.3): a flow, the parts, stories, traffic and badge rules belong to the CALM files
 // and the moments. A diagram is the layered picture or none.
 const TOP_REFUSED = {
+  c4: ['a timeline draws its moments, not C4 levels', 'remove c4; write it in a second file over the architecture of one moment'],
   decorators: ['a decorator belongs to one architecture, and a timeline draws several', 'remove decorators; list them in a second file over the architecture of one moment'],
   parts: ['a timeline draws every part of its moments', 'remove parts; the picture draws every part'],
   stories: ['a timeline has one step for each moment, not stories', 'remove stories, and write the steps by moment'],

@@ -14,7 +14,7 @@ const WRAP = 124; // a title wider than this goes on two lines
 
 // What a part looks like: its shape says it first, then its icon. Anything else is a crate with the icon on its lid.
 const BY_SHAPE = new Set(['database', 'queue', 'device', 'document', 'cloud', 'decision', 'terminal']);
-const BY_ICON = { database: 'database', server: 'server', cloud: 'cloud', user: 'person', phone: 'phone', globe: 'device', robot: 'robot', building: 'building' };
+const BY_ICON = { 'calm-actor': 'person', 'calm-webclient': 'device', 'calm-system': 'server', 'calm-ecosystem': 'cloud', 'calm-network': 'cloud', database: 'database', server: 'server', cloud: 'cloud', user: 'person', phone: 'phone', globe: 'device', robot: 'robot', building: 'building' };
 export const solidOf = (shape, icon) => (BY_SHAPE.has(shape) ? shape : BY_ICON[icon] ?? 'crate');
 
 // The sign over a part: its title, on two lines when it is long, and its first sub line.

@@ -5,18 +5,15 @@ import { textWidth } from './metrics.mjs';
 import { textRoom, contentHeight, sectionLines } from './sections.mjs';
 import { resolve } from 'node:path';
 import { decisionStory } from './calm-options.mjs';
+import { roomForTitles } from './calm-c4.mjs';
 import { flowsBeside, openDetails } from './calm-files.mjs';
+import { lookOfType } from './finos.mjs';
 import { mergeInfo } from './calm-info.mjs';
 import { CALM, allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 
-// The look of each known node type (the icons are in assets/icons.txt); datastore is what official files call a database.
-const LOOKS = new Map([
-  ['actor', { color: '#f59e0b', icon: 'user' }], ['webclient', { color: '#38bdf8', icon: 'globe' }], ['service', { color: '#2dd4bf', icon: 'gear' }],
-  ['database', { color: '#60a5fa', shape: 'database' }], ['datastore', { color: '#60a5fa', shape: 'database' }], ['data-asset', { color: '#fbbf24', shape: 'document' }],
-  ['system', { color: '#a78bfa', icon: 'server' }], ['ecosystem', { color: '#c084fc', icon: 'cloud' }], ['network', { color: '#0ea5e9', icon: 'cloud' }],
-  ['ldap', { color: '#f472b6', icon: 'key' }],
-]);
-const NEUTRAL = { color: '#94a3b8' };
+// The look of each node type is the icon and colour CALM Hub gives it (assets/finos, TASK-230); a store and a document keep a shape of their own,
+// which says what the icon would.
+const SHAPES = new Map([['database', 'database'], ['datastore', 'database'], ['data-store', 'database'], ['data-asset', 'document']]);
 // The look of each known wire type (TASK-211). Every one has a dash or width of its own, so they differ without colour too.
 const WIRE_LOOKS = new Map([
   ['sync', { color: '#64748b', width: 2.5 }], ['async', { color: '#c084fc', dash: '8 5' }], ['event', { color: '#f59e0b', dash: '3 4' }],
@@ -43,7 +40,7 @@ export const ok = (c, path, problem, fix) => { if (!c) fail(path, problem, fix);
 const arr = (v) => (Array.isArray(v) ? v : []);
 // Built-in tables are read as own keys only: a name such as constructor is an ordinary kind name.
 const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
-const lookOf = (type) => LOOKS.get(type) ?? NEUTRAL;
+const lookOf = (type) => { const { color, icon } = lookOfType(type), shape = SHAPES.get(type.toLowerCase()); return shape ? { color, shape } : { color, ...(icon ? { icon } : {}) }; };
 // The kinds, edge kinds or traffic of a spec: a base map with the overlay laid over each entry. Built from entries, so that a key
 // named __proto__ stays an own property.
 const laidMap = (base, overlay) => {
@@ -94,10 +91,10 @@ export function sizeOf(n, look) {
 export function draftOf(arch) {
   const kinds = new Map(), edgeKinds = new Map();
   const nodes = arch.cards.map((c) => {
-    const look = lookOf(c.type);
+    const look = { ...lookOf(c.type), ...(c.grey ? { color: c.grey } : {}) };
     if (!kinds.has(c.kind)) kinds.set(c.kind, { color: look.color, ...(look.icon ? { icon: look.icon } : {}), ...(look.shape ? { shape: look.shape } : {}) });
     // The technology of a part stands under its title in place of the type, which its panel then names (TASK-232).
-    const sub = [c.technology ?? c.type], info = c.technology ? { info: mergeInfo([{ title: 'Facts', items: [`Type: ${c.type}`] }], c.info) } : infoOf(c);
+    const sub = [c.line ?? c.technology ?? c.type], info = c.technology || c.line ? { info: mergeInfo([{ title: 'Facts', items: [`Type: ${c.type}`] }], c.info) } : infoOf(c);
     return { id: c.id, kind: c.kind, title: c.name, sub, size: sizeOf({ title: c.name, sub }, look), ...(c.description ? { about: c.description } : {}), ...info, ...(c.group ? { group: c.group } : {}) };
   });
   // A typed wire's kind is its type. Drawn both ways it is a kind of its own, <type>-both, with the look of its type.
@@ -116,7 +113,7 @@ export function draftOf(arch) {
     if (!edgeKinds.has(kind)) edgeKinds.set(kind, { ...look, ...(w.both ? { start: 'arrow', end: 'arrow' } : {}) });
     return { id: w.id, from: w.from, to: w.to, kind, ...(w.label ? { label: w.label } : {}), ...(w.about ? { about: w.about } : {}), ...infoOf(w) };
   });
-  const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.parent ? { parent: b.parent } : {}), ...(b.about ? { about: b.about } : {}), ...infoOf(b) }));
+  const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.sub ? { sub: b.sub } : {}), ...(b.parent ? { parent: b.parent } : {}), ...(b.about ? { about: b.about } : {}), ...infoOf(b) }));
   return { title: arch.title, kinds: Object.fromEntries(kinds), edgeKinds: Object.fromEntries(edgeKinds), nodes, links, groups, wireTypes };
 }
 
@@ -343,6 +340,10 @@ export function assemble(arch, layer = null) {
   const authored = (names) => new Set(Object.keys(names));
   const pick = (all, keep, ownKeys) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || ownKeys.has(k)));
   const drawnNodes = sizedNodes(fit.nodes, authoredSize, kinds);
+  if (L.closed) {
+    roomForTitles(drawnNodes, fit.groups, authoredSize);
+    for (const g of fit.groups) { if (L.closed.get(g.id)?.length) g.closed = L.closed.get(g.id); else delete g.sub; }
+  }
   const out = {
     version: 1, direction: 'DOWN', ...pageInfo(arch, body), ...(L.presentation ?? {}),
     title: L.title !== undefined ? L.title : draft.title,

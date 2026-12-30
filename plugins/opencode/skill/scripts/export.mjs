@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
 import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre, groupShown, shownFolds } from './closed.mjs';
+import { finosSymbols } from './finos.mjs';
+import { moreCss, pointAt } from './more-badges.mjs';
 import { badgeAt } from './badges.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -46,10 +48,10 @@ export const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 
-export const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
+export const symbols = () => ({ ...finosSymbols(), ...Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]])) });
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
 // A step's SVG carries the GONE rule only when it draws a GONE badge, so every other export stays byte for byte (TASK-197).
-const pageCss = (gone = true) => read('style.css').split('\n').filter((l) => (/^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)) && (gone || !l.startsWith('.bdg.gone'))).join('\n');
+const pageCss = (gone = true, more = moreCss()) => read('style.css').split('\n').filter((l) => (/^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)) && (gone || !l.startsWith('.bdg.gone'))).join('\n') + (more ? '\n' + more : '');
 
 // Text must not depend on the page's CSS (slides and document tools often ignore <style>), so each
 // <text> carries its own presentation attributes. Badge text colours are read from the page's rules.
@@ -122,6 +124,9 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const vars = { ...themeVars, '--c': col(nodes.get(b.node)?.color || 'var(--k0)') };
     return `<g class="abar" data-bar="${esc(b.id)}" data-state="on"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"${asAttrs(cssAttrs(['.abar rect'], vars))}/></g>`;
   }).join('');
+  // The badge of a link, centred on a point of its line (TASK-228).
+  const pillAt = (b, [px, py]) => { const bw = data.badgeW[b];
+    return `<g class="bdg ${b}" transform="translate(${rnd(px - bw / 2)} ${rnd(py)})"><rect width="${bw}" height="16" rx="8" y="-8"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 4, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`; };
   // A wire into a closed box is cut where it enters the box; the label moves to the part of the wire that is left.
   const edges = data.edges.filter((ed) => !hiddenEdge(data.groups, closedNow, ed.a, ed.b) && !away(ed)).map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const pts = foldWire(ed.pts, folded(ed.a), folded(ed.b), boxes);
@@ -133,7 +138,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const [cx, cy] = lb ? labelCentre(lb, pts, folds) : [];
     const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${rnd(cx - lb.w / 2)}" y="${rnd(cy - lb.h / 2)}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`)
       + text({ class: 'lb', x: rnd(cx), y: rnd(cy - lb.h / 2 + 12), 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}${ed.badgeAt === undefined || !stp.linkBadges?.[ed.id] ? '' : pillAt(stp.linkBadges[ed.id], pointAt(pts, ed.badgeAt))}</g>`;
   }).filter(Boolean);
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off' && !hid.nodes.has(n.id));
   const nodeSvg = shown.map((n) => {
@@ -157,7 +162,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     return ['end', 'start'].filter((w) => e[w] !== 'none').map((w) => markerMarkup(`m-${esc(k)}-${w}`, e[w], col(v.color), themeVars['--bg'], w)); }).join('');
   const st = data.steps[step - 1] || {};
   const title = [data.title, sty?.title, st.title].filter(Boolean).join(' - ');
-  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss(shown.some((n) => badgeAt(data, n, step) === 'gone'))}`;
+  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss(shown.some((n) => badgeAt(data, n, step) === 'gone') || Object.values(stp.linkBadges || {}).includes('gone'), moreCss([...shown.map((n) => badgeAt(data, n, step)), ...Object.values(stp.linkBadges || {})]))}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`
     + `<title>${esc(title)}</title>${st.caption ? `<desc>${esc(st.caption)}</desc>` : ''}`

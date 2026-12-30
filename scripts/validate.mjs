@@ -11,6 +11,7 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
+import { iconNames } from './finos.mjs';
 import { MORE_LABELS } from './more-badges.mjs';
 import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
@@ -26,6 +27,7 @@ export const USUAL_BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHAN
 export const BADGES = { ...USUAL_BADGES, ...MORE_LABELS }; // the others are in more-badges.mjs, for the pages that use them
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
+const FINOS_ICONS = new Set(iconNames());
 
 // A source is a URL, or a repository path with an optional #L<n> line.
 const SOURCE = /^(https?:\/\/\S+|[^\s#][^\s#]*(#L\d+)?)$/;
@@ -140,7 +142,7 @@ export function validate(authored, opts = {}) {
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
   const checkShape = (path, name) => ok(name === undefined || name === 'card' || hasKey(NODE_SHAPES, name), path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
-  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
+  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name) || FINOS_ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
   for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); checkShape(`$.kinds.${k}.shape`, v.shape); }
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');

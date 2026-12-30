@@ -126,20 +126,20 @@ test('TASK-186.2 titles and sub-lines are single lines; a multi-line description
 });
 
 test('TASK-186.2 known node types get their look; datastore is drawn as a database; an unknown type is one neutral colour with no icon', () => {
-  const types = ['actor', 'webclient', 'service', 'database', 'datastore', 'data-asset', 'system', 'ecosystem', 'network', 'ldap', 'ai:agent'];
+  const types = ['actor', 'webclient', 'service', 'database', 'datastore', 'data-asset', 'system', 'ecosystem', 'network', 'ldap', 'own:agent'];
   const nodes = types.map((t, i) => part(`n${i}`, t, `Part ${i}`));
   const rels = types.slice(1).map((t, i) => wire(`r${i}`, `n${i}`, `n${i + 1}`));
   const spec = built(arch(nodes, rels));
   const k = spec.kinds;
   assert.deepEqual([k.actor.icon, k.webclient.icon, k.service.icon, k.system.icon, k.ecosystem.icon, k.network.icon, k.ldap.icon],
-    ['user', 'globe', 'gear', 'server', 'cloud', 'cloud', 'key']);
+    ['calm-actor', 'calm-webclient', 'calm-service', 'calm-system', 'calm-ecosystem', 'calm-network', 'calm-ldap']); // TASK-230: CALM Hub's icons;
   assert.equal(k.database.shape, 'database');
   assert.equal(k.datastore.shape, 'database');
   assert.equal(k['data-asset'].shape, 'document');
-  assert.equal(k['ai-agent'].icon, undefined);
-  assert.equal(k['ai-agent'].shape, undefined);
-  assert.match(k['ai-agent'].color, /^#[0-9a-f]{6}$/);
-  assert.equal(card(spec, 'n10').kind, 'ai-agent');
+  assert.equal(k['own-agent'].icon, undefined);
+  assert.equal(k['own-agent'].shape, undefined);
+  assert.match(k['own-agent'].color, /^#[0-9a-f]{6}$/);
+  assert.equal(card(spec, 'n10').kind, 'own-agent');
 });
 
 test('TASK-186.2 a node type of __proto__ or constructor is an ordinary kind name', () => {

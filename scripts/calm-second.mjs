@@ -9,6 +9,7 @@ import { pathProblem, flowsBeside, flowNotes, openDetails } from './calm-files.m
 import { decisionStory } from './calm-options.mjs';
 import { INTERFACES } from './calm-info.mjs';
 import { readDecorators, applyDecorators, withBadges } from './calm-decorators.mjs';
+import { readMapping, withLevels, levelsOf } from './calm-c4.mjs';
 import { sequenceSpec } from './calm-sequence.mjs';
 import { closest } from './unknown-fields.mjs';
 
@@ -21,7 +22,7 @@ const REFUSED = {
   groups: { parent: ['the nesting of boundaries comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file'] },
 };
 // Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
-export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title', 'interfaces', 'decorators']);
+export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title', 'interfaces', 'decorators', 'c4']);
 
 // The path of the CALM file, from the folder of the second file (pathProblem's rules). report(path, problem, fix) throws: fail by default.
 export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file', example = 'shop.architecture.json', report = fail) {
@@ -360,6 +361,19 @@ function playOf(second, arch, notes) {
   return { stories };
 }
 
+// The C4 levels of the architecture (TASK-230): the steps come from the levels and the flows, so the second file writes none.
+const C4_REFUSED = { steps: 'the steps of C4 levels come from the architecture', stories: 'C4 levels are plain steps, with one for each flow', parts: 'the C4 levels choose the parts they show' };
+function specFromC4(second, arch) {
+  for (const [k, why] of Object.entries(C4_REFUSED)) ok(second[k] === undefined, `$.${k}`, why, `remove ${k}, or remove c4`);
+  ok(arch.wires.length > 0, '$.c4', 'no wire is left between the parts the C4 levels show', 'map the node types of the parts that are connected to a person, a system, a container or a component');
+  const notes = [], over = overlaysOf(second, arch), { steps, closed } = levelsOf(arch);
+  if (arch.decisions.length) notes.push({ path: '$.c4', problem: `the C4 levels play the flows, so the decisions of the CALM file are not on them: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the picture without c4 to see them' });
+  return assemble(arch, {
+    presentation: Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), notes, fromSecond: true, parts: 'all', legend: second.legend, closed,
+    ...(second.title !== undefined ? { title: second.title } : {}), ...over, steps,
+  });
+}
+
 // Reads the second file: the CALM file it names, and what the second file writes over it. Returns the spec.
 export function specFromSecond(second, folder) {
   const calm = calmPath(second.calm);
@@ -372,7 +386,11 @@ export function specFromSecond(second, folder) {
   ok(second.diagram === undefined || second.diagram === 'layered' || second.diagram === 'sequence', '$.diagram', 'must be "layered" or "sequence", or left out',
     'write "layered" for the architecture picture, "sequence" for a sequence diagram of one flow, or remove diagram');
   ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
+  ok(second.c4 === undefined || typeof second.c4 === 'boolean' || typeof second.c4 === 'string', '$.c4', 'must be true or the path of a C4 mapping file', 'write true for the default mapping of the CALM C4 standard, or the path of a mapping that extends it');
+  ok(!second.c4 || second.diagram !== 'sequence', '$.c4', 'a sequence diagram has no C4 levels', 'remove c4, or remove diagram');
   if (second.diagram === 'sequence') return withBadges(specFromSequence(second, arch), badges);
+  const mapping = readMapping(second.c4, folder);
+  if (mapping) return withBadges(specFromC4(second, withLevels(arch, mapping)), badges);
   ok(second.parts === undefined || second.parts === 'all' || second.parts === 'used', '$.parts', 'must be "all" or "used"',
     'write "all" to draw every part, "used" to draw only the parts the steps play, or leave it out');
   const notes = [];

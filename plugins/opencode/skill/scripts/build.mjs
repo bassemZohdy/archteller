@@ -2,29 +2,34 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { validate, BADGES } from './validate.mjs';
-import { die, checkLayout } from './layout-checks.mjs';
+import { validate, BADGES, USUAL_BADGES } from './validate.mjs';
+import { die } from './layout-checks.mjs';
+import { finosSymbols } from './finos.mjs';
+import { badgesUsed, moreCss } from './more-badges.mjs';
+import { buildDetails } from './detail-pages.mjs';
+import { pictureWithLabels, said, storiesOf } from './picture.mjs';
 import { textWidth } from './metrics.mjs';
-import { layout, groupTitleW, ownGeometry } from './layout.mjs';
-import { flowAxis, makeRoom, makeRoomAcross, movedTitle } from './room.mjs';
+import { movedTitle } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
 import { scene3d } from './scene3d.mjs';
 import { layoutNode } from './sections.mjs';
-import { badgesOf } from './badges.mjs';
 import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { CALM, timelineFix } from './calm.mjs';
+import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
-import { expandStories, tooLargeFix, usedBy, storyFooterHeight } from './stories.mjs';
+import { expandStories, tooLargeFix, storyFooterHeight } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
 const argv = process.argv.slice(2), fi = argv.indexOf('--features');
-const json = argv.includes('--json'), pos = argv.filter((a, i) => a !== '--json' && (fi < 0 || (i !== fi && i !== fi + 1)));
+// --page is for detail-pages.mjs only: what the page above this one passes on, as JSON.
+const pi = argv.indexOf('--page'), above = pi >= 0 ? JSON.parse(argv[pi + 1]) : null;
+const json = argv.includes('--json'), pos = argv.filter((a, i) => a !== '--json' && [fi, pi].every((k) => k < 0 || (i !== k && i !== k + 1)));
 const badFlag = fi >= 0 && (argv[fi + 1] === undefined || argv[fi + 1].startsWith('--'));
 const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // An expected error (a bad spec, a failed build check, an unreadable file) prints its message only; anything else prints its stack.
@@ -38,17 +43,23 @@ if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 }
 const [specPath, outDir] = pos;
 const t0 = performance.now();
-let spec = parseSpec(specPath);
+let spec = parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces, overview: true } : {});
 // A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
 if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
 spec = expandStories(spec); // one list of steps for the rest of the build; the author's object keeps its stories
+// The pages inside parts (TASK-223) come first, so that a card links only to a page that is there.
+const inside = buildDetails(spec, outDir, fileURLToPath(import.meta.url));
+warnings.push(...inside.warnings);
 const features = spec.features || [];
 const type = typeOf(spec);
 type.expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
-const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
+// One layout for the page (picture.mjs); the spec it returns is the one that was drawn, less the labels that found no room (TASK-219).
+const picture = await pictureWithLabels(spec), { geo, edges, use, chipW, badgeW, view, members } = picture;
+spec = picture.spec;
+warnings.push(...picture.warnings);
 
 // A closed box's text is centred in it: the icon (24 px), the title as written (16 px bold) and the sub lines (13 px). The
 // page's CSS (.group .lab) sets those sizes and the export reads them from there; only the fit check uses them here, since the
@@ -62,60 +73,6 @@ const closedLabel = (g, r) => {
   const top = r.y + (r.h - block) / 2;
   return { x: rnd(r.x + r.w / 2), icon: iconH, iconY: rnd(top), title, titleY: rnd(top + iconH + 16), lines: sub.map((text, k) => ({ text, y: rnd(top + iconH + 34 + 17 * k) })) };
 };
-const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
-const badgesFor = (n) => badgesOf(spec, n);
-const badgesOn = (n) => badgesFor(n).size > 0;
-// ELK cannot keep a compound node that spans partitions in the right layer: compute those boxes from members.
-// A layer-spanning boundary may hold other boundaries (an OpenShift cluster around two namespaces): children are boxed
-// first, then the parent wraps its own cards and its children's boxes, so it never encloses a card outside the tree.
-const depthOf = (g) => { let d = 0; for (let c = g; c && c.parent; c = (spec.groups || []).find((x) => x.id === c.parent)) d++; return d; };
-const members = Object.fromEntries((spec.groups || []).map((g) => [g.id, spec.nodes.filter((n) => chainOf(spec.groups, n.group).includes(g.id)).map((n) => n.id)]));
-const boxSpanning = () => { for (const g of (spec.groups || []).filter((x) => x.spanLayers).sort((a, b) => depthOf(b) - depthOf(a))) {
-  const m = [...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]), ...(spec.groups || []).filter((c) => c.parent === g.id).map((c) => geo.groups[c.id]).filter(Boolean)];
-  if (!m.length) die(`group ${g.id} has no members`, 'set group on some nodes');
-  // The title text ends about 19 px below the box top and a badge pokes 12 px above its card. Where a badge on a top
-  // card lies under the title text, leave 12 px more above the cards so the badge never covers the title; where it does
-  // not, keep the compact padding (a taller box could run into a card above it).
-  const gx = Math.min(...m.map((r) => r.x)) - 12, minY = Math.min(...m.map((r) => r.y)), title = String(g.title ?? '').toUpperCase();
-  const titleEnd = gx + 10 + (g.icon ? 22 : 0) + textWidth(title, 12) + title.length * 1.5 + 12;
-  const clash = spec.nodes.some((n) => n.group === g.id && badgesOn(n) && geo.nodes[n.id].y - 12 < minY - 26 + 19 && [...badgesFor(n)].some((b) => {
-    const r = geo.nodes[n.id], right = r.x + r.w - 6, left = right - badgeW[b];
-    return left < titleEnd && right > gx + 10; }));
-  const top = 26 + (clash ? 12 : 0);
-  const need = Math.ceil(groupTitleW(g)), have = Math.max(...m.map((r) => r.x + r.w)) - Math.min(...m.map((r) => r.x)) + 24;
-  // A title wider than the members' box widens it, half a title each side; the overlap checks below refuse a widened box that hits a card.
-  const widen = Math.max(0, need - have);
-  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12 - widen / 2, y: Math.min(...m.map((r) => r.y)) - top,
-    w: have + widen, h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + top };
-} };
-boxSpanning();
-// Room for the boxes (TASK-182, room.mjs): first across the flow, then along it. A pair that still overlaps is a warning, not an error.
-const layerOf = new Map(spec.nodes.map((n) => [n.id, n.layer]));
-const roomCtx = { flow: flowAxis(spec.direction || 'RIGHT'), boxes: boxSpanning, members: (g) => members[g], layer: (id) => layerOf.get(id),
-  related: (a, b) => chainOf(spec.groups, a).includes(b) || chainOf(spec.groups, b).includes(a) };
-if (!ownGeometry(spec)) await makeRoomAcross(geo, roomCtx, spec.nodes, () => layout(spec));
-const overlap = ownGeometry(spec) ? null : makeRoom(geo, roomCtx);
-if (overlap) warnings.push({ path: '$.groups', problem: `boundaries ${overlap[0]} and ${overlap[1]} overlap`, fix: 'put one of them in another layer, or nest one inside the other' });
-const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
-for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
-// With stories, each link and card carries the stories that use it (`in`, TASK-182.2): the page draws only those links.
-const use = spec.stories ? usedBy(spec) : null;
-const storiesOf = (map, id) => (use ? { in: map[id] || [] } : {});
-const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to), ...storiesOf(use?.links, e.id),
-  from: e.from_step || 1, ghost: e.ghost || [], ...(e.hidden !== undefined ? { hidden: e.hidden } : {}), pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
-  ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
-const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
-const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
-checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor, badgesOn });
-const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
-  // A route that loops round the outside of every card (a return link) must stay inside the view: 3 px for half its stroke.
-  ...Object.values(geo.edges).map((pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return { x: Math.min(...xs) - 3, y: Math.min(...ys) - 3, w: Math.max(...xs) - Math.min(...xs) + 6, h: Math.max(...ys) - Math.min(...ys) + 6 }; }),
-  ...Object.values(geo.frames || {}).map((g) => ({ x: g.x, y: g.y, w: g.w, h: g.h })),
-  ...(geo.life ? Object.values(geo.nodes).map((r) => ({ ...r, h: r.h + geo.life })) : []),
-  ...spec.nodes.filter(badgesOn).map((n) => ({ ...geo.nodes[n.id], y: geo.nodes[n.id].y - 5 }))]; // a badge sits 12 px above its card; the view adds 8
-const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
-  rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
-  rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
 // The stage at 1280x720 is 588 px high with the usual 88 px footer; a page with stories sizes it to the footer its stories can
 // reach (storyFooterHeight), so the fit scale holds for every step.
 const stageH = spec.stories ? 676 - storyFooterHeight(spec) : 588; // 676 = 720 less the 36 px header and the stage's 8 px padding
@@ -133,10 +90,12 @@ const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(
 // opens at natural size with two-axis scrolling and the Fit button gives the scaled overview.
 const pageScale = scale;
 const kinds = refs('k', spec.kinds);
+// A page carries the usual badges and those of more-badges.mjs that it draws.
+const drawn = badgesUsed(spec), baked = (map) => Object.fromEntries(Object.entries(map).filter(([k]) => Object.hasOwn(USUAL_BADGES, k) || drawn.has(k)));
 const data = {
   title: spec.title, vars, kinds, edgeKinds: refs('e', spec.edgeKinds), traffic: refs('t', spec.traffic), legend: spec.legend || [], badgeRules: spec.badgeRules || [],
   pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view, scale: pageScale,
-  badgeW, chipW, badgeLabels: BADGES,
+  badgeW: baked(badgeW), chipW, badgeLabels: baked(BADGES),
   groups: (spec.groups || []).map((g) => {
     const r = geo.groups[g.id];
     // members: the cards the boundary holds, its nested groups' cards included; kids: the nested groups themselves —
@@ -150,7 +109,7 @@ const data = {
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
     // A boundary the spec closes carries its steps and its box text (label); the page reads nothing else of it.
     const closed = g.closed || [];
-    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, ...(g.hidden !== undefined ? { hidden: g.hidden } : {}), spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
+    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, ...(g.hidden !== undefined ? { hidden: g.hidden } : {}), spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids, ...said(g),
       ...(closed.length ? { closed, label: closedLabel(g, box) } : {}), ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {
@@ -159,8 +118,8 @@ const data = {
     const { lines: raw, rules } = layoutNode(n, n.size[1], left, sx.dy || 0);
     const lines = raw.map((l) => ({ ...l, y: rnd(l.y) }));
     // The card panel's text (about, watch, source): baked only when the spec sets it, so other pages do not grow.
-    const panel = Object.fromEntries(['about', 'watch', 'source'].filter((k) => n[k] !== undefined).map((k) => [k, n[k]]));
-    return { id: n.id, kind: n.kind, icon, ...storiesOf(use?.cards, n.id), ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0, ...panel,
+    const panel = Object.fromEntries(['about', 'watch', 'source', 'info'].filter((k) => n[k] !== undefined).map((k) => [k, n[k]]));
+    return { id: n.id, kind: n.kind, icon, ...storiesOf(use, 'cards', n.id), ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0, ...panel,
       badges: n.badges || {}, lines, ...(rules.length ? { rules: rules.map(rnd) } : {}), color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
@@ -178,6 +137,8 @@ const data = {
     return { id: `${b.at}.${b.of}`, node: b.of, from: l.from_step || 1, x: rnd(b.x), y: rnd(b.y), w: rnd(b.w), h: rnd(b.h) };
   }),
 };
+if (spec.info?.length) data.info = spec.info;
+if (above) data.up = above.up;
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
 if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);
@@ -186,7 +147,9 @@ const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
 // spread.js (TASK-213) comes before view3d.js, on the types whose cards may move freely.
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
-const featureCode = text('route.js') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '');
+// info-page.js (TASK-220) comes after stories-page.js, only when there is something to show beside the cards' own texts.
+const hasInfo = above || [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
+const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '');
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
 const strip = (code) => code.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/[ \t]*\/\/ [^\r\n'"`\/]*(?=\r?$)/gm, '').replace(/^[ \t]+/gm, '');
@@ -194,9 +157,12 @@ const inlined = (f, extra = '') => strip(text(f).replace('/*FEATURES*/', () => e
 // Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
 const SIZE_LIMIT_KB = { page: 100, '3d': 250, stories: 150 };
 const limitOf = (list, stories) => Math.max(list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page, stories ? SIZE_LIMIT_KB.stories : 0);
+// The icons of CALM node types come from FINOS (TASK-230): a page carries those it draws.
+const namesDrawn = new Set([...data.nodes, ...data.groups, ...Object.values(data.traffic)].map((x) => x.icon).filter(Boolean));
+const finosIcons = Object.entries(finosSymbols()).filter(([id]) => namesDrawn.has(id.slice(2))).map(([, s]) => s).join('\n');
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
-const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, ''))
-  .replace('<!--ICONS-->', () => text('../assets/icons.txt'))
+const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, '') + moreCss(drawn))
+  .replace('<!--ICONS-->', () => text('../assets/icons.txt') + finosIcons)
   .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode))
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
@@ -215,6 +181,8 @@ const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(s
 const vj = join(outDir, 'verify.json'), prior = !changed && existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 // Unchanged counts leave the file alone, so a rebuild does not reformat what verify.py wrote.
 if (JSON.stringify(prior.layout) !== JSON.stringify(quality)) writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
-if (json) console.log(JSON.stringify(verdict({ warnings, out: join(outDir, 'index.html'), kb: +(Buffer.byteLength(html) / 1024).toFixed(1), layout: quality }), null, 2));
+const shown = spec[CALM] ? shownList(spec, spec[CALM].beside, inside.shown) : null; // read it before the page is shared
+if (json) console.log(JSON.stringify(verdict({ warnings, ...(shown ? { shown } : {}), out: join(outDir, 'index.html'), kb: +(Buffer.byteLength(html) / 1024).toFixed(1), layout: quality }), null, 2));
 else for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
+if (!json && shown) console.log(`On the page from the CALM file, beside names and descriptions: ${shown.join(' | ')}`);
 if (!json) console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);

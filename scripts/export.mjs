@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
 import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre, groupShown, shownFolds } from './closed.mjs';
+import { finosSymbols } from './finos.mjs';
 import { moreCss, pointAt } from './more-badges.mjs';
 import { badgeAt } from './badges.mjs';
 
@@ -47,7 +48,7 @@ export const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 
-export const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
+export const symbols = () => ({ ...finosSymbols(), ...Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]])) });
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
 // A step's SVG carries the GONE rule only when it draws a GONE badge, so every other export stays byte for byte (TASK-197).
 const pageCss = (gone = true, more = moreCss()) => read('style.css').split('\n').filter((l) => (/^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)) && (gone || !l.startsWith('.bdg.gone'))).join('\n') + (more ? '\n' + more : '');

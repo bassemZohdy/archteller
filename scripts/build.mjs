@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validate, BADGES, USUAL_BADGES } from './validate.mjs';
 import { die } from './layout-checks.mjs';
+import { finosSymbols } from './finos.mjs';
 import { badgesUsed, moreCss } from './more-badges.mjs';
 import { buildDetails } from './detail-pages.mjs';
 import { pictureWithLabels, said, storiesOf } from './picture.mjs';
@@ -156,9 +157,12 @@ const inlined = (f, extra = '') => strip(text(f).replace('/*FEATURES*/', () => e
 // Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
 const SIZE_LIMIT_KB = { page: 100, '3d': 250, stories: 150 };
 const limitOf = (list, stories) => Math.max(list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page, stories ? SIZE_LIMIT_KB.stories : 0);
+// The icons of CALM node types come from FINOS (TASK-230): a page carries those it draws.
+const namesDrawn = new Set([...data.nodes, ...data.groups, ...Object.values(data.traffic)].map((x) => x.icon).filter(Boolean));
+const finosIcons = Object.entries(finosSymbols()).filter(([id]) => namesDrawn.has(id.slice(2))).map(([, s]) => s).join('\n');
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
 const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, '') + moreCss(drawn))
-  .replace('<!--ICONS-->', () => text('../assets/icons.txt'))
+  .replace('<!--ICONS-->', () => text('../assets/icons.txt') + finosIcons)
   .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode))
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.

@@ -53,6 +53,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `source` | optional: repository path (with optional `#L<n>`) or URL that backs the node; `validate --root DIR` warns when the path is gone, and skips a node with `from` above 1 (target state) |
 | `about` | optional: one sentence on what the part does. The page shows it in the card's panel (click the card, or focus it and press Enter or Space); a non-empty string |
 | `watch` | optional: what to be careful about with the part, shown under "Watch for" in the same panel; a non-empty string |
+| `info` | optional: more text in sections, `[{ "title": "Runbook", "items": ["Restart the queue first", { "text": "The plan", "href": "https://..." }, { "text": "TLS", "badge": "MET", "tone": "ok" }] }]`. The panel shows it. `href` is an http or https address, `tone` is `def`, `ok`, `warn` or `idle`. Links, groups, stories, steps and the spec itself take `info` too: a link shows it at a click, the rest is under the page's Details button (key `d`) |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
 | `badges` | `{stepNumber: "new|changed|unchanged|ghost|failed|gone"}` |

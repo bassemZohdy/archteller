@@ -115,7 +115,7 @@ export function readCalm(json, file, flowFiles = [], opts = {}) {
   for (const x of flowFiles) notes.push(...schemaNotes(x.json, x.file), ...leftOutNotes(x.json, 'flow-document', x.file));
   const decisions = decisionsOf(relations, new Map(relations.map((r) => [r.raw, r])), ids, flowList.alloc, fail, closest);
   const info = [...adrsOf(json.adrs), ...controlsOf(json.controls)];
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info, relations: new Set(relations.map((r) => r.raw)), rawIds: new Map([...ids.part].map(([raw, id]) => [id, raw])),
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info, tree: { parts, holder: new Map(relations.filter((r) => r.type === 'composed-of').flatMap((r) => r.members.map((m) => [m, r.container])).reverse()) }, relations: new Set(relations.map((r) => r.raw)), rawIds: new Map([...ids.part].map(([raw, id]) => [id, raw])),
     decisions, details: details.map(({ raw, ...d }) => ({ ...d, id: ids.part.get(raw) })) };
 }
 

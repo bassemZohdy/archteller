@@ -72,7 +72,7 @@ export function unknownFields(spec) {
   walk(spec, SCHEMA, '$', out);
   // These are fields of a second file beside its CALM file; in a spec without calm they do nothing (TASK-196).
   if (isObj(spec) && !Object.hasOwn(spec, 'calm')) {
-    for (const key of ['flows', 'parts', 'interfaces', 'decorators']) {
+    for (const key of ['flows', 'parts', 'interfaces', 'decorators', 'c4']) {
       if (Object.hasOwn(spec, key)) out.push({ path: `$.${key}`, problem: `"${key}" has no effect without calm`, fix: `name the CALM architecture file in calm, or delete ${key}` });
     }
   }
