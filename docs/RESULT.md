@@ -4,7 +4,7 @@ The source checkout, measured on 2026-12-30 for version 0.1.14. The record of th
 
 ## Current state (2026-12-30, version 0.1.14)
 
-Forty examples (41 in 0.1.14; four that repeated others went and three came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Four examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
+Forty-one examples (four of 0.1.14 that repeated others went, and four came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Four examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
 
 | Example | Diagram | HTML | Loop at 1× | Opens | Smallest text | Page scroll | Pause diff |
 |---|---|---|---|---|---|---|---|
@@ -40,17 +40,18 @@ Forty examples (41 in 0.1.14; four that repeated others went and three came), ea
 | 46-calm-history | Architecture from a CALM timeline | 117.9 KB | 20.0 s | fit | 12 px | 0 px | 0.0 |
 | 47-calm-sequence | Sequences from two CALM flows, 2 stories | 91.5 KB | 9.8–16.0 s a story | fit | 12 px | 0 px | 0.0 |
 | 48-cloud-move | Architecture (3D) | 110.7 KB | 71.1 s | natural size | 12 px | 0 px | 0.0 |
-| 49-arabic-clinic | Architecture, Arabic | 84.1 KB | 37.6 s | fit | 12 px | 0 px | 0.0 |
+| 49-arabic-clinic | Architecture, Arabic | 85.5 KB | 37.6 s | fit | 12 px | 0 px | 0.0 |
 | 50-event-contracts | Architecture | 81.5 KB | 32.3 s | fit | 12 px | 0 px | 0.0 |
 | 51-calm-clinic | Architecture from a CALM file, 2 stories | 97.7 KB | 4.6–13.5 s a story | fit | 12 px | 0 px | 0.0 |
 | 52-calm-branches | Architecture from a CALM timeline with branches | 90.1 KB | 42.2 s | fit | 12 px | 0 px | 0.0 |
 | 53-calm-c4 | C4 levels from a CALM file | 93.3 KB | 29.3 s | fit | 12 px | 0 px | 0.0 |
 | 54-lost-region | Deployment, 3 stories | 92.9 KB | 13.4–19.4 s a story | fit | 12 px | 0 px | 0.0 |
-| 55-nightly-data | Architecture, 3 stories | 92.0 KB | 14.6–23.0 s a story | fit | 12 px | 0 px | 0.0 |
+| 55-nightly-data | Architecture, 3 stories | 92.1 KB | 14.6–23.0 s a story | fit | 12 px | 0 px | 0.0 |
 | 56-incident-review | Timeline | 79.7 KB | 35.2 s | fit | 12 px | 0 px | 0.0 |
+| 57-arabic-checkout | Sequence, right to left | 79.7 KB | 51.7 s | fit | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 131.7 KB | 78.3 s | natural size | 12 px | 0 px | 0.0 |
 
-On all forty: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are larger than the stage and open at natural size (04, 35, 39 and the flat diagram of 48); following the packet applies to two of them (`35-data-platform` and `48-cloud-move`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. Five pages, one of them with stories, pass the same gates in Firefox and in WebKit in CI on every push: every gate except the rebuild check, which does not depend on the browser.
+On all forty-one: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are larger than the stage and open at natural size (04, 35, 39 and the flat diagram of 48); following the packet applies to two of them (`35-data-platform` and `48-cloud-move`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. Five pages, one of them with stories, pass the same gates in Firefox and in WebKit in CI on every push: every gate except the rebuild check, which does not depend on the browser.
 
 | Limit | Target | Now |
 |---|---|---|
@@ -59,7 +60,7 @@ On all forty: Back, Next and jumps work while playing; 0 console errors and 0 ex
 | `SKILL.md` | ≤ 150 lines | 63 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (40, 46, 49, 50, 52, 53, 56); the stories of 44, 45, 47, 51, 54 and 55 are short on purpose |
-| Node tests | all pass | 1123 of 1123, with Python, Playwright and Chromium at hand |
+| Node tests | all pass | 1140 of 1140, with Python, Playwright and Chromium at hand |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 

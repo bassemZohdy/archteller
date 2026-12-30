@@ -46,7 +46,11 @@
     "lang": {
       "type": "string",
       "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
-      "description": "Language tag of the text, such as en, en-GB or ar. The page writes it to its html lang attribute, and the voice feature reads it. Default en."
+      "description": "Language tag of the text, such as en, en-GB or ar. The page writes it to its html lang attribute, and the voice feature reads it. ar, fa, he and ur turn the page, the diagram and the exports to right to left. Default en."
+    },
+    "dir": {
+      "enum": ["rtl", "ltr"],
+      "description": "The direction of the page, the diagram and the exports. Left out, the language decides: rtl for ar, fa, he and ur, else ltr."
     },
     "features": {
       "type": "array",

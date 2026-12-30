@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { bakeSpec, esc, read, renderStep, storyIndex, storyOf, symbols } from './export.mjs';
 import { makeDir } from './main.mjs';
 import { textWidth } from './metrics.mjs';
+import { svgSide } from './rtl.mjs';
+import { docWords } from './words.mjs';
 import { stepTimeline } from './timing.mjs';
 import { drawnPaths, hiddenIds, shownFolds } from './closed.mjs';
 
@@ -29,22 +31,22 @@ export function wrap(text, px, width) {
 
 const flowOf = (data, i) => {
   const cps = (data.steps[i].checkpoints || []);
-  return cps.length ? cps.map((c) => c.label + (c.optional && !/\b(if|optional|maybe)\b/i.test(c.label) ? ' (if needed)' : '')).join(' → ') : '';
+  return cps.length ? cps.map((c) => c.label + (c.optional && !/\b(if|optional|maybe)\b/i.test(c.label) ? docWords(data.rtl).needed : '')).join(docWords(data.rtl).then) : '';
 };
 
 // The band under a picture: title, caption, flow. Returns the markup and its height for a picture `w` wide.
 function band(data, i, w, vars, y0) {
   const st = data.steps[i], pad = 14, inner = w - 2 * pad;
   const rows = [], sy = storyOf(data, i); // with stories (TASK-182.4) the title names the story and numbers the step from 1
-  const head = (sy ? [data.title, sy.title, `Step ${i - sy.start + 1}: ${st.title}`] : [data.title, st.title]).filter(Boolean).join(' – ');
+  const head = (sy ? [data.title, sy.title, `${docWords(data.rtl).step(i - sy.start + 1)}: ${st.title}`] : [data.title, st.title]).filter(Boolean).join(' – ');
   rows.push({ text: head, px: 14, weight: 700, fill: vars['--ink'], gap: 20, lines: wrap(head, 14, inner) });
   rows.push({ px: 12, weight: 400, fill: vars['--sub'], gap: 16, lines: wrap(st.caption, 12, inner) });
   const flow = flowOf(data, i);
-  if (flow) rows.push({ px: 12, weight: 700, fill: vars['--mute'], gap: 16, lines: wrap('Flow: ' + flow, 12, inner) });
+  if (flow) rows.push({ px: 12, weight: 700, fill: vars['--mute'], gap: 16, lines: wrap(`${docWords(data.rtl).flow}: ${flow}`, 12, inner) });
   let y = y0 + pad, out = '';
   for (const r of rows) for (const l of r.lines) {
     y += r.gap;
-    out += `<text x="${pad}" y="${rnd(y - 4)}" font-family="${FONT}" font-size="${r.px}" font-weight="${r.weight}" fill="${r.fill}">${esc(l)}</text>`;
+    out += `<text x="${data.rtl ? w - pad : pad}" y="${rnd(y - 4)}" font-family="${FONT}" font-size="${r.px}" font-weight="${r.weight}" fill="${r.fill}">${esc(l)}</text>`;
     r.last = y;
   }
   return { markup: out, height: Math.ceil(y - y0 + pad - 2) };
@@ -54,14 +56,14 @@ function band(data, i, w, vars, y0) {
 function still(data, i, theme, icons) {
   const svg = renderStep(data, i + 1, icons, theme), vars = data.vars[theme];
   const [x, y, w, h] = data.view, b = band(data, i, w, vars, 0);
-  const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`;
+  const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img"${svgSide(data)}>`;
   const body = svg.slice(open.length, svg.lastIndexOf('</svg>'));
   return { w, h: h + b.height, x, y, body, band: b, bandMarkup: `<rect x="${x}" y="${y + h}" width="${w}" height="${b.height}" fill="${vars['--bg']}"/><g transform="translate(${x} ${y + h})">${b.markup}</g>`, h0: h, title: `${data.title}` };
 }
 
 function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
   const s = still(data, step, theme, icons);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" width="${s.w}" height="${s.h}" role="img">${s.body}${s.bandMarkup}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" width="${s.w}" height="${s.h}" role="img"${svgSide(data)}>${s.body}${s.bandMarkup}</svg>\n`;
 }
 
 // ---- animated ----------------------------------------------------------------------------------------------------
@@ -149,9 +151,9 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
   // A viewer that ignores CSS animation, or a reader who asked for less motion, gets the finished still: later frames
   // stack on top of earlier ones at full opacity, and packets and chips stay hidden.
   const reduce = `@media (prefers-reduced-motion:reduce){.fr,.pk,.chip{animation:none!important}}`;
-  const title = [data.title, ...(story ? [story.title] : []), 'animated'].join(' – ');
+  const title = [data.title, ...(story ? [story.title] : []), docWords(data.rtl).animated].join(' – ');
   const desc = data.steps.slice(a0, a1).map((s, i) => `${i + 1}. ${s.title}: ${s.caption}`).join(' ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${H}" width="${w}" height="${H}" role="img"><title>${esc(title)}</title><desc>${esc(desc)}</desc>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${H}" width="${w}" height="${H}" role="img"${svgSide(data)}><title>${esc(title)}</title><desc>${esc(desc)}</desc>`
     + `<defs>${[...defs.values()].join('')}<style>${stat}\n${css.join('\n')}\n${reduce}</style></defs>`
     + parts.join('') + `<g class="over">${over.join('')}</g></svg>\n`;
 }
@@ -162,12 +164,11 @@ const md = (s) => String(s).replace(/([\\`*_{}\[\]<>#|])/g, '\\$1');
 function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
   const story = storyOf(data, a0), title = [data.title, story?.title].filter(Boolean).join(' – ');
   const out = [`# ${md(title)}`, '', `![${md(title)}](${files.still})`, ''];
-  if (files.animated) out.push(`Animated: [${files.animated}](${files.animated}) (plays as an image; reduced motion shows the still).`, '');
-  const n = a1 - a0;
-  out.push(`The story takes ${n} step${n > 1 ? 's' : ''}:`, '');
+  if (files.animated) out.push(`${data.rtl ? docWords(data.rtl).animated : 'Animated'}: [${files.animated}](${files.animated}) (${docWords(data.rtl).note}).`, '');
+  out.push(docWords(data.rtl).takes(a1 - a0), '');
   for (let i = a0; i < a1; i++) {
     const s = data.steps[i], flow = flowOf(data, i);
-    out.push(`${i - a0 + 1}. **${md(s.title)}** – ${md(s.caption)}${flow ? ` Flow: ${md(flow)}.` : ''}`);
+    out.push(`${i - a0 + 1}. **${md(s.title)}** – ${md(s.caption)}${flow ? ` ${docWords(data.rtl).flow}: ${md(flow)}.` : ''}`);
   }
   return out.join('\n') + '\n';
 }

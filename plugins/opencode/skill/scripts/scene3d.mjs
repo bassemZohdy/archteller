@@ -5,6 +5,8 @@
 // other part, so nothing hides it. view3d.js builds the solids and draws the wires from the places given here.
 import { chainOf } from './deployment.mjs';
 import { textWidth } from './metrics.mjs';
+import { isRtl } from './rtl.mjs';
+import { docWords } from './words.mjs';
 
 const FOOT = 56; // the side of a footprint
 const CAMERA = [24, 25]; // degrees: how far the stack is turned, and how far the reader looks down on it
@@ -121,7 +123,8 @@ function stack(spec, look, given) {
   const links = spec.links.map((l) => ({ id: l.id, from: bare(l.from), to: bare(l.to), label: l.label, kind: l.kind }));
   const signs = Object.fromEntries(spec.nodes.map((n) => [n.id, sign(n.title, n.sub || [])]));
   const flow = flowOf(spec.nodes, links), floors = given.map((f) => [...f].sort((a, b) => flow.get(a.id) - flow.get(b.id))), titles = floors.map((_, r) => spec.floors?.[r].title ?? '');
-  const { at, wide } = columnsOf(floors, links, chain);
+  const { at, wide } = columnsOf(floors, links, chain), rtl = isRtl(spec);
+  if (rtl) for (const [id, [r, c]] of at) at.set(id, [r, wide - 1 - c]); // the first column stands on the right (TASK-242)
   const inside = (g) => spec.nodes.filter((n) => chain(n.group).includes(g)).map((n) => n.id), level = (g) => chain(g).length;
   const deep = Math.max(0, ...groups.map((g) => level(g.id)));
   // Two neighbours on one floor are joined side to side. Every other wire goes round the front.
@@ -188,6 +191,7 @@ function stack(spec, look, given) {
   for (const all of beside.values()) all.forEach((l, i) => { wires[l.id] = [rnd(row + (i - (all.length - 1) / 2) * 16)]; });
   // A title stands where no wire crosses it.
   const free = (lo, hi, w, xs) => { let best = null; for (let a = lo; a <= Math.max(lo, hi - w); a += 4) { const c = xs.filter((v) => v > a - 5 && v < a + w + 5).length; if (!best || c < best.c) best = { c, a }; } return rnd(best.a); };
+  const titleAt = (lo, hi, w, xs) => (rtl ? -free(-hi, -lo, w, xs.map((v) => -v)) : free(lo, hi, w, xs)); // where it begins: its right end, right to left
   const crossing = (r) => round.flatMap((l) => [...(l.r === r ? [l.xa] : []), ...(l.s === r ? [l.xb] : [])]);
   // A floor is as far above the next one as the tallest sign there needs to stay clear of it.
   const rise = Math.ceil(TALL + 20 + Math.max(...Object.values(signs).map((s) => s.h)) + PAD + 6 * deep + (depth - row) * Math.tan(down) / Math.cos(turn));
@@ -195,9 +199,9 @@ function stack(spec, look, given) {
   return {
     cam: CAMERA, size: [rnd(x0), rnd(x + 12), rnd(depth), rise], floors: titles.map((title) => (title ? { title, w: Math.ceil(textWidth(title, 14)) } : {})),
     nodes: Object.fromEntries(spec.nodes.map((n) => { const [r, c] = at.get(n.id); return [n.id, [r, rnd(mid[c] - FOOT / 2), back, FOOT]]; })),
-    groups: Object.fromEntries(groups.filter((g) => tiles[g.id].length).map((g) => [g.id, tiles[g.id].map((t) => [...t.map(rnd), free(t[1] + 8, t[1] + t[3] - 6, textWidth(String(g.title ?? ''), 11) * 1.15 + (g.icon ? 20 : 0) + 20, crossing(t[0]))])])),
+    groups: Object.fromEntries(groups.filter((g) => tiles[g.id].length).map((g) => [g.id, tiles[g.id].map((t) => [...t.map(rnd), titleAt(t[1] + 8, t[1] + t[3] - 6, textWidth(String(g.title ?? ''), 11) * 1.15 + (g.icon ? 20 : 0) + 20, crossing(t[0]))])])),
     wires,
     kinds: Object.fromEntries(spec.nodes.map((n) => [n.id, solidOf(...look(n))])),
-    signs: { ...signs, ...Object.fromEntries(groups.map((g) => ['group ' + g.id, sign(String(g.title ?? g.id), g.closed?.length ? g.sub || [] : [`${inside(g.id).length} parts`], 15)])) },
+    signs: { ...signs, ...Object.fromEntries(groups.map((g) => ['group ' + g.id, sign(String(g.title ?? g.id), g.closed?.length ? g.sub || [] : [docWords(spec.lang).parts(inside(g.id).length)], 15)])) },
   };
 }

@@ -1,0 +1,112 @@
+// TASK-242, TASK-243: with a right-to-left language the whole diagram runs from the right, and an Arabic page speaks Arabic.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { bakedData } from '../scripts/export.mjs';
+import { textWidth } from '../scripts/metrics.mjs';
+import { badgeWords } from '../scripts/words.mjs';
+import { MORE_LABELS } from '../scripts/more-badges.mjs';
+import { buildSpec, launch, root, skip, url } from './helpers-browser.mjs';
+
+const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
+const page = (dir) => readFileSync(join(dir, 'index.html'), 'utf8');
+const both = (name, lang = 'ar') => [bakedData(page(buildSpec(example(name)))), bakedData(page(buildSpec({ ...example(name), lang })))];
+const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 0.21, `${what}: ${a} and ${b}`);
+
+// One example of every diagram type, with frames, bars, boundaries, fields and an axis among them.
+for (const name of ['04-smart-city-agent', '07-checkout-sequence', '05-refund-process-flow', '10-project-timeline', '11-shop-data-model', '12-payment-classes', '13-support-handoff', '16-mind-map', '25-org-chart-tree', '54-lost-region']) {
+  test(`${name} in Arabic is the same picture, mirrored`, () => {
+    const [a, b] = both(name), at = (x) => 2 * a.view[0] + a.view[2] - x;
+    assert.deepEqual(b.view, a.view);
+    for (const list of ['nodes', 'groups', 'frames', 'bars']) a[list].forEach((o, i) => { const m = b[list][i]; near(m.x, at(o.x + o.w), `${list} ${o.id}`); assert.deepEqual([m.y, m.w, m.h], [o.y, o.w, o.h]); });
+    a.edges.forEach((e, i) => e.pts.forEach(([x, y], k) => { near(b.edges[i].pts[k][0], at(x), e.id); assert.equal(b.edges[i].pts[k][1], y); }));
+    assert.deepEqual(b.nodes.map((n) => n.lines.map((l) => l.text)), a.nodes.map((n) => n.lines.map((l) => l.text)));
+  });
+}
+
+test('Persian, Hebrew and Urdu turn too, with a region or without; every other language stays', () => {
+  for (const lang of ['fa', 'he', 'ur', 'ar-EG']) assert.match(page(buildSpec({ ...example('01-monolith-to-services'), lang })), new RegExp(`<html lang="${lang}" dir="rtl"`));
+  for (const lang of [undefined, 'en', 'de', 'arn']) { const p = page(buildSpec({ ...example('01-monolith-to-services'), lang })); assert.doesNotMatch(p, /dir="rtl"/); assert.equal(bakedData(p).rtl, undefined); }
+  const own = (o) => page(buildSpec({ ...example('01-monolith-to-services'), ...o })); // dir wins over the language
+  assert.doesNotMatch(own({ lang: 'ar', dir: 'ltr' }), /dir="rtl"/);
+  assert.match(own({ dir: 'rtl' }), /<html lang="en" dir="rtl"/);
+  assert.throws(() => own({ dir: 'right' }), /Invalid spec at \$\.dir: must be "rtl" or "ltr"/);
+  const fa = page(buildSpec({ ...example('01-monolith-to-services'), lang: 'fa' }));
+  assert.match(fa, /&#9654; Back</);
+  assert.match(fa, />Next &#9664;</);
+});
+
+test('no Arabic badge is wider than the room the layout kept for the English one', { skip }, async () => {
+  const english = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE', ...MORE_LABELS }, words = badgeWords('ar');
+  assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort());
+  const browser = await launch(); // measured as drawn: letters that join are narrower than the build's estimate
+  try {
+    const p = await browser.newPage(), wide = await p.evaluate((ws) => { const c = document.createElement('canvas').getContext('2d'); c.font = '700 12px Arial,Helvetica,sans-serif'; return ws.map((w) => c.measureText(w).width); }, Object.values(words));
+    Object.keys(words).forEach((k, i) => assert.ok(wide[i] <= textWidth(english[k], 12) + 6, `${k}: ${wide[i]} in ${textWidth(english[k], 12) + 14}`));
+  } finally { await browser.close(); }
+});
+
+test('in 3D the parts of a floor run from the right as well', () => {
+  const [a, b] = both('48-cloud-move'), order = (d) => Object.entries(d.scene.nodes).filter(([, n]) => n[0] === 0).sort((x, y) => x[1][1] - y[1][1]).map(([id]) => id);
+  assert.ok(order(a).length > 1);
+  assert.deepEqual(order(b), order(a).reverse());
+});
+
+test('the exports draw the same sides, with the direction on the picture and no letter flipped', () => {
+  const dir = buildSpec(example('49-arabic-clinic')), out = join(dir, 'x');
+  execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(dir, 'spec.json'), out]);
+  execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(dir, 'spec.json'), out, '--profile', 'document', '--animated']);
+  for (const f of ['step-1.svg', 'diagram.svg', 'diagram-animated.svg']) {
+    const svg = readFileSync(join(out, f), 'utf8');
+    assert.match(svg.slice(0, 200), / direction="rtl"/, f);
+    assert.doesNotMatch(svg, /scale\(-1/, f);
+    assert.match(svg, /<rect class="bar" x="156"/, f); // the patient's card is 160 wide
+  }
+  assert.match(readFileSync(join(out, 'summary.md'), 'utf8'), /عدد خطوات القصة: 3/);
+  assert.ok(readdirSync(out).length >= 6);
+});
+
+// Every text of the spec becomes Arabic, so any Latin word left on the page is one of the page's own.
+const TEXT = new Set(['title', 'caption', 'label', 'about', 'text', 'watch', 'group']);
+const arabic = (v, key) => (Array.isArray(v) ? v.map((x) => arabic(x, key === 'sub' || key === 'labels' ? 'title' : null))
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, arabic(x, k)])) : typeof v === 'string' && TEXT.has(key) ? 'نص' : v);
+
+test('an Arabic page has no English word of its own, and its keys, cards and panel are turned', { skip }, async () => {
+  const browser = await launch();
+  try {
+    for (const [name, features] of [['44-shop-stories', ['voice']], ['04-smart-city-agent', ['3d']], ['07-checkout-sequence', []], ['55-nightly-data', []]]) {
+      const src = example(name), spec = { ...arabic(src), nodes: src.nodes.map((n) => ({ ...arabic(n), group: n.group })), lang: 'ar', features };
+      const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = [];
+      p.on('pageerror', (e) => errors.push(e.message));
+      await p.goto(url(buildSpec(spec), '?paused'));
+      const left = () => p.evaluate(() => [...document.body.querySelectorAll('*')].filter((e) => !e.closest('script,style,symbol'))
+        .flatMap((e) => [e.getAttribute('title'), e.getAttribute('aria-label'), ...[...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.data)]).filter((t) => t && /[A-Za-z]{2,}/.test(t)));
+      assert.deepEqual(await left(), [], name);
+      await p.keyboard.press('ArrowLeft');
+      assert.equal(await p.evaluate(() => __storyboard.step()), 2, `${name}: the left arrow goes on`);
+      await p.keyboard.press('ArrowRight');
+      assert.equal(await p.evaluate(() => __storyboard.step()), 1, `${name}: the right arrow goes back`);
+      await p.keyboard.press('r');
+      assert.deepEqual(await left(), [], `${name}: route`);
+      await p.evaluate((id) => __storyboard.showCard(id), spec.nodes[0].id);
+      assert.deepEqual(await left(), [], `${name}: card`);
+      if (await p.locator('#spread').count()) { await p.locator('#spread').click(); assert.deepEqual(await left(), [], `${name}: spread`); }
+      const flipped = await p.evaluate(() => [...document.querySelectorAll('#svg text')].filter((t) => { const m = t.getScreenCTM(); return m && m.a <= 0; }).length);
+      assert.equal(flipped, 0, `${name}: a text is mirrored`);
+      assert.deepEqual(errors, [], name);
+      await p.close();
+    }
+  } finally { await browser.close(); }
+});
+
+test('a wide Arabic picture at natural size opens at its right side', { skip }, async () => {
+  const browser = await launch();
+  try {
+    const p = await browser.newPage({ viewport: { width: 420, height: 800 } });
+    await p.goto(url(buildSpec(example('49-arabic-clinic')), '?paused'));
+    const [card, stage] = await p.evaluate(() => [document.querySelector('.node[data-id=patient] .card'), document.querySelector('#stage')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+    assert.ok(card[0] >= stage[0] && card[1] <= stage[1], `${card} in ${stage}`);
+  } finally { await browser.close(); }
+});

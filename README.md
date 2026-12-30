@@ -10,7 +10,7 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All forty examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All forty-one examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -100,7 +100,8 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/52-calm-branches`](examples/52-calm-branches) | A CALM timeline with **branches**: a rejected way, the chosen one and a proposal, with the flows of each moment | 4 moments, 7 steps |
 | [`examples/53-calm-c4`](examples/53-calm-c4) | The shop of `45` as **C4 levels** from FINOS's C4 mapping, then its two flows | 11 nodes, 4 steps |
 | [`examples/48-cloud-move`](examples/48-cloud-move) | Made for the **3D view**: four named floors and two boundaries, while a data centre empties and the cloud fills; retired parts are marked GONE | 11 nodes, 4 steps |
-| [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`) with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
+| [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`): the diagram, the buttons and the badges run from right to left; with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
+| [`examples/57-arabic-checkout`](examples/57-arabic-checkout) | A **sequence in Arabic**: the shopper stands on the right, calls go left and replies come back | 5 participants, 10 messages, 3 steps |
 | [`examples/50-event-contracts`](examples/50-event-contracts) | Cards with **sections** (the events a service sends and hears), own arrow ends, and own colours for the light theme | 5 nodes, 3 steps |
 
 ### Sequence
@@ -202,6 +203,8 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 Click a card, or focus it and press Enter or Space, to open its panel: what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps it appears in and its `source`. Opening pauses a playing story. Close, Escape or a second press on the same card closes the panel, and the story resumes only if the panel paused it; pressing Play, Pause or a step button meanwhile keeps the story as the reader left it. Folded or hidden cards cannot be opened. The panel is page-only: the exports do not show it.
 
 The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
+
+A spec in Arabic, Persian, Hebrew or Urdu (`"lang": "ar"`, `"fa"`, `"he"`, `"ur"`) gives a page that runs from right to left: the flow, the cards, the time axis, the 3D floors, the buttons, the arrow keys and the exports. Only places are mirrored, never a letter. The buttons and badges of an Arabic page are in Arabic; the other three keep the English words. `"dir": "ltr"` or `"rtl"` overrides the direction.
 
 Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a second, three-dimensional diagram (layered and deployment diagrams), and the page opens in it. It is a stack: the flow goes down through floors such as Channels, Services and Data, boundaries are boxes on the floors, and each part is a solid of its kind (server racks, database drums, queue pipes, screens, people, robots). Name the floors with `floors` in the spec, or let the build make them. The **2D view** button, key `3` or `?view=2d` shows the flat diagram. Exports show the flat one; `gif.py --view 3d` records the 3D one.
 

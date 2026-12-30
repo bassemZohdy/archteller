@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-244** — Three examples: `54-lost-region`, a deployment told as stories; `55-nightly-data`, a data pipeline with a bad file and a load that stops; `56-incident-review`, an outage as a timeline.
+- **TASK-242** — Pages in Arabic, Persian, Hebrew and Urdu run from right to left as a whole: the diagram in every type, the 3D view, the buttons, the seek bar, the panel, the arrow keys and swipes, and the SVG, PNG and document exports. Only places are mirrored; letters and arrowheads never are. `"dir"` in the spec overrides the direction. Pages in other languages have not changed.
+- **TASK-243** — The page's own words, the badges and the texts for screen readers are Arabic on an Arabic page.
+- **TASK-244** — Four examples: `57-arabic-checkout`, a sequence in Arabic; `54-lost-region`, a deployment told as stories; `55-nightly-data`, a data pipeline with a bad file and a load that stops; `56-incident-review`, an outage as a timeline.
 
 ### Changed
 

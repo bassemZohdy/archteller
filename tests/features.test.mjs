@@ -98,7 +98,7 @@ test('TASK-184 a page with voice carries the voice code and button', () => {
 });
 
 test('TASK-184 lang goes into the html element; the default is en', () => {
-  assert.match(pageOf({ ...base(), lang: 'ar' }), /<html lang="ar">/);
+  assert.match(pageOf({ ...base(), lang: 'ar' }), /<html lang="ar" dir="rtl">/);
   assert.match(pageOf({ ...base(), lang: 'en-GB' }), /<html lang="en-GB">/);
   const bad = build([specFile({ ...base(), lang: 'English' }), tmp('lang')]);
   assert.equal(bad.status, 1);

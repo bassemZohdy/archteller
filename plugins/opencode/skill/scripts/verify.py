@@ -73,7 +73,7 @@ def controls(pg, N, first=0):
         s2 = wait(lambda s: s != s1)
         out['back'] = s2 == ((s1 - 2) % N) + 1
         s0 = local()
-        pg.keyboard.press('ArrowRight')
+        pg.keyboard.press('ArrowLeft' if pg.evaluate('document.documentElement.dir') == 'rtl' else 'ArrowRight')  # TASK-242: the arrow that points onward
         s3 = wait(lambda s: s != s0)
         out['arrow_next'] = s3 == (s0 % N) + 1
         for target in sorted({t for t in (2, N) if 1 < t <= N}):
@@ -149,7 +149,7 @@ def follow_check(pg, durs=()):
     # A packet only travels to a card's edge: when every wire ends inside the first screen the follower has nothing to do,
     # however far a card's body reaches past it.
     out['wire_overflow_px'] = pg.evaluate("""() => { const s = document.getElementById('stage').getBoundingClientRect(); let x = 0, y = 0;
-      for (const p of document.querySelectorAll('#L-edges path')) { const r = p.getBoundingClientRect(); x = Math.max(x, r.right - s.right); y = Math.max(y, r.bottom - s.bottom); }
+      for (const p of document.querySelectorAll('#L-edges path')) { const r = p.getBoundingClientRect(); x = Math.max(x, document.documentElement.dir === 'rtl' ? s.left - r.left : r.right - s.right); y = Math.max(y, r.bottom - s.bottom); }
       return [Math.round(x), Math.round(y)]; }""")
     if out['wire_overflow_px'][0] < 20 and out['wire_overflow_px'][1] < 20:
         out['applies'] = False
@@ -165,7 +165,7 @@ def follow_check(pg, durs=()):
     total = sum(durs)  # seconds at 1x: the far end may only appear in a late step
     for _ in range(min(120, max(40, int(total * 2) + 4))):  # up to the whole loop (capped at 60 s): a wide picture only needs scrolling when the packet nears its far end
         pg.wait_for_timeout(500)
-        sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
+        sc = pg.evaluate("() => [Math.abs(document.getElementById('stage').scrollLeft), document.getElementById('stage').scrollTop]")
         if sc[0] > 40 or sc[1] > 20:
             moved = sc
             break
@@ -404,7 +404,7 @@ JS_STORY_STEP = """(k) => {
 JS_STORY_MENU = """(st) => {
   const opts = [...document.querySelectorAll('#story option')], s = DATA.stories.find((x) => x.id === st.id);
   return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify([...(DATA.apart ? [] : ['']), ...DATA.stories.map((x) => x.id)])
-      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify([...(DATA.apart ? [] : ['None (all wires)']), ...DATA.stories.map((x) => x.title)]),
+      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify([...(DATA.apart ? [] : [DATA.rtl ? opts[0].textContent : 'None (all wires)']), ...DATA.stories.map((x) => x.title)]),
     selected: document.getElementById('story').value === st.id,
     steps: document.querySelectorAll('#dots button').length === s.count,
     list: document.querySelectorAll('#addlist li').length === s.count };

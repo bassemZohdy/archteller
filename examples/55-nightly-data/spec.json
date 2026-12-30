@@ -36,6 +36,10 @@
       "color": "#fb923c",
       "width": 2,
       "dash": "5 4"
+    },
+    "fixed": {
+      "color": "#4ade80",
+      "width": 2
     }
   },
   "traffic": {
@@ -250,7 +254,7 @@
     },
     {
       "id": "team_inbox",
-      "kind": "bad",
+      "kind": "fixed",
       "from": "team",
       "to": "inbox"
     }

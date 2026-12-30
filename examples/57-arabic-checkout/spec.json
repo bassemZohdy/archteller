@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "إتمام الشراء: فحص المخاطر قبل الدفع",
+  "lang": "ar",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.6,
+    "tail": 1.6
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "shape": "device"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "new": {
+      "color": "#fb923c"
+    },
+    "ext": {
+      "color": "#94a3b8",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    },
+    "risk": {
+      "color": "#fb923c",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "risk": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "طلب"
+    },
+    {
+      "kind": "response",
+      "label": "رد"
+    },
+    {
+      "kind": "risk",
+      "label": "فحص المخاطر"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "shopper",
+      "kind": "person",
+      "title": "المشتري",
+      "from": 1,
+      "sub": [],
+      "size": [
+        120,
+        50
+      ],
+      "order": 1
+    },
+    {
+      "id": "shop",
+      "kind": "svc",
+      "title": "المتجر",
+      "from": 1,
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 2
+    },
+    {
+      "id": "orders",
+      "kind": "svc",
+      "title": "خدمة الطلبات",
+      "from": 1,
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 3
+    },
+    {
+      "id": "risk",
+      "kind": "new",
+      "title": "فحص المخاطر",
+      "from": 2,
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 4,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "pay",
+      "kind": "ext",
+      "title": "مزود الدفع",
+      "from": 1,
+      "sub": [],
+      "size": [
+        190,
+        54
+      ],
+      "order": 5
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "kind": "call",
+      "from": "shopper",
+      "to": "shop",
+      "label": "إرسال الطلب",
+      "activate": "shopper"
+    },
+    {
+      "id": "m2",
+      "kind": "call",
+      "from": "shop",
+      "to": "orders",
+      "label": "إنشاء الطلب",
+      "activate": "orders"
+    },
+    {
+      "id": "m3",
+      "kind": "risk",
+      "from": "orders",
+      "to": "risk",
+      "label": "تقييم الطلب",
+      "from_step": 2,
+      "ghost": [
+        1
+      ],
+      "activate": "risk"
+    },
+    {
+      "id": "m4",
+      "kind": "risk",
+      "from": "risk",
+      "to": "orders",
+      "label": "مخاطر منخفضة",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m5",
+      "kind": "call",
+      "from": "orders",
+      "to": "pay",
+      "label": "خصم من البطاقة",
+      "activate": "pay"
+    },
+    {
+      "id": "m6",
+      "kind": "reply",
+      "from": "pay",
+      "to": "orders",
+      "label": "تم الدفع"
+    },
+    {
+      "id": "m7",
+      "kind": "reply",
+      "from": "orders",
+      "to": "shop",
+      "label": "مؤكد"
+    },
+    {
+      "id": "m8",
+      "kind": "reply",
+      "from": "shop",
+      "to": "shopper",
+      "label": "إيصال"
+    },
+    {
+      "id": "m9",
+      "kind": "risk",
+      "from": "orders",
+      "to": "orders",
+      "label": "مخاطر عالية: تعليق",
+      "from_step": 3
+    },
+    {
+      "id": "m10",
+      "kind": "reply",
+      "from": "orders",
+      "to": "shop",
+      "label": "قيد المراجعة",
+      "from_step": 3
+    }
+  ],
+  "frames": [
+    {
+      "id": "riskalt",
+      "kind": "alt",
+      "label": "المخاطر",
+      "messages": [
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9",
+        "m10"
+      ],
+      "from_step": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "الشراء اليوم",
+      "caption": "ينشئ المتجر طلبًا، وتخصم خدمة الطلبات المبلغ من البطاقة، ثم يعود التأكيد إلى المشتري.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.5,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "e.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "تقييم الطلب أولًا",
+      "caption": "قبل الخصم تطلب خدمة الطلبات درجة من فحص المخاطر. الطلبات منخفضة المخاطر تستمر كما كانت.",
+      "badges": {
+        "orders": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "risk",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "s",
+          "kind": "risk",
+          "at": "r.end",
+          "offset": 0.6,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "s.end",
+          "offset": 0.3,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.5,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "e.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "تعليق الطلبات عالية المخاطر",
+      "caption": "الدرجة العالية توقف الطلب قبل الخصم من البطاقة، ويُبلَّغ المشتري أن الطلب قيد المراجعة.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "risk",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "s",
+          "kind": "risk",
+          "at": "r.end",
+          "offset": 0.6,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "h",
+          "kind": "risk",
+          "at": "s.end",
+          "offset": 0.4,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "u",
+          "kind": "response",
+          "at": "h.end",
+          "offset": 0.4,
+          "links": [
+            "m10"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "u.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "فحص المخاطر",
+      "step": 2
+    },
+    {
+      "label": "تعليق عند الخطر",
+      "step": 3
+    }
+  ]
+}
