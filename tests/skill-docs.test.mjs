@@ -50,13 +50,12 @@ test('TASK-008 root SKILL.md documents export and stays within 150 lines', () =>
   assert.ok(skill.split(/\r?\n/).length <= 150, 'SKILL.md is over the 150-line limit');
 });
 
-test('TASK-008 the plugin SKILL.md documents export through the pinned package runner call', () => {
+test('TASK-008 the plugin SKILL.md documents export through the installed tool', () => {
   const skill = ['SKILL.md', 'references/running.md', 'references/workflow.md'].map((f) => read(`skills/archteller/skills/archteller/${f}`)).join('\n');
   assert.ok(skill.includes('`archteller export spec.json svg/`'), 'export command missing');
-  assert.ok(skill.includes(`exactly version ${pkg.version}`), 'version pin missing');
   assert.match(skill, /png option/, 'plugin SKILL.md does not mention the png option');
   assert.doesNotMatch(skill, /scripts\//, 'plugin SKILL.md names a scripts/ path it does not ship');
-  assert.match(skill, /ask before adding/i, 'plugin SKILL.md must keep asking before adding Python or Chrome');
+  assert.match(skill, /do not install it, and deliver the SVGs/, 'plugin SKILL.md must not install Python or Chrome');
 });
 
 test('TASK-008 the opencode copy of the skill matches the root', () => {

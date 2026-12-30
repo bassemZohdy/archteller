@@ -2,16 +2,15 @@
 
 Part of the skill in `SKILL.md`; read it before the first command.
 
-## Find the package
+The user installs ArchTeller; this skill only runs what is installed. Never install or download it, or any other tool this skill names.
 
-This plugin's version is the `version` field of its plugin manifest, the JSON file in the hidden manifest folder at the top of this plugin (the plugin's top folder is two folders above this skill). Read it once, before the first command, and use that exact number wherever this skill says "this plugin's version" or shows `VERSION`.
+## Find it
 
-Every command runs the package through the package runner that ships with Node 22 or later. Where this file shows `archteller <command>`, run that package at exactly this plugin's version through the runner (never an unpinned one), with its yes option (it accepts the one-time fetch) and its quiet log level. Every option named below is the long flag of the same name. Find the package where it already is, once, before the first command. Read the project's root dependency list first.
+Where this skill shows `archteller <command>`, run `npx --no-install archteller <command>` in the user's project. It runs the project's own copy, or else the one installed on the machine, and downloads nothing. Before the first command, ask for the version:
 
-- **The project's own.** When that dependency list names archteller, run that one, with the runner's no-fetch, offline options in place of its yes option. If the runner says it is missing, ask the user to set up the project's own dependencies first, and stop.
-- **This version, already on the machine:**
+```bash
+npx --no-install archteller --version
+```
 
-  Ask the package for its version through the runner with its no-fetch, offline and quiet options.
-
-  It uses no network. When it prints this plugin's version, run the commands as written.
-- **Not there: ask before fetching.** Say what and from where: this plugin's version of the package and its one dependency `elkjs` (the layout engine, used only at build time), about 9 MB unpacked, from the public registry. Offer to add it to the project as a dev-only dependency with the project's own installer, or to let the runner fetch it once, and do neither until the user picks one.
+- **It prints a version.** Compare it with the `version` in this plugin's manifest (`.claude-plugin/plugin.json`, in the plugin's top folder, two folders above this skill). The same or a newer one is fine. With an older one some fields of this skill may be unknown: tell the user, and that the plugin's README says how to update it, and stop.
+- **It stops with an error about a missing package.** Tell the user that the plugin needs ArchTeller, that the plugin's README says how to install it, and stop. When the project's `package.json` names `archteller`, its dependencies are not installed yet: say that instead.

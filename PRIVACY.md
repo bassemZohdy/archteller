@@ -12,7 +12,7 @@ ArchTeller collects no data. It has no server, no account, no analytics and no t
 
 ## What touches the network
 
-Only the package manager, and only when you install or first run the package: `npx` or `npm` downloads `archteller` and its one dependency, `elkjs`, from the npm registry. That download is governed by npm's own privacy terms. The plugin asks you before it downloads anything.
+Only the package manager, and only when you install the package or first run it through `npx`: `npx` or `npm` downloads `archteller` and its one dependency, `elkjs`, from the npm registry. That download is governed by npm's own privacy terms. The Claude plugin runs the ArchTeller you installed and downloads nothing.
 
 ## Personal data
 

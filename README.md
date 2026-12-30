@@ -294,7 +294,7 @@ This repository is the single source of truth. The provider wrappers live in `pl
 | Provider | Manifest | Resource |
 |---|---|---|
 | Pi | `package.json` → `pi.skills: ["./"]`, with the `pi-package` keyword | root `SKILL.md` |
-| Claude Code | `.claude-plugin/marketplace.json` → `skills/archteller/` | Markdown-only plugin, builder from npm |
+| Claude Code | `.claude-plugin/marketplace.json` → `skills/archteller/` | Markdown-only plugin; it runs the `archteller` you installed from npm |
 | OpenCode | `plugins/opencode/`, published on npm as `opencode-archteller`; `opencode.jsonc` loads it in this checkout | plugin registers `/archteller` and carries its own generated `skill/` copy, which the main `archteller` package does not |
 
 Install and check commands are in [`plugins/README.md`](plugins/README.md). No provider manifest installs anything globally by itself.

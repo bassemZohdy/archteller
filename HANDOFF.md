@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-30)
 
 - Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236) and `export --spec` (TASK-237). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
+- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236), `export --spec` (TASK-237) and a Claude plugin that installs nothing (TASK-238). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -32,7 +32,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - The listing reads `directory/claude/arch-storyboard` on the default branch (developer portal, the plugin's Settings tab). Every push to `main` is scanned within minutes as a new version, whether or not it touches that folder: `d9dbb9b` (2026-12-21) left it unchanged and was scanned and refused like the versions before it.
 - Live: 1.3.1 (commit `eb9e8cd`). Every later version (1.4.0 three times, 1.4.1) passed validation and the security scan and was then refused by the automated policy review with one blocking finding, "Needs a person's approval"; 1.5.0 (`53e8522`) was refused with the same notice, "Not accepted by the automated review", and 1.6.0 (`ece388e`) and 1.7.0 (`b42a49d`) passed the scan and were blocked by directory policy too. The first refused commit differs from the live one only in the version number, so this is the review of what the plugin does (it has Claude fetch and run the npm package), not a defect in the files.
 - The refusal of v1.4.1 is under appeal: case CASE-2A7A520E, sent 2026-12-20 from the plugin's Review tab (TASK-162); replies show on the case page. There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason. Every push up to 1.7.0 left it open (checked 2026-12-27; the pushes since then, 0.1.12, 0.1.13 and the CALM work, are not checked), but four earlier appeals for this plugin ended as "No longer needed" (the one read, CASE-859563F4, was closed automatically because a newer version arrived). So keep pushes to `main` few, do not release while an appeal is open, and tell the maintainer before a branch is merged.
-- Do not reword the skill to get a version past the check. The appeal says plainly what runs: the author's own package, pinned to the manifest version, published from this repository with npm provenance, fetched only after the user agrees.
+- Do not reword a skill to get a version past the check. The old listing's appeal says plainly what runs there: the author's own package, fetched after the user agrees. ArchTeller's plugin does not fetch it at all (TASK-238).
 - Shipping the builder inside the plugin is not an option: `elkjs` alone is 1.6 MB minified, and the directory holds any non-image file over 256 KiB and any code it cannot read.
 - The directory stops validating a repository whose `.gitattributes` rewrites file contents, so this repository has none (see Gotchas, line endings).
 
@@ -40,10 +40,10 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 Checked on 2026-12-30 against the directory's [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md), which is more exact than what the refusals said:
 
-- **Fetching the builder.** Packages from npm are for organizations with Verified status, and a skill then also needs `package.json` and `package-lock.json` in the plugin folder. Even so, a pinned `npx` package and a lockfile install are always held for a reviewer. `directory/claude/archteller` has Claude fetch the package like the old plugin did, so expect the same finding.
-- **The two ways the checklist gives.** Run only a tool that is already installed (`npx --no-install`) and let the README ask people to install it; or get Verified status (a paid plan and a proven domain, decided by a person) and add the lockfile.
-- **README.** The plugin folder needs one of at least 40 words, or validation blocks. The generated folder has none.
-- **A second tool.** The skill also tells how to install FINOS's `calm` tool, which the old plugin did not. It belongs in the README for the same reason.
+- **Nothing is fetched.** Packages from npm are for organizations with Verified status, and are held for a reviewer even then. So the plugin runs only what is installed (`npx --no-install archteller`), and its README tells people to install ArchTeller and names the optional tools (TASK-238). This is the checklist's own fix; it is no promise that the review accepts the plugin.
+- **README.** The plugin folder needs one of at least 40 words, or validation blocks: `skills/archteller/README.md`, copied to the listing folder.
+- **Release first.** The plugin on `main` describes what is not on npm yet (decorators, C4 levels and more from `[Unreleased]`). People install the package from npm, so publish that version before the plugin is submitted.
+- `claude plugin validate directory/claude/archteller` checks the files; the portal's Validate checks the rest.
 - A renamed or moved plugin is a new submission: the folder of a submission cannot be changed. Each folder of a repository is its own submission, so both can be listed for a while.
 
 ## Open
