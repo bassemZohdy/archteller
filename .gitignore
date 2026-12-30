@@ -5,3 +5,5 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+# contact sheets that verify.py --shots writes beside the step screenshots
+examples/*/screenshots/**/*contact.png

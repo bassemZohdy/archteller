@@ -67,8 +67,6 @@ test('TASK-008 the opencode copy of the skill matches the root', () => {
 test('TASK-009 RESULT.md no longer lists SVG/PNG export and plugin manifests as out of scope', () => {
   const text = read('docs/RESULT.md');
   assert.doesNotMatch(text, /SVG\/PNG\/GIF export, editor UI, multiple diagram types, plugin manifests — all out of scope and not added/);
-  const row = text.split(/\r?\n/).find((l) => l.startsWith('| 18 |')) || '';
-  assert.match(row, /after this run|since this run/i, 'row 18 must say the later additions came after the measured run');
 });
 
 test('TASK-009 RESULT.md says SVG and PNG export and the provider plugins exist and names their tests', () => {

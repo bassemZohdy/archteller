@@ -28,12 +28,6 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 - Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
 - Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
-## Resolved questions
-
-- 2026-12-02 · TASK-005 cold-start count: recorded in `docs/RESULT.md`, "Cold-start runs" — run 1 recorded 16 guesses, run 2 recorded 17 after the authoring-default fix. The original "fewer than 17" threshold was met by run 1 and not by run 2; the remaining 17 are story interpretation of the five-line brief, not undocumented mechanics. No third run was made, per the one-rerun instruction in `docs/RESULT.md`.
-- 2026-12-02 · TASK-006.1 archnime validator source: `skills/archnime-dsl/scripts/validate_transition_diagram.py` in `bassemZohdy/archnime`, read 2026-11-29. The rule-by-rule mapping is in `docs/plans/TASK-006-semantic-rules.md`, and TASK-006 was completed from it. The upstream repository no longer resolves via `gh` (404), so that recorded table is the remaining evidence.
-- 2026-12-02 · FEAT-004.3 `--png`: verified here with Python 3.13.14, Playwright and its Chromium (PIL/numpy present). `node bin/arch-storyboard.mjs export examples/01-monolith-to-services/spec.json <tmp-dir> --png` produced 4 SVGs and 4 valid PNGs (33–81 KB each), via `scripts/export.mjs` then `scripts/export_png.py`.
-
 ## Revisions
 
 - 2026-12-30 · Full coverage of CALM 1.4 on `main`, not released (TASK-216 to TASK-235), then a clean-up of the repository and its documents (TASK-236); the scope change is the decision of 2026-12-30 above.
