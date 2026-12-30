@@ -31,6 +31,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Revisions
 
+- 2026-12-30 · Version 0.1.14 prepared (TASK-240): full coverage of CALM 1.4, `export --spec`, a Claude plugin that installs nothing; the decisions of 2026-12-30 above.
 - 2026-12-30 · Five rounds of clean-up and five of documentation before 0.1.14 (TASK-239); no scope change.
 - 2026-12-30 · Full coverage of CALM 1.4 on `main`, not released (TASK-216 to TASK-235), then a clean-up of the repository and its documents (TASK-236); the scope change is the decision of 2026-12-30 above.
 - 2026-12-29 · Version 0.1.13 prepared: the 3D view as a stack, Spread, wire types from CALM metadata and 38 examples; the decisions of 2026-12-29 above.

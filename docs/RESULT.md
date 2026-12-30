@@ -1,8 +1,8 @@
 # RESULT — ArchTeller skill
 
-The source checkout, measured on 2026-12-30 for `[Unreleased]` after version 0.1.13. The record of the first runs (November 2026: requirements, change test, cold-start runs) was removed on 2026-12-30; it is in this file at the tag `v0.1.13`.
+The source checkout, measured on 2026-12-30 for version 0.1.14. The record of the first runs (November 2026: requirements, change test, cold-start runs) was removed on 2026-12-30; it is in this file at the tag `v0.1.13`.
 
-## Current state (2026-12-30, unreleased, after version 0.1.13)
+## Current state (2026-12-30, version 0.1.14)
 
 Forty-one examples (38 in 0.1.13; three for CALM came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Four examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
 
