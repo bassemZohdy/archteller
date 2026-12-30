@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Encrypted at rest",
+  "description": "Health data is encrypted on the disk.",
+  "type": "object",
+  "properties": {
+    "control-id": {
+      "const": "CL-2"
+    },
+    "name": {
+      "const": "Encrypted at rest"
+    },
+    "description": {
+      "const": "Health data is encrypted on the disk."
+    },
+    "cipher": {
+      "enum": [
+        "AES-256"
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "cipher"
+  ]
+}

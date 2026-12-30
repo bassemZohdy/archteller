@@ -56,11 +56,11 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own). Hosts, ports, controls and other metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
+Its parts become cards with the icons and colours of FINOS's CALM Hub, its containers boundaries, and each of its flows and decisions a story; the build places everything. A file without a flow or decision is refused, because there is nothing to play; flow documents beside the file that name it are found and played. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own). Descriptions label the wires. Ports, controls, decision records, owners and other documented facts stand in panels beside the picture, and the detailed architecture of a part opens as a page of its own. Hosts stay hidden unless you ask for them, and the build lists what reaches the page. FINOS's [`calm` skill](https://calm.finos.org/) writes CALM files; ArchTeller draws them. Details: [`references/calm.md`](references/calm.md).
 
-One flow can also be drawn as a sequence diagram, who calls whom and in what order: write `"diagram": "sequence"` in the second file.
+Three more settings of the second file: `"diagram": "sequence"` draws the flows as sequence diagrams, `"c4": true` draws the architecture as C4 levels, and `"decorators"` lists CALM decorators whose deployment status or control results the page shows. [`51-calm-clinic`](examples/51-calm-clinic) shows most of what a CALM file can say.
 
-A [CALM timeline](references/calm.md) (a file with `moments`) builds the same way: each moment is one step, and the picture shows which parts arrive, change or go. A second file that names the timeline in `calm` gives it your own titles, captions and colours. It is not the Gantt-style timeline above.
+A [CALM timeline](references/calm.md) (a file with `moments`) builds the same way: each moment is one step, and the picture shows which parts arrive, change or go. Alternatives that were rejected or are only proposed are marked as such, and the flows of a moment play after it. A second file that names the timeline in `calm` gives it your own titles, captions and colours. It is not the Gantt-style timeline above.
 
 ## Examples
 
@@ -86,6 +86,9 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/44-shop-stories`](examples/44-shop-stories) | An online shop in four stories: an order, a refused card, the nightly check, and a card provider that is down. The build places the cards by itself | 12 nodes, 14 links, 18 steps |
 | [`examples/45-calm-shop`](examples/45-calm-shop) | An online shop from its CALM file: two flows, and a failure story from the second file | 11 nodes, 10 links, 8 steps |
 | [`examples/46-calm-history`](examples/46-calm-history) | A library over four years, from a **CALM timeline**: parts arrive, change and go, one moment per step, in 3D and with typed wires | 4 moments |
+| [`examples/51-calm-clinic`](examples/51-calm-clinic) | What a CALM file can say, on one page: interfaces, controls, decision records, owners, a **decision** with two options, the inside of a part, decorators, and a pattern to check it against | 8 parts, 6 links, 7 steps |
+| [`examples/52-calm-branches`](examples/52-calm-branches) | A CALM timeline with **branches**: a rejected way, the chosen one and a proposal, with the flows of each moment | 4 moments, 7 steps |
+| [`examples/53-calm-c4`](examples/53-calm-c4) | The shop of `45` as **C4 levels** from FINOS's C4 mapping, then its two flows | 11 nodes, 4 steps |
 | [`examples/48-cloud-move`](examples/48-cloud-move) | Made for the **3D view**: four named floors and two boundaries, while a data centre empties and the cloud fills; retired parts are marked GONE | 11 nodes, 4 steps |
 | [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`) with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
 | [`examples/50-event-contracts`](examples/50-event-contracts) | Cards with **sections** (the events a service sends and hears), own arrow ends, and own colours for the light theme | 5 nodes, 3 steps |
@@ -97,7 +100,7 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, two phases, a self-message, and activation bars: a failed email is retried | 4 participants, 10 messages, 3 steps |
 | [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
-| [`examples/47-calm-sequence`](examples/47-calm-sequence) | One **CALM flow** drawn as a sequence; the flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 10 messages, 3 steps |
+| [`examples/47-calm-sequence`](examples/47-calm-sequence) | Two **CALM flows** drawn as sequences on one page; each flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 15 messages, 7 steps |
 
 ### Timeline
 
@@ -144,7 +147,7 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
 | [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
 
-The first four are architecture stories, ordered from simplest to fullest. Start from the first one. For the 3D view open `48-cloud-move`, `04-smart-city-agent`, `14-deployment-regions` or `46-calm-history`; for CALM, `45`, `46` and `47`.
+The first four are architecture stories, ordered from simplest to fullest. Start from the first one. For the 3D view open `48-cloud-move`, `04-smart-city-agent`, `14-deployment-regions` or `46-calm-history`; for CALM, `45`, `46`, `47` and `51` to `53`.
 
 ![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
 
@@ -315,13 +318,14 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 
 - MIT (`LICENSE`), author Bassem Reda Zohdy.
 - `elkjs@0.12.2` is EPL-2.0. It is the package's one dependency and runs at build time only; it is **not** in the generated HTML.
+- `assets/finos/` holds copies of FINOS's default C4 mapping and node-type icons and colours, under the Apache License 2.0, with FINOS's `LICENSE` and `NOTICE` and a `SOURCE.md` that says where each came from. A page from a CALM file carries the icons of the node types it draws.
 - No D3, GSAP, CDN, framework or runtime layout library.
 
 ## Scope and limits
 
 - Supported: architecture diagrams, process and activity flows, state machines, sequence, timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams, each as a stepped story; per-step SVG and PNG export, a document profile (still, flow summary, animated SVG) and an animated GIF of the whole loop (`scripts/gif.py`).
-- Several stories on one diagram work for layered and deployment diagrams.
-- From a CALM file come layered architecture diagrams, and sequence diagrams of one flow each. The rules of CALM itself are checked by `calm validate`, not here.
+- Several stories on one diagram work for layered, deployment and sequence diagrams.
+- From a CALM file come layered architecture diagrams, C4 levels, and sequence diagrams of its flows. Patterns are never drawn. The rules of CALM itself are checked by `calm validate`, not here.
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.

@@ -367,7 +367,7 @@ export function assemble(arch, layer = null) {
 
 // What the page says about the architecture as a whole; a flow played as plain steps has no story to say it under, so it is said here too.
 export function pageInfo(arch, body) {
-  const flow = body.info?.map((x) => ({ ...x, title: `${x.title} of the flow` })) ?? [];
+  const flow = body?.info?.map((x) => ({ ...x, title: `${x.title} of the flow` })) ?? [];
   return infoOf({ info: [...(arch.info ?? []), ...flow] });
 }
 

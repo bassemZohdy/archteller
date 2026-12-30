@@ -1,0 +1,55 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm-timeline.json",
+  "current-moment": "copies",
+  "moments": [
+    {
+      "unique-id": "one-desk",
+      "node-type": "moment",
+      "name": "One desk",
+      "description": "Every reader waits for the desk.",
+      "valid-from": "2024-03-01",
+      "details": {
+        "detailed-architecture": "versions/1-one-desk.json"
+      }
+    },
+    {
+      "unique-id": "bigger-database",
+      "node-type": "moment",
+      "name": "A second database",
+      "description": "Reads go to a copy of the database.",
+      "valid-from": "2025-02-01",
+      "details": {
+        "detailed-architecture": "versions/2a-bigger-database.json"
+      },
+      "predecessor": "one-desk",
+      "decision-status": "rejected",
+      "decision-reason": "The desk itself was the slow part"
+    },
+    {
+      "unique-id": "copies",
+      "node-type": "moment",
+      "name": "Copies near the reader",
+      "description": "The site finds most articles without the desk.",
+      "valid-from": "2025-04-01",
+      "details": {
+        "detailed-architecture": "versions/2b-copies.json"
+      },
+      "predecessor": "one-desk",
+      "decision-status": "chosen",
+      "decision-reason": "Nine of ten readers open the same articles"
+    },
+    {
+      "unique-id": "alerts",
+      "node-type": "moment",
+      "name": "Alerts",
+      "description": "Readers hear about big news at once.",
+      "valid-from": "2027-03-01",
+      "details": {
+        "detailed-architecture": "versions/3-alerts.json"
+      },
+      "predecessor": "copies",
+      "decision-status": "proposed",
+      "decision-reason": "Readers asked for it"
+    }
+  ]
+}

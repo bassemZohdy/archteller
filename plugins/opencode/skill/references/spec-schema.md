@@ -9,6 +9,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `version` | yes | must be `1` |
 | `calm` | no | path of a CALM file, from the folder of this spec, with `/` between folders. The CALM file then gives the cards, boundaries, links and stories, and this spec only what is laid over them; see `references/calm.md` |
 | `parts` | no, only with `calm` | `"all"` or `"used"`: draw every part of the architecture, or only those its stories use. Left out: every part, but only the used ones with more than 24 cards or more than 8 unused ones |
+| `interfaces`, `flows`, `decorators`, `c4` | no, only with `calm` | what a page shows of interfaces, flow files to play, decorators to show, and the C4 levels; see `references/calm.md` |
 | `title` | yes, not with `calm` | page title |
 | `lang` | no | language tag of the text, such as `"en"`, `"en-GB"` or `"ar"`; written to the page's `<html lang>` and used by the voice feature. Default `"en"` |
 | `features` | no | optional page features, a unique list from `"3d"` and `"voice"`; see "Optional page features" below |
@@ -138,6 +139,8 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
 - `badges` on a step override node badges for that step. `"failed"` (a red badge and outline) stays on the card in the steps that follow, until the end of the story or until a step gives the card another badge.
+- `linkBadges` on a step puts a badge on the line of a link, `{"orders-stock": "new"}`, in that step only. One that finds no room is left out, with a warning.
+- Besides `new`, `changed`, `unchanged`, `ghost`, `failed` and `gone`, cards and links take `proposed`, `rejected`, `pending`, `in-progress`, `completed` (reads DEPLOYED) and `rolled-back`.
 - `"gone"` (a GONE badge on a dashed red outline, the card dimmed) marks a card that is removed. Put the card in the step's `ghost` list as well. To take the card off after that step, give it a `from` past the last step and list it in `appear` of every step that has it: a card shows only in the steps that name it then.
 - `appear` and `ghost` list **node ids** shown, or shown dimmed, at this step only: for that step they override the node's own `from`/`ghost` (a node in `appear` is fully shown even if `from` is later; a node in `ghost` is dimmed to 42 % opacity even if it is already on). At every other step the node's own rules resume. A step-level `ghost` node is dimmed and dashed but carries **no NOT YET badge** — use node-level `ghost` when the badge is wanted. Connected links follow the endpoints: a link is on only when both endpoints are shown, and ghost when any endpoint is dimmed.
 
@@ -153,7 +156,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 
 ## Several stories
 
-`stories` takes the place of `steps` when one system is best explained by more than one request. Layered and deployment diagrams only.
+`stories` takes the place of `steps` when one system is best explained by more than one request. Layered, deployment and sequence diagrams only. In a sequence diagram each story has messages of its own, over the same participants: a message belongs to one story, `frames`, `phases` and `activate` are refused, and the menu has no **None (all wires)**.
 
 ```json
 "groups": [{"id":"shop","title":"The shop"}],

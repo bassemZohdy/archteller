@@ -2,6 +2,15 @@
 
 Read this when the user has an architecture in CALM, the Common Architecture Language Model of FINOS (<https://calm.finos.org/reference/>), or asks for one. A CALM file says what the architecture is. ArchTeller plays its flows as stories.
 
+## Writing the CALM file
+
+FINOS has a skill for that, and this document does not repeat it. ArchTeller reads the result.
+
+- **By hand or with the user:** `npx @finos/calm-cli init-ai -p claude` puts FINOS's `calm` skill into the repository (`-p` also takes `copilot`, `kiro`, `codex`, `bob` and `opencode`). It guides nodes, relationships, interfaces, controls, flows, patterns and timelines.
+- **From code:** FINOS's architecture-discovery skill reads a repository and writes a first draft: <https://calm.finos.org/tutorials/build-a-calm-architecture/architecture-discovery-skill-tutorial>. It is a draft; go through it with someone who knows the system.
+- Some of FINOS's guides still show the schema of release 1.3 and `protocol` on a relationship. In 1.4 the protocol is a field of the destination's interface. ArchTeller reads both.
+- For the picture, two things matter beyond the rules of CALM: at least one flow, and `wire-type` in the metadata of the relationships (see "Types of wires").
+
 ## From a CALM file alone
 
 `validate`, `build`, `export`, `verify` and `diff` take the CALM file where they take a spec (`fmt` does not: it would rewrite the file):
@@ -14,6 +23,7 @@ archteller build shop.architecture.json out/
 | CALM | Diagram |
 |---|---|
 | node: `name`, `node-type`, `description` | card: title, line under it, text of its panel |
+| `node-type` | icon and colour of the card, as in FINOS's CALM Hub; a database is a cylinder, data a document. An unknown type is grey, without an icon |
 | `composed-of`, `deployed-in` | boundary around its parts |
 | `connects`, `interacts` | wire; all relationships between two parts are one wire. The `description` is its label when it fits, and always its text |
 | flow | story; a single flow becomes the steps of the diagram |
@@ -67,6 +77,7 @@ A relationship of type `options` is a decision. It plays as a story after the fl
 
 - The story's id is the `unique-id` of the relationship, its title the `description`. In a second file, name that id under `stories` to place it or give it a title. Its `steps` go by place, one for each option: `{ "title": "By post", "caption": "..." }`, or `{}` to keep the texts of the option.
 - A sequence diagram and a timeline do not play decisions; a warning names them.
+- For FINOS's tools the options in an architecture are the answers to a decision of its pattern: one when the pattern says `oneOf`. A file that lists more keeps the alternatives in sight, and CALM 1.4 allows it. `calm validate` 1.78.1 stops with an error of its own on an architecture with a decision unless it gets the pattern too (`-p`).
 
 ## The inside of a part
 
@@ -120,7 +131,7 @@ A part listed under `nodes` of another floor than that of its tier is an error: 
 - Any other name works too, such as `"partner call"`: it gets a colour and a dash of its own. `edgeKinds` in a second file changes the look of any type, under its name.
 - Metadata may also be a list of objects, as CALM allows; the first `wire-type` counts. A relationship without one is drawn as the plain grey wire.
 - All relationships between two parts are one wire. When their types differ, the first one gives the look, and a note says so.
-- When you write a CALM file, set `wire-type` on every `connects` whose kind you know. Take it from the code or the user; do not guess it from the names.
+- Set `wire-type` on every `connects` whose kind you know. Take it from the code or the user; do not guess it from the names.
 - The legend holds six entries. With more, write `legend` in a second file.
 
 ## A timeline: how a system changes
@@ -138,11 +149,15 @@ archteller build calm.timeline.json out/
 | A part that was not in the moment before | Appears, with the badge NEW (not in the first step) |
 | A part whose name, type, description or boundary changed | Badge CHANGED |
 | A part that is no longer there | Dimmed, with the badge GONE, in its step only |
-| A wire or boundary that comes or goes | Fades in, or is not shown |
+| A part with another interface, control or detail | Badge CHANGED |
+| A new wire between parts that were there | Badge NEW on the wire; CHANGED when what it says is new |
+| A boundary that comes or goes | Fades in, or is not shown |
+| A flow the moment adds or changes | One step after the moment's own, with all its moves |
 
 - A moment's `details.detailed-architecture` is the path of a complete CALM architecture, from the timeline's folder. A web address is refused. A moment that names only a pattern is refused, since a pattern is not an architecture.
 - The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.`, `Planned.` or `Planned, from 2027-01-01.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
-- A timeline needs no flow and no second file. Its steps have no legend, and each keeps five seconds of tail after its last event.
+- **Alternatives.** In CALM 1.4 a moment names the one it follows as `predecessor`. Each moment is then compared with that one. What was not taken is told first, and the way to `current-moment` last. `decision-status` `proposed` and `rejected` say so in the caption and on the parts, with the badge PROPOSED or REJECTED, so nobody takes a proposal for what is there. `decision-reason` ends the caption, after `Why:`.
+- A timeline needs no flow and no second file. Each moment keeps five seconds of tail after its last event.
 - For your own titles, captions and colours, write a second file over the timeline (see below).
 - It is not `"diagram": "timeline"`, which draws task bars on a time axis.
 
@@ -150,9 +165,9 @@ Limits:
 
 - A card has one name, one type and one place on the page. The latest moment's name, type and description are shown in every step, and a part that moved stands in its latest boundary. Each kind of change gets one warning that names every part: those that were renamed, retyped or moved (a boundary that moved counts too).
 - A boundary whose parts all stand in another boundary in the latest moment is not drawn. A warning says so.
-- A changed interface, control or detail gets no badge. A wire has no badge, and a new wire between old parts only fades in.
+- A badge on a wire that finds no room is left out, with a warning.
 - A wire drawn in two directions is drawn in its latest direction, with a warning.
-- The flows of the moments are not played. To play a flow, build the architecture of one moment.
+- A flow plays once, in the moment that adds or changes it. `"flows": []` in a second file plays none.
 - Every part is drawn. A picture that is too large needs fewer moments.
 
 ## A second file for the presentation
@@ -191,6 +206,23 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **Kinds** have the name of the `node-type`; other characters than letters, digits, `-` and `_` become `-`, so `ai:agent` is `ai-agent`. The same holds for ids.
 - Traffic is `request` and `answer`. Add kinds of your own under `traffic`.
 
+### As a CALM decorator
+
+The second file may also be a CALM decorator, for a team that keeps everything in CALM documents. `target` names the CALM file and `data` holds the rest, without `calm`:
+
+```json
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/decorators.json",
+  "unique-id": "shop-picture",
+  "type": "archteller",
+  "target": ["shop.architecture.json"],
+  "applies-to": ["orders"],
+  "data": { "version": 1, "title": "An online shop", "parts": "used" }
+}
+```
+
+The page is the same from both forms. The form above this one is the main one: use a decorator only when the user asks for it. `applies-to` is required by CALM and has no effect here. `assets/archteller.decorator.schema.json` in the package describes it. `calm validate -p assets/archteller.decorator.schema.json -a <file>` checks `data` with it, but always ends with two errors of its own (`architecture-has-nodes-relationships` and `pattern-has-no-empty-properties`), because it takes the file for an architecture; use `archteller validate` for a yes or no.
+
 ### Over a timeline
 
 `calm` may name a timeline too. The second file then gives the picture your own looks, and a moment its own title and caption:
@@ -208,10 +240,10 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 }
 ```
 
-- **`steps`** changes the text of the moments it names, by their `unique-id`, and accepts only `moment`, `title` and `caption`. The other moments keep theirs. It cannot leave a moment out or change the order: that belongs in the timeline file.
+- **`steps`** changes the text of the moments it names, by their `unique-id`, and accepts only `moment`, `flow`, `title` and `caption`. With `flow`, the `unique-id` of a flow, it is the step that plays this flow after the moment. The other moments keep theirs. It cannot leave a moment out or change the order: that belongs in the timeline file.
 - A caption you write replaces the whole caption, also its start, such as `Now, since 2026-11-10.`
 - `title`, `kinds`, `edgeKinds`, `nodes`, `links`, `groups`, `pacing` and page settings such as `features` work as over an architecture. Name a wire by the id of any relationship that draws it, in any moment.
-- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `closed`, `ghost`, `badges` and the like), and so are `stories`, `flows`, `parts`, `traffic` and `"diagram": "sequence"`.
+- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `closed`, `ghost`, `badges` and the like), and so are `stories`, a list of flow files under `flows`, `parts`, `decorators`, `c4` and `"diagram": "sequence"`.
 
 ## Flows kept in files of their own
 
@@ -231,11 +263,11 @@ To choose and order them, or for documents without `architecture-url` or in anot
 - A web address in `architecture-url` is not opened. A listed document that names another file on this disk gets a warning. In one that names none, the relationship ids in its transitions tell: an `unknown relationship` error often means that the flow was listed beside the wrong architecture.
 - A flow that is also written inside the architecture is refused as a duplicate. Keep it in one place.
 
-## One flow as a sequence diagram
+## Flows as sequence diagrams
 
-`examples/47-calm-sequence` in the repository is a worked one, with its flow in a file of its own.
+`examples/47-calm-sequence` in the repository is a worked one, with two flows in files of their own.
 
-When the question is who calls whom and in what order, set `diagram` in the second file. The parts of one flow stand side by side, and each transition is a message:
+When the question is who calls whom and in what order, set `diagram` in the second file. The parts of a flow stand side by side, and each transition is a message:
 
 ```json
 {
@@ -249,12 +281,48 @@ When the question is who calls whom and in what order, set `diagram` in the seco
 }
 ```
 
-- **One picture, one flow.** Name it as the only entry of `stories`; leave `stories` out when the CALM file has one flow. Without `steps` it plays the flow's own steps. For two flows build two pages.
-- **`links`** here name messages, not wires: `t4` is transition 4, and a second message with the same number is `t4-2`. An answer is a message of its own, so `t4.end` is the moment the request has arrived.
+- **`stories`** names the flows to draw, by their ids; leave it out for all of them. Without `steps` a flow plays its own steps. **With several, the page has a story menu**, shows the messages of the chosen flow only, and all share the participants.
+- **`links`** here name messages, not wires: `t4` is transition 4, and a second message with the same number is `t4-2`. With several flows on the page the id starts with that of the flow: `place-an-order-t4`. An answer is a message of its own, so `t4.end` is the moment the request has arrived.
 - **Write short labels.** A description that is too long for its arrow is replaced by the number of the transition, and `validate` lists those messages. Two to four words are enough; the caption keeps the full text.
 - Only messages that a step uses are drawn, so leave transitions out to shorten a long flow. `order` under `nodes` moves a participant.
-- `frames`, `phases` and `activate` work as in any sequence diagram (`references/spec-schema.md`) and take the same ids.
+- `frames`, `phases` and `activate` work as in any sequence diagram (`references/spec-schema.md`) and take the same ids, when the page draws one flow.
 - Boundaries are not drawn; `parts` and `groups` are refused, and so is an entry, chip or badge for a part that no message reaches.
+
+## What decorators say
+
+A CALM decorator is a file of its own that says something about an architecture, such as that it was deployed. List those to show under `decorators` in the second file; none is searched for:
+
+```json
+{ "version": 1, "calm": "shop.architecture.json", "decorators": ["release.decorator.json", "tls-check.decorator.json"] }
+```
+
+| Decorator | On the page |
+|---|---|
+| `deployment` (FINOS's deployment standard) | badge on the parts it applies to: PENDING, IN PROGRESS, DEPLOYED, FAILED or ROLLED BACK, with the times and notes in the panel; the latest one wins |
+| `control-evaluation` (FINOS's standard) | MET, NOT MET or N/A beside the control, when it was checked, and the findings when it is not met |
+| any other type | its type and id in the panel of what it applies to |
+| an evidence document | its id and the number of its files, never their paths |
+
+A decorator that belongs to another architecture, or names a part that is not there, gets a warning. Addresses in it are not opened, and the address of a deployment is not shown.
+
+## C4 levels
+
+`"c4": true` in the second file draws the architecture as C4 levels: the system context, then the containers of each system, then the components of each container, and then each flow in one step. FINOS's C4 mapping standard decides what a part is, from its `node-type` and from what holds it.
+
+- For other types, write a mapping file of that standard and name it: `"c4": "acme.c4-mapping.json"`. It may extend the default mapping or a file beside it; another address is refused.
+- Containers that no system holds get one, named after the title. A part with no place on a level, such as a network, is not drawn, and a warning names it.
+- The levels choose the steps and the parts, so `steps`, `stories` and `parts` are refused. The texts and looks of `nodes`, `links`, `groups` and `kinds` work.
+
+## Patterns
+
+A pattern says what an architecture must look like. ArchTeller never draws one: it is for checking. When the user has a pattern, or one is in the repository, check the architecture against it before you build, and stop when it fails:
+
+```bash
+npx @finos/calm-cli validate -p <pattern> -a <architecture>
+archteller build <architecture> out/
+```
+
+To start an architecture from a pattern, run `calm generate -p <pattern>`.
 
 ## What to check with whom
 

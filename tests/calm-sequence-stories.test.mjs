@@ -57,7 +57,7 @@ test('TASK-234 what stands on the rows of one flow is refused with several, as i
   assert.throws(check({ phases: [{ id: 'f', title: 'P', messages: ['place-an-order-t1'] }] }), /\$\.phases: phases is not allowed with stories/);
   assert.throws(check({ links: [{ id: 'place-an-order-t1', activate: true }] }), /activate is not allowed with stories/);
   const node = (id) => ({ id, title: id, kind: 'k', size: [120, 50], sub: [] }), st = (id, link) => ({ id, title: id, steps: [{ title: 'S', caption: 'c.', journeys: [{ id: 'j', kind: 'r', at: 0.4, links: [link] }] }] });
-  const plain = (links) => ({ version: 1, diagram: 'sequence', title: 'T', kinds: { k: { color: '#123456' } }, edgeKinds: { e: { color: '#123456' } }, traffic: { r: { color: '#123456', shape: 'circle' } }, legend: [], nodes: [node('a'), node('b')], links: [{ id: 'x', from: 'a', to: 'b', kind: 'e' }, { id: 'y', from: 'b', to: 'a', kind: 'e' }], stories: links.map((l, i) => st(`s${i}`, l)) });
+  const plain = (links) => ({ version: 1, diagram: 'sequence', title: 'T', kinds: { k: { color: '#123456' } }, edgeKinds: { e: { color: '#123456' } }, traffic: { r: { color: '#123456', shape: 'circle', filled: true } }, legend: [], nodes: [node('a'), node('b')], links: [{ id: 'x', from: 'a', to: 'b', kind: 'e' }, { id: 'y', from: 'b', to: 'a', kind: 'e' }], stories: links.map((l, i) => st(`s${i}`, l)) });
   assert.doesNotThrow(() => validate(plain(['x', 'y'])));
   assert.throws(() => validate(plain(['x', 'x'])), /\$\.links\[0\]: message "x" is in 2 stories/);
 });

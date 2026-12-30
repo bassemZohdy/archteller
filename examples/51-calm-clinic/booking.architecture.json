@@ -1,0 +1,107 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "title": "Inside the booking service",
+  "nodes": [
+    {
+      "unique-id": "door",
+      "node-type": "service",
+      "name": "Door",
+      "description": "Checks who is asking."
+    },
+    {
+      "unique-id": "rules",
+      "node-type": "service",
+      "name": "Rules",
+      "description": "One visit for each patient and day."
+    },
+    {
+      "unique-id": "keeper",
+      "node-type": "service",
+      "name": "Keeper",
+      "description": "Holds a time for ten minutes."
+    },
+    {
+      "unique-id": "holds",
+      "node-type": "database",
+      "name": "Holds",
+      "description": "Times that are held."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "door-rules",
+      "description": "May this patient book?",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "door"
+          },
+          "destination": {
+            "node": "rules"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rules-keeper",
+      "description": "Hold the time.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "rules"
+          },
+          "destination": {
+            "node": "keeper"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "keeper-holds",
+      "description": "Until when.",
+      "metadata": {
+        "wire-type": "data"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "keeper"
+          },
+          "destination": {
+            "node": "holds"
+          }
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "hold-a-time",
+      "name": "Hold a time",
+      "description": "What happens inside Booking.",
+      "transitions": [
+        {
+          "relationship-unique-id": "door-rules",
+          "sequence-number": 1,
+          "description": "A signed-in patient asks"
+        },
+        {
+          "relationship-unique-id": "rules-keeper",
+          "sequence-number": 2,
+          "description": "No other visit that day"
+        },
+        {
+          "relationship-unique-id": "keeper-holds",
+          "sequence-number": 3,
+          "description": "Held for ten minutes"
+        }
+      ]
+    }
+  ]
+}

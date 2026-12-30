@@ -9,6 +9,10 @@
   "title": "A parking garage, from two CALM flow files",
   "links": [
     {
+      "id": "enter-the-garage-t1",
+      "label": "at the entry"
+    },
+    {
       "id": "enter-the-garage-t2",
       "label": "a free place?"
     },
@@ -25,8 +29,16 @@
       "label": "when did it come?"
     },
     {
+      "id": "leave-the-garage-t5",
+      "label": "6 euro, please"
+    },
+    {
       "id": "leave-the-garage-t8",
       "label": "visit ended"
+    },
+    {
+      "id": "leave-the-garage-t9",
+      "label": "one more is free"
     }
   ],
   "stories": [

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "calm": "clinic.architecture.json",
+  "title": "Booking a visit, with all that its CALM file says",
+  "interfaces": "ports",
+  "decorators": [
+    "release.decorator.json",
+    "at-rest.decorator.json"
+  ],
+  "direction": "RIGHT",
+  "links": [
+    {
+      "id": "booking-calendar",
+      "label": "free?"
+    },
+    {
+      "id": "booking-visits",
+      "label": "keeps it"
+    }
+  ]
+}

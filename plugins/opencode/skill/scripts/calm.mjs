@@ -373,7 +373,8 @@ const ARCH_ONLY = /^(node "[^"]*" has no link|(node|link) "[^"]*" is in no story
 export function calmWarnings(warnings, spec) {
   const mark = spec?.[CALM];
   if (!mark) return warnings;
-  const named = (w) => ({ ...w, path: namedPath(spec, w.path) });
+  // A note that ends with "(in <file>)" has a path of that file, where $.nodes[3] is not the fourth card of the picture.
+  const named = (w) => (/ \(in [^()]+\)$/.test(w.problem) ? w : { ...w, path: namedPath(spec, w.path) });
   const fitted = (w) => (mark.timeline ? { ...w, fix: timelineFix(w.fix) } : w);
   return [...mark.notes.map(named), ...warnings.filter((w) => !ARCH_ONLY.test(w.problem)).map(named).map(fitted)];
 }

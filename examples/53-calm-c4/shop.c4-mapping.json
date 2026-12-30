@@ -1,0 +1,9 @@
+{
+  "$schema": "https://calm.finos.org/standards/c4/1.1/c4-mapping.json",
+  "unique-id": "shop-c4-mapping",
+  "description": "The default mapping of the CALM C4 standard, and a queue is a container.",
+  "extends": "https://calm.finos.org/standards/c4/1.1/calm-default.c4-mapping.json",
+  "node-types": {
+    "queue": "container"
+  }
+}

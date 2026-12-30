@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "calm": "../45-calm-shop/shop.architecture.json",
+  "c4": "shop.c4-mapping.json",
+  "title": "An online shop in C4 levels, from its CALM file",
+  "kinds": {
+    "queue": {
+      "color": "#c084fc"
+    }
+  }
+}

@@ -15,7 +15,7 @@ import { iconNames } from './finos.mjs';
 import { MORE_LABELS } from './more-badges.mjs';
 import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
-import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
+import { checkApart, checkStories, expandStories, storyOfLink, storyWarnings, stepTotal, locate } from './stories.mjs';
 import { CALM, namedPath, calmWarnings } from './calm.mjs';
 import { textRoom } from './sections.mjs';
 
@@ -357,6 +357,7 @@ export function validate(authored, opts = {}) {
     ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
   });
   T.after?.(s, warn);
+  checkApart(s, ok); // needs the hops of the journeys
   checkClosed(s, ok, warn); // after the steps, so a malformed journey fails there first (closed boundaries, sub lines and zoom)
   storyWarnings(s, warn);
   // A part that starts after the last step is drawn only when a step or its own ghost list brings it in. Otherwise no step
@@ -391,7 +392,11 @@ export function validate(authored, opts = {}) {
   if (!s.stories && s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   // Sequence height: the header row, 36 px per message (52 for a self-message), 22 px of tab band per frame and 34 px
   // per phase, plus 25 px of margin; the stage at 1280x720 is 588 px high. Over that the page opens at natural size.
-  if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
+  if (s.stories && s.diagram === 'sequence') {
+    const own = storyOfLink(s), rows = s.stories.map((_, k) => s.links.filter((l) => own.get(l.id) === k).reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0)), most = rows.indexOf(Math.max(...rows));
+    const est = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34) + rows[most] + 25;
+    if (est > 588) warn(`$.stories[${most}]`, `the messages of story "${s.stories[most].id}" need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'split that story, or drop a message (36 px)');
+  } else if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
     const head = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34);
     const est = head + s.links.reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0) + 22 * (s.frames || []).length + 34 * (s.phases || []).length + 25 - (s.links.length && s.links[s.links.length - 1].from === s.links[s.links.length - 1].to ? 5 : 0); // a closing self-message ends 5 px sooner than its row
     if (est > 588) warn('$.links', `${s.links.length} messages with ${(s.frames || []).length} frames and ${(s.phases || []).length} phases need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'drop a phase (34 px), a frame (22 px) or a message (36 px), or split the story');

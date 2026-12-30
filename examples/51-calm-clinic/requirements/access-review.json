@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Access review",
+  "description": "The owner checks who has access.",
+  "type": "object",
+  "properties": {
+    "control-id": {
+      "const": "CL-4"
+    },
+    "name": {
+      "const": "Access review"
+    },
+    "description": {
+      "const": "The owner checks who has access."
+    },
+    "every": {
+      "enum": [
+        "month",
+        "quarter"
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "every"
+  ]
+}

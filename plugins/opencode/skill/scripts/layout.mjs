@@ -6,6 +6,7 @@ import { segs, cross } from './quality.mjs';
 import { swimlaneLayout } from './swimlane.mjs';
 import { mindLayout } from './mindmap.mjs';
 import { endsOf } from './markers.mjs';
+import { storyOfLink } from './stories.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -79,7 +80,10 @@ export function sequence(spec) {
   const PH = 34; // a phase title sits above its first message row
   let y = top;
   const rows = {}, phaseTop = {};
+  // With stories (TASK-234) each story's messages start again at the first row; only one story is shown at a time.
+  const own = storyOfLink(spec), ends = new Map();
   for (const l of spec.links) {
+    if (own) y = ends.get(own.get(l.id)) ?? top;
     if (phaseAt[l.id]) { phaseTop[phaseAt[l.id].id] = y; y += PH; }
     if (band[l.id]) y += 22;
     const a = cx(l.from), b = cx(l.to), self = l.from === l.to, w = l.label ? labelW(l) : 0;
@@ -87,7 +91,9 @@ export function sequence(spec) {
     geo.edges[l.id] = self ? [[a, y], [a + 34, y], [a + 34, y + 18], [a, y + 18]] : [[a, y], [b, y]];
     if (l.label) geo.labels[l.id] = self ? { x: a + 40, y: y + 1, w, h: 16 } : { x: (a + b) / 2 - w / 2, y: y - 19, w, h: 16 };
     y += self ? 52 : 36;
+    if (own) ends.set(own.get(l.id), y);
   }
+  if (own) y = Math.max(...ends.values());
   geo.life = y - 12 - H;
   for (const f of spec.phases || []) { // full-width bands, one per phase, with a gap before the next
     const last = spec.links.find((l) => l.id === f.messages[f.messages.length - 1]);

@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text beside the picture, or named in a warning.
+
+### Added
+
+- **TASK-219** — The `description` of a relationship labels its wire when it fits, and is the text of its panel. A click on a wire opens it. `label` under `links` in the second file wins.
+- **TASK-220** — `interfaces` of a CALM file show in the panel of their part and on the wires that name them, as `HTTPS :443`. The host stays hidden; `"interfaces": "all"` shows it, `"none"` shows nothing. Fields that look like a secret never reach the page.
+- **TASK-221**, **TASK-222** — Controls and requirements stand in the panels, and decision records are links the reader can open.
+- **TASK-223** — The `detailed-architecture` of a part opens as a page of its own, with a way back.
+- **TASK-224** — An `options` relationship plays as a story, one step for each option, with the other options ghosted.
+- **TASK-225** — Flow documents beside the architecture that name it are found and played.
+- **TASK-226** — Timeline branches: `predecessor` orders the moments, and rejected and proposed ones are marked as such, with the reason of the decision.
+- **TASK-227** — The flows that a moment of a timeline adds or changes play after it.
+- **TASK-228** — A changed interface, control or detail marks its part CHANGED, and wires get badges too: `linkBadges` in a step, in any spec.
+- **TASK-229** — `decorators` in the second file: a deployment status is a badge on its part, a control evaluation a result beside its control.
+- **TASK-230** — `"c4": true` draws a CALM file as C4 levels, by FINOS's C4 mapping standard.
+- **TASK-232** — Five more metadata keys: `owner`, `business-criticality`, `data-classification`, `technology` and `tier`.
+- **TASK-233** — The second file may be written as a CALM decorator of type `archteller`.
+- **TASK-234** — Sequence diagrams take `stories`, and `"diagram": "sequence"` draws several CALM flows on one page.
+- Six badges for cards and links: `proposed`, `rejected`, `pending`, `in-progress`, `completed` and `rolled-back`. Three examples: `51-calm-clinic`, `52-calm-branches` and `53-calm-c4`; `47-calm-sequence` has a second flow.
+
+### Changed
+
+- **TASK-230** — Parts of a CALM file have the colours and icons of FINOS's CALM Hub, copied with their license into `assets/finos/`. An unknown type is grey. Pages from a CALM file look different after a rebuild.
+- **TASK-217**, **TASK-218** — A CALM field that the page does not show, and a `$schema` of an unknown release, each get a warning.
+- A CALM file's page shows more than it did: ports, controls and decision records. The build ends with a list of it, to read before the page is shared.
+- A sequence diagram from a CALM file with several flows and no `stories` draws all of them; it was refused before.
+- **TASK-231**, **TASK-235** — The docs send the reader to FINOS's own tools to write a CALM file and to check it against a pattern; a pattern passed to ArchTeller is refused with both commands.
+
+### Fixed
+
+- A warning about a CALM file could name the wrong part: the place in the file was read as a place in the picture.
+
+### Internal
+
+- **TASK-216** — CI runs FINOS's `calm validate` on every CALM file under `examples/`.
+
 ## [0.1.13] - 2026-12-29
 
 The 3D view is a real three-dimensional diagram, a stack of floors, and a Spread button gives a crowded picture more room.

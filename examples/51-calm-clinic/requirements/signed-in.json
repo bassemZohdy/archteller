@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Signed in",
+  "description": "A visit is booked only after the patient signed in.",
+  "type": "object",
+  "properties": {
+    "control-id": {
+      "const": "CL-1"
+    },
+    "name": {
+      "const": "Signed in"
+    },
+    "description": {
+      "const": "A visit is booked only after the patient signed in."
+    },
+    "session-minutes": {
+      "type": "integer",
+      "maximum": 30
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "session-minutes"
+  ]
+}

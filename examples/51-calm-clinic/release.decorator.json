@@ -1,0 +1,18 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/decorators.json",
+  "unique-id": "booking-release-12",
+  "type": "deployment",
+  "target": [
+    "clinic.architecture.json"
+  ],
+  "applies-to": [
+    "booking"
+  ],
+  "data": {
+    "start-time": "2026-11-03T08:15:00Z",
+    "end-time": "2026-11-03T08:21:00Z",
+    "status": "completed",
+    "deployment-details": "https://deploy.example/runs/12",
+    "notes": "Release 12, without a pause"
+  }
+}
