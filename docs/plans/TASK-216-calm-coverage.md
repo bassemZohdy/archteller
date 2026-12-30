@@ -22,7 +22,7 @@ Decided 2026-12-30: what FINOS already ships for CALM is reused, and ArchTeller 
 | the architecture-discovery skill (calm.finos.org) | a CALM file from a codebase | named in the skill beside the `calm` skill (TASK-235). |
 | `@finos/calm-schema` (npm, Apache-2.0) | the schema of each release | a dev dependency for tests: every field of a release is listed (TASK-217) and the released versions known (TASK-218). |
 | `finos/calm-schema` examples and standards (Apache-2.0) | example interfaces and timelines; the C4 mapping, deployment and control-evaluation standards | field names, shapes and test inputs, fetched in the test run or read from a file the user passes, not copied (TASK-220, TASK-226, TASK-229, TASK-230). |
-| `@finos/calm-diagram`, `@finos/calm-models` | CALM Hub's renderer, node-type icons and colours; the TypeScript model | not on npm. Reuse would mean a copy; see Licensing. Our renderer and layout stay. |
+| `@finos/calm-diagram`, `@finos/calm-models` | CALM Hub's renderer, node-type icons and colours; the TypeScript model | not on npm. The icons and colours are copied by ADR 0002 (TASK-230); our renderer and layout stay. |
 
 What is still ours: everything that is drawn or played, the second file, our validator messages, the interface filter, the timeline tree checks (FINOS's tools do not do them yet), and the safety rules.
 
@@ -30,7 +30,7 @@ Some FINOS guides still name schema 1.3 and the relationship `protocol` that 1.4
 
 ### Licensing
 
-ArchTeller is MIT; FINOS's repositories are Apache-2.0 (the `shared` package of `finos/architecture-as-code` says ISC in its `package.json`). Running FINOS's command line, installing its skill or using its schema as a dev dependency puts nothing of FINOS in our package, so it adds no duty. A copy of a FINOS file in this repository would have to keep the Apache-2.0 license text and FINOS's notice ("This product includes software developed at the Fintech Open Source Foundation") and mark what we changed, and it is against the rule in `HANDOFF.md` to never copy a FINOS file. So we refer and fetch, and copy nothing unless the maintainer decides it for one file (TASK-230).
+ArchTeller is MIT; FINOS's repositories are Apache-2.0 (the `shared` package of `finos/architecture-as-code` says ISC in its `package.json`). Running FINOS's command line, installing its skill or using its schema as a dev dependency puts nothing of FINOS in our package, so it adds no duty. A copy of a FINOS file in this repository would have to keep the Apache-2.0 license text and FINOS's notice ("This product includes software developed at the Fintech Open Source Foundation") and mark what we changed, and it is against the rule in `HANDOFF.md` to never copy a FINOS file. So we refer and fetch. The one exception, decided 2026-12-30 by [ADR 0002](../adr/0002-copy-finos-c4-mapping-and-icons.md): the default C4 mapping and the node-type icons are copied into `assets/finos/`, with FINOS's license, notice and a record of source, version and changes (TASK-230).
 
 ## How each feature is covered
 
@@ -63,7 +63,7 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | patterns | refused | used only to validate, with `calm validate -p` | TASK-231 |
 | metadata keys `owner`, `business-criticality`, `data-classification`, `technology`, `tier` | left out | metadata | TASK-232 |
 | any other metadata key | left out | left alone, a new key only by ADR 0001 | none |
-| the second file as a CALM decorator | no | to decide | TASK-233 |
+| the second file as a CALM decorator | no | optional form; our spec stays the main one | TASK-233 |
 | several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
 | writing a CALM file | a few lines in `references/calm.md` | FINOS's `calm` skill | TASK-235 |
 
@@ -81,11 +81,15 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 3. TASK-220 and TASK-235.
 4. TASK-226, TASK-224, TASK-227: alternatives and history, which suit a story.
 5. TASK-223, TASK-225, TASK-228, TASK-229, TASK-230, TASK-234.
-6. TASK-231, TASK-232; TASK-233 after its decision.
+6. TASK-231, TASK-232, TASK-233.
 
-## Open for the maintainer
+## Decisions of the maintainer (2026-12-30)
 
-Decided 2026-12-30: TASK-220, interfaces behind one flag, port and protocol by default; TASK-222, ADRs as links; TASK-231, patterns only to validate, never drawn; TASK-232, the five metadata keys `owner`, `business-criticality`, `data-classification`, `technology` and `tier`.
+- TASK-220: interfaces behind one flag in the second file: port and protocol by default with the host hidden, `none` or `all`.
+- TASK-222: ADRs are shown as links.
+- TASK-230: FINOS's default C4 mapping and node-type icons are copied, by ADR 0002.
+- TASK-231: patterns are used only to validate, never drawn.
+- TASK-232: the metadata keys `owner`, `business-criticality`, `data-classification`, `technology` and `tier` are read.
+- TASK-233: the second file may also be a CALM decorator, as an option; our spec stays the main form.
 
-- TASK-230: copy FINOS's default C4 mapping and node-type icons into this repository with their license and notice, or have the user pass the mapping file.
-- TASK-233: whether the second file may also be written as a CALM decorator.
+Nothing is open. The tasks are built one at a time, when the maintainer picks them.
