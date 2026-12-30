@@ -7,7 +7,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
 - On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`) and the clean-up after it (TASK-236). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
 - Next: a flag of `export` that also writes the spec made from a CALM file (TASK-237).
-- The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-199, TASK-206, TASK-208, TASK-209).
+- The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ### Where the CALM code is
@@ -36,9 +36,19 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - Shipping the builder inside the plugin is not an option: `elkjs` alone is 1.6 MB minified, and the directory holds any non-image file over 256 KiB and any code it cannot read.
 - The directory stops validating a repository whose `.gitattributes` rewrites file contents, so this repository has none (see Gotchas, line endings).
 
+### Before the new submission
+
+Checked on 2026-12-30 against the directory's [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md), which is more exact than what the refusals said:
+
+- **Fetching the builder.** Packages from npm are for organizations with Verified status, and a skill then also needs `package.json` and `package-lock.json` in the plugin folder. Even so, a pinned `npx` package and a lockfile install are always held for a reviewer. `directory/claude/archteller` has Claude fetch the package like the old plugin did, so expect the same finding.
+- **The two ways the checklist gives.** Run only a tool that is already installed (`npx --no-install`) and let the README ask people to install it; or get Verified status (a paid plan and a proven domain, decided by a person) and add the lockfile.
+- **README.** The plugin folder needs one of at least 40 words, or validation blocks. The generated folder has none.
+- **A second tool.** The skill also tells how to install FINOS's `calm` tool, which the old plugin did not. It belongs in the README for the same reason.
+- A renamed or moved plugin is a new submission: the folder of a submission cannot be changed. Each folder of a repository is its own submission, so both can be listed for a while.
+
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open, without a reply, on 2026-12-27). `NPM_TOKEN` is a token that may only stage, by the maintainer's choice (2026-12-28): do not ask for one that bypasses 2FA. It can stage new packages too (0.1.12 was the first).
+The open tasks are in [`TODO.md`](TODO.md). ArchTeller is submitted as a new plugin first (TASK-209), and then the old listing goes (TASK-162). `NPM_TOKEN` is a token that may only stage, by the maintainer's choice (2026-12-28): do not ask for one that bypasses 2FA. It can stage new packages too (0.1.12 was the first).
 
 ## Working rules
 
