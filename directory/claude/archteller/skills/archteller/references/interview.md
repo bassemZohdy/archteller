@@ -77,7 +77,6 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 - **Process or activity flow:** where does it start and end (`terminal` shapes)? Which steps are decisions (`decision` shape), and what is the label on each branch ("yes", "no")? Which path is the old one and which is new?
 - **State machine:** which states exist, and which event moves one to the next (the link `label`)? Which states are final? Where two states have a transition each way, the journeys name link ids (`links`).
 - **Sequence diagram:** who takes part, left to right? Which messages are sent, in order, and what is each called? Which messages are replies? Which messages arrive in a later step? About 12 messages fit.
-
 - **Timeline:** which tasks, from when to when, in which unit (weeks, sprints)? Which task waits for which? Which tasks share a row?
 - **Entity-relationship:** which entities, with which fields and keys (PK, FK, UK)? For each relationship, which side is "one" and which is "many", and which field holds the key?
 - **Class:** which classes, interfaces and enums, with which attributes and methods? Which extends, implements, owns or uses which?
