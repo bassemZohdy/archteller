@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
 import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok, obj, text } from './calm-spec.mjs';
+import { INTERFACES } from './calm-info.mjs';
 import { sequenceSpec } from './calm-sequence.mjs';
 import { closest } from './unknown-fields.mjs';
 
@@ -17,7 +18,7 @@ const REFUSED = {
   groups: { parent: ['the nesting of boundaries comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file'] },
 };
 // Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
-export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
+export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title', 'interfaces']);
 
 // The problem with a path a CALM document names (not blank, not an address or a drive, not absolute, no backslash): [problem, fix], or null.
 export function pathProblem(value, what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
@@ -46,14 +47,14 @@ export function readFileAt(name, full, at, what, report = fail) {
 
 // The CALM architecture the second file's calm names, with the flow files it lists (each { json, file }) read beside it. A timeline's moment
 // is read the same way with report (its own path and messages) and withFlows false: its flows are not played, so they are not read.
-export function readArch(calm, full, flowFiles, { at = '$.calm', report = fail, withFlows = true } = {}) {
+export function readArch(calm, full, flowFiles, { at = '$.calm', report = fail, withFlows = true, ...opts } = {}) {
   const json = readFileAt(calm, full, at, 'CALM architecture file', report);
   const kind = calmKind(json);
   if (kind !== 'architecture') report(at, `"${calm}" is ${kind ? `${OTHER_DOCUMENTS[kind]}, not an architecture` : 'not a CALM architecture'}`,
     kind === 'timeline' ? 'give the moment a CALM architecture: a timeline can only be the input itself or the calm of a second file'
       : 'name the CALM architecture file, the one with nodes and relationships');
   const { flows, ...rest } = json;
-  return readCalm(withFlows ? json : rest, calm, flowFiles);
+  return readCalm(withFlows ? json : rest, calm, flowFiles, opts);
 }
 
 // The parsed CALM file a second file names, or null when its path is not valid, the file is missing or it is not JSON: the reader that
@@ -89,6 +90,13 @@ function readFlowFiles(list, folder) {
     seen.add(full);
     return readFlowFile(value, full, at);
   });
+}
+
+// What the second file says about how the CALM file is read: interfaces, checked (TASK-220).
+export function readOptions(second) {
+  ok(second.interfaces === undefined || INTERFACES.includes(second.interfaces), '$.interfaces', 'must be "ports", "none" or "all"',
+    'write "ports" for the protocol and port, "none" to leave interfaces out, "all" to show the host and the rest too, or leave it out for "ports"');
+  return { interfaces: second.interfaces };
 }
 
 // A list of entries, or none when the key is left out. Each entry is checked by its own reader.
@@ -227,7 +235,7 @@ function storyFrom(e, i, flowById, names, notes) {
     const steps = own === undefined ? stepsOfFlow(flow, names)
       : stepsFrom(listOf(own, `${p}.steps`), `${p}.steps`, flow, { names, noFlow: '', noFlowFix: '' }, used);
     if (own !== undefined) leftOver(flow, used, p, notes);
-    return { id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), ...rest, steps };
+    return { id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), ...(flow.info.length ? { info: flow.info } : {}), ...rest, steps };
   }
   const fix = near ? `write the id as "${near}" to play that flow, or give this story a title` : 'name the story in a few words, or give the id of a flow';
   ok(text(rest.title), `${p}.title`, `a story of its own needs a title${hint}`, fix);
@@ -325,7 +333,7 @@ function playOf(second, arch, notes) {
       noFlowFix: flows.length > 1 ? 'write the steps as stories, one for each flow, and name their transitions there' : 'write journeys in the step, or add a flow to the CALM file, or list a flow file under flows',
     }, used);
     if (flow) leftOver(flow, used, '$.steps', notes);
-    return { steps };
+    return { steps, flowInfo: used.size ? flow.info : [] };
   }
   let stories, list = [];
   if (second.stories !== undefined) {
@@ -338,7 +346,7 @@ function playOf(second, arch, notes) {
   }
   if (stories.length === 1) {
     unshownNote(list[0], notes);
-    return { steps: stories[0].steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)) };
+    return { steps: stories[0].steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)), flowInfo: stories[0].info ?? [] };
   }
   return { stories };
 }
@@ -347,7 +355,7 @@ function playOf(second, arch, notes) {
 export function specFromSecond(second, folder) {
   const calm = calmPath(second.calm);
   const flowFiles = readFlowFiles(second.flows, folder);
-  const arch = readArch(calm, resolve(folder, calm), flowFiles);
+  const arch = readArch(calm, resolve(folder, calm), flowFiles, readOptions(second));
   ok(second.diagram === undefined || second.diagram === 'layered' || second.diagram === 'sequence', '$.diagram', 'must be "layered" or "sequence", or left out',
     'write "layered" for the architecture picture, "sequence" for a sequence diagram of one flow, or remove diagram');
   ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');

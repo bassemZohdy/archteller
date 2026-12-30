@@ -32,11 +32,11 @@ Rules for the keys:
 | Key | On | Drawn as | Since |
 |---|---|---|---|
 | `wire-type` | relationship | the look of the wire and its legend entry | TASK-211, 2026-12-29 |
-| `owner` | node | a line in its panel | planned, TASK-232 |
-| `business-criticality` | node | a line in its panel | planned, TASK-232 |
-| `data-classification` | node | a line in its panel | planned, TASK-232 |
-| `technology` | node | a line in its panel, or the line under its title | planned, TASK-232 |
-| `tier` | node | its floor in the 3D view; `floors` in the second file orders and titles the floors | planned, TASK-232 |
+| `owner` | node | a line in its panel | TASK-232, 2026-12-30 |
+| `business-criticality` | node | a line in its panel | TASK-232, 2026-12-30 |
+| `data-classification` | node | a line in its panel | TASK-232, 2026-12-30 |
+| `technology` | node | the line under its title; the node type moves to its panel | TASK-232, 2026-12-30 |
+| `tier` | node | its floor in the 3D view; `floors` in the second file orders and titles the floors | TASK-232, 2026-12-30 |
 
 The maintainer chose these five on 2026-12-30. The first three are the names FINOS's metadata guide uses, so files written by FINOS's `calm` skill draw as they are.
 

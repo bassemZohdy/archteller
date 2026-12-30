@@ -11,6 +11,7 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
+import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
 import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
 import { CALM, namedPath, calmWarnings } from './calm.mjs';
@@ -133,6 +134,7 @@ export function validate(authored, opts = {}) {
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
   checkFeatures(s, ok);
   checkGroupParents(s, ok);
+  checkInfo(s, ok);
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
   const checkShape = (path, name) => ok(name === undefined || name === 'card' || hasKey(NODE_SHAPES, name), path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);

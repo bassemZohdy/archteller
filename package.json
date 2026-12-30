@@ -39,6 +39,7 @@
     "elkjs": "0.12.2"
   },
   "devDependencies": {
+    "@finos/calm-schema": "1.4.0",
     "@opencode/plugin": "2.5.1",
     "ajv": "8.20.0"
   },

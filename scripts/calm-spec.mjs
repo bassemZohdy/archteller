@@ -3,6 +3,7 @@
 // CALM file alone. Looks, sizes, steps, traffic and the rule for large pictures live here, so calm.mjs only reads the file.
 import { textWidth } from './metrics.mjs';
 import { textRoom, contentHeight, sectionLines } from './sections.mjs';
+import { mergeInfo } from './calm-info.mjs';
 import { CALM, allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 
 // The look of each known node type (the icons are in assets/icons.txt); datastore is what official files call a database.
@@ -29,6 +30,8 @@ export const LARGE = 24;
 // Parts no step plays stand side by side in one row: up to 8 always fit, refusals start at about 10 (measured on 330 random files, TASK-186.3).
 export const IDLE_MAX = 8;
 
+// TASK-220 and later: what a spec field says when there is something to say.
+const infoOf = (x) => (x.info?.length ? { info: x.info } : {});
 export const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const text = (v) => typeof v === 'string' && v.trim().length > 0;
 // The checks every CALM reader makes: a failure names the path, the problem and the fix.
@@ -74,7 +77,9 @@ export function draftOf(arch) {
   const nodes = arch.cards.map((c) => {
     const look = lookOf(c.type);
     if (!kinds.has(c.kind)) kinds.set(c.kind, { color: look.color, ...(look.icon ? { icon: look.icon } : {}), ...(look.shape ? { shape: look.shape } : {}) });
-    return { id: c.id, kind: c.kind, title: c.name, sub: [c.type], size: sizeOf({ title: c.name, sub: [c.type] }, look), ...(c.description ? { about: c.description } : {}), ...(c.group ? { group: c.group } : {}) };
+    // The technology of a part stands under its title in place of the type, which its panel then names (TASK-232).
+    const sub = [c.technology ?? c.type], info = c.technology ? { info: mergeInfo([{ title: 'Facts', items: [`Type: ${c.type}`] }], c.info) } : infoOf(c);
+    return { id: c.id, kind: c.kind, title: c.name, sub, size: sizeOf({ title: c.name, sub }, look), ...(c.description ? { about: c.description } : {}), ...info, ...(c.group ? { group: c.group } : {}) };
   });
   // A typed wire's kind is its type. Drawn both ways it is a kind of its own, <type>-both, with the look of its type.
   const wireTypes = new Map(), typed = (w) => (w.type && !['link', 'both'].includes(kindOf(w.type)) ? kindOf(w.type) : null);
@@ -90,9 +95,9 @@ export function draftOf(arch) {
       wireTypes.set(kind, { type, label: w.type.charAt(0).toUpperCase() + w.type.slice(1).replace(/[-_]/g, ' ') });
     }
     if (!edgeKinds.has(kind)) edgeKinds.set(kind, { ...look, ...(w.both ? { start: 'arrow', end: 'arrow' } : {}) });
-    return { id: w.id, from: w.from, to: w.to, kind };
+    return { id: w.id, from: w.from, to: w.to, kind, ...(w.label ? { label: w.label } : {}), ...(w.about ? { about: w.about } : {}), ...infoOf(w) };
   });
-  const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.parent ? { parent: b.parent } : {}) }));
+  const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.parent ? { parent: b.parent } : {}), ...(b.about ? { about: b.about } : {}), ...infoOf(b) }));
   return { title: arch.title, kinds: Object.fromEntries(kinds), edgeKinds: Object.fromEntries(edgeKinds), nodes, links, groups, wireTypes };
 }
 
@@ -200,7 +205,7 @@ export function stepsOfFlow(flow, names, journeys = journeysOf) {
 
 // A flow as a story: its id, title and about, and its default steps.
 export function flowStory(flow, names) {
-  return { id: flow.id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), steps: stepsOfFlow(flow, names) };
+  return { id: flow.id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), ...infoOf(flow), steps: stepsOfFlow(flow, names) };
 }
 
 // The traffic kinds that the journeys use, the reply of a round trip included, in the order they first appear.
@@ -309,7 +314,7 @@ export function assemble(arch, layer = null) {
   const authoredSize = new Set((L.nodes ?? []).filter((e) => Object.hasOwn(e.rest, 'size')).map((e) => e.id));
   const kinds = laidMap(draft.kinds, L.kinds ?? {}), edgeKinds = laidMap(draft.edgeKinds, wireLooks(draft.wireTypes, L.edgeKinds ?? {}));
   const nodes = laid(draft.nodes, L.nodes ?? []), links = laid(draft.links, L.links ?? []), groups = laid(draft.groups, L.groups ?? []);
-  const body = L.steps !== undefined ? { steps: L.steps }
+  const body = L.steps !== undefined ? { steps: L.steps, ...infoOf({ info: L.flowInfo }) }
     : L.stories !== undefined ? { stories: L.stories }
       : flowBody(arch);
   const steps = body.steps ?? body.stories.flatMap((st) => st.steps);
@@ -320,7 +325,7 @@ export function assemble(arch, layer = null) {
   const pick = (all, keep, ownKeys) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || ownKeys.has(k)));
   const drawnNodes = sizedNodes(fit.nodes, authoredSize, kinds);
   const out = {
-    version: 1, direction: 'DOWN', ...(L.presentation ?? {}),
+    version: 1, direction: 'DOWN', ...pageInfo(arch, body), ...(L.presentation ?? {}),
     title: L.title !== undefined ? L.title : draft.title,
     kinds: pick(kinds, new Set(drawnNodes.map((n) => n.kind)), authored(L.kinds ?? {})),
     edgeKinds: pick(edgeKinds, new Set(fit.links.map((l) => l.kind)), authored(L.edgeKinds ?? {})),
@@ -330,15 +335,26 @@ export function assemble(arch, layer = null) {
     ...(body.steps ? { steps: body.steps } : { stories: body.stories }),
   };
   const notes = [...arch.notes, ...(L.notes ?? []), ...fit.notes];
+  const floors = floorsFrom(arch.cards.filter((c) => drawnNodes.some((n) => n.id === c.id)), out.floors, notes);
+  if (floors) out.floors = floors;
   // A timeline (TASK-197) draws every part of its moments, and its steps are not a second file's: no unused-parts note applies to it.
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true }, enumerable: true });
+  // The labels the reader made from descriptions and interfaces: the build may drop one that finds no room; one the author wrote stays.
+  const written = new Set((L.links ?? []).filter((e) => Object.hasOwn(e.rest, 'label')).map((e) => e.id));
+  const autoLabels = new Set(fit.links.filter((l) => l.label && !written.has(l.id)).map((l) => l.id));
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels }, enumerable: true });
   return out;
+}
+
+// What the page says about the architecture as a whole; a flow played as plain steps has no story to say it under, so it is said here too.
+export function pageInfo(arch, body) {
+  const flow = body.info?.map((x) => ({ ...x, title: `${x.title} of the flow` })) ?? [];
+  return infoOf({ info: [...(arch.info ?? []), ...flow] });
 }
 
 // Without a second file: one flow gives the steps (each focused); two or more give a story each.
 function flowBody(arch) {
   const stories = arch.flows.map((f) => flowStory(f, arch.names));
-  if (stories.length === 1) return { steps: stories[0].steps.map((s) => ({ ...s, focus: true })) };
+  if (stories.length === 1) return { steps: stories[0].steps.map((s) => ({ ...s, focus: true })), ...infoOf(stories[0]) };
   return { stories };
 }
 
@@ -347,4 +363,48 @@ export function specOf(arch) {
   if (!arch.flows.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md), or list a flow file under flows in that second file`);
   if (!arch.wires.length) throw new Error(`Invalid CALM file ${arch.file} at $.relationships: no relationship connects parts, so there is no wire to draw. Fix: add a connects or interacts relationship between two parts`);
   return assemble(arch, null);
+}
+
+// The floors of the 3D view (TASK-232). tier in the metadata of a part names its floor; the floors come in the order the CALM file first names
+// them. floors in a second file only orders and titles them: an entry names a tier, or lists its parts, and a part listed on another floor than
+// that of its tier is an error. cards: those drawn; written: floors of the second file or undefined. Returns the floors, or undefined.
+const FLOORS_MAX = 8;
+function floorsFrom(cards, written, notes) {
+  const tiers = new Map();
+  for (const c of cards) if (c.tier) tiers.set(c.tier, [...(tiers.get(c.tier) ?? []), c.id]);
+  if (!tiers.size) return undefined;
+  if (written === undefined) {
+    const without = cards.filter((c) => !c.tier);
+    const why = without.length ? `${without.length} part${without.length === 1 ? ' has' : 's have'} no tier in the metadata: ${without.slice(0, 6).map((c) => `"${c.name}"`).join(', ')}${without.length > 6 ? ', ...' : ''}`
+      : tiers.size > FLOORS_MAX ? `the metadata names ${tiers.size} tiers and the 3D view has at most ${FLOORS_MAX} floors` : null;
+    if (why) notes.push({ path: '$.nodes', problem: `${why}; the build picks the floors of the 3D view instead`, fix: 'give every part a tier, or none, and use at most 8 names; or list the floors under floors in a second file' });
+    return why ? undefined : [...tiers].map(([tier, nodes]) => ({ title: tier, nodes }));
+  }
+  if (!Array.isArray(written)) return written; // the validator names it
+  const tierOf = new Map(cards.map((c) => [c.id, c.tier])), floorOf = new Map();
+  const claim = (tier, i, path, who) => {
+    const at = floorOf.get(tier) ?? i;
+    ok(at === i, path, `${who} belongs to tier "${tier}", which is floor ${at + 1}`, 'put the parts of one tier on one floor, or change tier in the metadata of the part');
+    floorOf.set(tier, i);
+  };
+  const named = written.map((f, i) => {
+    if (!obj(f)) return null;
+    if (f.tier !== undefined) ok(tiers.has(f.tier), `$.floors[${i}].tier`, `no part has the tier "${f.tier}" in its metadata`, `use one of ${[...tiers.keys()].map((t) => `"${t}"`).join(', ')}`);
+    const tier = f.tier ?? (tiers.has(f.title) ? f.title : null);
+    if (tier !== null) claim(tier, i, `$.floors[${i}]`, 'the floor');
+    return tier;
+  });
+  return written.map((f, i) => {
+    if (!obj(f)) return f;
+    const { tier, ...rest } = f;
+    if (f.nodes === undefined && named[i] !== null) return { title: named[i], ...rest, nodes: tiers.get(named[i]) };
+    (Array.isArray(f.nodes) ? f.nodes : []).forEach((id, k) => {
+      const t = tierOf.get(id), p = `$.floors[${i}].nodes[${k}]`;
+      if (!t) return;
+      ok(named[i] === null || named[i] === t, p, `"${id}" has the tier "${t}" in its metadata, and this floor is the tier "${named[i]}"`, `move it to the floor of "${t}", or change tier in the metadata of the part`);
+      named[i] = t;
+      claim(t, i, p, `"${id}"`);
+    });
+    return rest;
+  });
 }

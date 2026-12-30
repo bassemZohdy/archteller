@@ -181,7 +181,7 @@ export function expandStories(s) {
   placeAll(s, s.stories);
   const steps = [], stories = [];
   for (const st of s.stories) {
-    stories.push({ id: st.id, title: st.title, group: st.group ?? null, about: st.about ?? null, start: steps.length, count: st.steps.length });
+    stories.push({ id: st.id, title: st.title, group: st.group ?? null, about: st.about ?? null, ...(st.info !== undefined ? { info: st.info } : {}), start: steps.length, count: st.steps.length });
     for (const x of st.steps) steps.push(x.focus === undefined ? { ...x, focus: true } : x);
   }
   return { ...s, steps: carryFailed(steps, stories.map((m) => m.start), s.nodes), stories };

@@ -418,12 +418,12 @@ test('TASK-186.2 fmt refuses a CALM file with a clear message and changes nothin
   assert.equal(readFileSync(file, 'utf8'), before);
 });
 
-test('TASK-186.2 interfaces, controls, metadata, details and relationship descriptions never reach the page', () => {
+test('TASK-186.2 hosts, user names, broken controls and undocumented fields never reach the page; ports, controls and descriptions do', () => {
   const page = buildPage(fixture('secrets.architecture.json'));
-  for (const secret of ['clerk.intranet.example', '48213', 'svc_zeta_reader', 'ctl-ZETA-77', 'ctl-ZETA-78', 'owner-ZETA', 'ledger-db.corp-zeta.test',
-    '61337', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505', 'relay-ZETA-9']) {
+  for (const secret of ['clerk.intranet.example', 'svc_zeta_reader', 'ctl-ZETA-78', 'ledger-db.corp-zeta.test', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505']) {
     assert.equal(page.includes(secret), false, `"${secret}" is in the page`);
   }
+  for (const said of ['port 48213', 'port 61337', 'ctl-ZETA-77', 'owner-ZETA-team', 'relay-ZETA-9']) assert.ok(page.includes(said), `"${said}" is on the page since TASK-219 to TASK-221`);
   assert.ok(page.includes('Books each entry.'), 'a part description does reach the page as about');
 });
 

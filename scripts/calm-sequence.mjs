@@ -5,7 +5,7 @@
 import { textWidth } from './metrics.mjs';
 import { closest } from './unknown-fields.mjs';
 import { CALM, safeName } from './calm.mjs';
-import { draftOf, laidMap, sizedNodes, trafficFor, runsOf, messageIdsOf, fail, ok, obj, text } from './calm-spec.mjs';
+import { pageInfo, draftOf, laidMap, sizedNodes, trafficFor, runsOf, messageIdsOf, fail, ok, obj, text } from './calm-spec.mjs';
 
 // The edge kinds a sequence uses: a request is a plain line, an answer a dashed green one (as the layered picture draws them).
 const EDGE = { link: { color: '#64748b' }, answer: { color: '#4ade80', dash: '5 4' } };
@@ -27,7 +27,7 @@ const refuseKeys = (e, p, table) => { for (const k of Object.keys(table)) if (Ob
 // Every message of the flow, in its order: its id, sequence number, description, whether it is an answer, and the ends of the move.
 export function flowMessages(flow) {
   return runsOf(flow.transitions).flatMap((run) => messageIdsOf(run).map(({ id, t, m }) => ({
-    id, n: t.n, back: !!t.back, desc: t.desc, from: m.from, to: m.to,
+    id, n: t.n, back: !!t.back, desc: t.desc, from: m.from, to: m.to, wire: m.wire,
   })));
 }
 
@@ -162,8 +162,10 @@ export function sequenceSpec(arch, play) {
     if (!fits) tooLong.push(m.id);
     return fits ? m.desc : String(m.n);
   };
+  // What the relationship under a message says goes with the message (TASK-219): its description and the interface and controls.
+  const said = new Map(arch.wires.map((w) => [w.id, { ...(w.about ? { about: w.about } : {}), ...(w.info?.length ? { info: w.info } : {}) }]));
   const messages = drawn.map((m) => {
-    const rest = authoredLinks.get(m.id) ?? {};
+    const rest = { ...said.get(m.wire), ...(authoredLinks.get(m.id) ?? {}) };
     return { id: m.id, from: m.from, to: m.to, kind: m.back ? 'answer' : 'link', ...(rest.label === undefined ? { label: labelOf(m) } : {}), ...rest };
   });
   if (tooLong.length) notes.push({ path: '$.links', problem: `descriptions too long for their arrows: ${tooLong.join(', ')}; those arrows show their sequence numbers`,
@@ -175,7 +177,7 @@ export function sequenceSpec(arch, play) {
   const { traffic, legend } = trafficFor(steps, play.traffic, play.legend);
   const usedNodeKinds = new Set(nodes.map((n) => n.kind));
   const out = {
-    version: 1, ...presentation, diagram: 'sequence',
+    version: 1, ...pageInfo(arch, flow), ...presentation, diagram: 'sequence',
     title: play.title,
     kinds: pick(kinds, usedNodeKinds, new Set(Object.keys(play.kinds ?? {}))),
     edgeKinds, traffic, legend,

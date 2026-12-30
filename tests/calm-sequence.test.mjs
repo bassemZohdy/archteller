@@ -243,7 +243,7 @@ test('TASK-195 a sequence file writes no direction, and an authored direction is
   assert.ok(given.some((w) => w.path === '$.direction'), 'validate warns about direction');
 });
 
-test('TASK-195 interfaces, controls and metadata of the CALM file never reach the page of a sequence', () => {
+test('TASK-195 hosts, user names and undocumented fields of the CALM file never reach the page of a sequence', () => {
   const dir = tmp();
   copyFileSync(fixture('secrets.architecture.json'), join(dir, 'secrets.architecture.json'));
   const secrets = readJson(fixture('secrets.architecture.json'));
@@ -252,9 +252,10 @@ test('TASK-195 interfaces, controls and metadata of the CALM file never reach th
   const out = join(dir, 'out');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, out]);
   const page = readFileSync(join(out, 'index.html'), 'utf8');
-  for (const secret of ['clerk.intranet.example', '48213', 'svc_zeta_reader', 'ctl-ZETA-77', 'owner-ZETA', 'ledger-db.corp-zeta.test', '61337', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505', 'relay-ZETA-9']) {
+  for (const secret of ['clerk.intranet.example', 'svc_zeta_reader', 'ctl-ZETA-78', 'ledger-db.corp-zeta.test', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505']) {
     assert.equal(page.includes(secret), false, `"${secret}" is in the page`);
   }
+  for (const said of ['port 48213', 'port 61337', 'ctl-ZETA-77', 'owner-ZETA-team', 'relay-ZETA-9']) assert.ok(page.includes(said), `"${said}" is on the page since TASK-219 to TASK-221`);
 });
 
 test('TASK-195 a damaged sequence file gives only clear messages: 3,000 random changes, in a few seconds', () => {

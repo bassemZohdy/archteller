@@ -15,9 +15,11 @@ archteller build shop.architecture.json out/
 |---|---|
 | node: `name`, `node-type`, `description` | card: title, line under it, text of its panel |
 | `composed-of`, `deployed-in` | boundary around its parts |
-| `connects`, `interacts` | wire; all relationships between two parts are one wire |
+| `connects`, `interacts` | wire; all relationships between two parts are one wire. The `description` is its label when it fits, and always its text |
 | flow | story; a single flow becomes the steps of the diagram |
 | transition | step; the description is its caption, and an answer right after its request joins it |
+
+| `interfaces`, `controls`, `adrs`, a flow's `requirement-url` | text and links beside the picture (see below) |
 
 The build places the cards. Nothing else is needed.
 
@@ -25,7 +27,59 @@ The build places the cards. Nothing else is needed.
 - Parts the flows do not use are drawn and dimmed. With several flows the page draws the wires of the chosen one; **None (all wires)** in the menu shows every part and wire at once, also the wires no flow uses.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
 - **Give each connection a type** in its metadata, and the wires differ by type (see below).
-- Schema versions 1.0 to 1.4 work. Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
+- Schema versions 1.0 to 1.4 work; another release in `$schema` gets a warning, and the address is not opened.
+- **Nothing is left out without a word.** A field of CALM that ArchTeller does not draw or show gets one warning, which names the field and its places. Keys that CALM does not define, and `metadata`, belong to the owner of the file and get none.
+- Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
+
+## Texts beside the picture
+
+A click on a card opens its panel, with what the CALM file says about the part and what each of its connections is for. A click on a connection opens its own text. The **Details** button (key `d`) shows the rest: this step, this story, the whole architecture and its boundaries. A dot on the button means that the shown step has a text of its own.
+
+| CALM | Where it shows |
+|---|---|
+| `description` of a relationship | label of the wire (up to 220 px) and its text; `label` under `links` in a second file wins |
+| `interfaces` of a node | its panel, section Interfaces |
+| `interfaces` that a `connects` names, `protocol` of CALM 1.3 | the wire: `Asks for a page (HTTPS :443)`; the destination's interface comes first |
+| `controls` of the architecture, a node, a relationship or a flow | section Controls: the name and `description`, and each `requirement-url` as text |
+| `requirement-url` of a flow | section Requirement, as text |
+| `adrs` of the architecture | Details, section Decision records. An `http` or `https` address is a link that opens in a new tab; anything else is text |
+
+- The build opens no address, and neither does the page on its own. `config`, `config-url` and `definition-url` stay in the CALM file, with a warning where they are left out.
+- A label that finds no room is left off its wire, with a warning, and its text stays in the panels. For more labels write short ones in a second file.
+
+**Interfaces hide the host.** `interfaces` in a second file decides how much of them a page shows:
+
+| `"interfaces"` | Shows |
+|---|---|
+| `"ports"` (default) | protocol and port, such as `HTTPS :443`. Without the field in the second file, a warning names what is hidden |
+| `"none"` | nothing |
+| `"all"` | every field, the host too, but no user, password, query or fragment of an address |
+
+A field whose name or value looks like a password, secret, token, key, user or credential never reaches the page, also with `"all"`. The warning names the field, not its value. Do not rely on it: keep secrets out of the CALM file.
+
+**Read what the build lists.** A page is made to be shared, so the build ends with a line `On the page from the CALM file`, which names the interfaces, controls, records and facts it shows. Read it with the user before the page leaves the company.
+
+## Metadata keys
+
+ArchTeller reads these keys and no others. Any other key is left alone.
+
+| Key in `metadata` of a node | On the page |
+|---|---|
+| `owner` | the panel, section Facts |
+| `business-criticality` | the panel, section Facts |
+| `data-classification` | the panel, section Facts |
+| `technology` | under the title of the card, in place of the node type, which moves to the panel |
+| `tier` | the floor of the part in the 3D view (see below) |
+
+`wire-type` in the metadata of a relationship is the sixth (next section). The value is a text; `technology` and the first three may be a list of texts. A value of another type gets a warning and is left out.
+
+**`tier` makes the floors.** When every part drawn has a `tier`, each tier is one floor, in the order the CALM file first names them, at most eight. When some have none, a warning says so and the build picks the floors. `floors` in a second file then only orders and titles them:
+
+```json
+"floors": [ { "tier": "channel", "title": "What people use" }, { "tier": "data", "title": "Stores" } ]
+```
+
+A part listed under `nodes` of another floor than that of its tier is an error: change the metadata, since the tier is a fact about the architecture.
 
 ## Types of wires
 
@@ -186,4 +240,4 @@ When the question is who calls whom and in what order, set `diagram` in the seco
 
 - `calm validate` checks the rules of CALM, and rules of an organisation belong in a CALM standard or pattern. Suggest running it first; ArchTeller does not replace it.
 - `archteller validate` checks what is drawn. A problem in the CALM file is reported with that file's name and path; later messages name parts by their id, `$.nodes["payments"].title`.
-- Nothing about hosts, ports, users or controls goes into the page, and of the metadata only `wire-type`. The names and descriptions do: read them before the page is shared.
+- Names, descriptions, ports, controls, decision records and the documented metadata go into the page. Hosts do only with `"interfaces": "all"`. Read them, and the list the build prints, before the page is shared.

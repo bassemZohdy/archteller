@@ -7,8 +7,10 @@
 import { basename, dirname, resolve } from 'node:path';
 import { CALM, titleOf, idOf, allocator, flat, kindOf, safeName } from './calm.mjs';
 import { assemble, obj, text, fail, ok } from './calm-spec.mjs';
-import { calmPath, readArch, overlaysOf, listOf, OWN } from './calm-second.mjs';
+import { calmPath, readArch, overlaysOf, listOf, readOptions, OWN } from './calm-second.mjs';
 import { closest } from './unknown-fields.mjs';
+import { schemaNotes, adrsOf, controlsOf, mergeInfo } from './calm-info.mjs';
+import { leftOutNotes } from './calm-fields.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // The seconds a step keeps after its last event (pacing.tail), so that each step can be read as it plays.
@@ -66,7 +68,7 @@ function momentsOf(json, folder, report, notes) {
     if (value === undefined) noArchitecture(m, archAt, report);
     calmPath(value, archAt, 'the path of a CALM architecture file', 'versions/v1.architecture.json', report);
     return { id: m['unique-id'], name: m.name, description: typeof m.description === 'string' ? m.description : '', path: value,
-      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes) };
+      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes), info: mergeInfo(adrsOf(m.adrs), controlsOf(m.controls)) };
   });
 }
 
@@ -114,7 +116,7 @@ function partsOf(vs) {
     const drawn = idx((k) => cards.includes(k) || boundaries.includes(k));
     const latest = present[present.length - 1], last = at(latest);
     const bHolder = boundaries.length ? at(boundaries[boundaries.length - 1]).holder : null;
-    parts.set(raw, { raw, name: last.name, type: last.type, description: last.description, holder: last.holder,
+    parts.set(raw, { raw, name: last.name, type: last.type, description: last.description, technology: last.technology, tier: last.tier, info: last.info, holder: last.holder,
       group: last.container && last.card ? raw : last.holder, bHolder, present, cards, boundaries, drawn, card: last.card });
     collectChanges(parts.get(raw), S, changes);
   }
@@ -241,18 +243,19 @@ function pictureOf(vs, S, parts, order, warnings) {
   const cards = cardRaws.map((raw) => {
     const p = parts.get(raw);
     const group = p.group !== undefined && p.group !== null && boundaryRaws.has(p.group) ? id.get(p.group) : undefined;
-    const card = { id: id.get(raw), raw, name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, group, cards: p.cards };
+    const card = { id: id.get(raw), raw, name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, technology: p.technology, tier: p.tier, info: p.info, group, cards: p.cards };
     cardMarks(card, S, n, marks);
     return card;
   });
   const boundaries = [...boundaryRaws].map((raw) => {
     const p = parts.get(raw), parent = p.bHolder !== null && boundaryRaws.has(p.bHolder) ? id.get(p.bHolder) : null;
-    return { id: id.get(raw), raw, name: p.name, parent, hidden: stepsHidden(n, p.boundaries) };
+    const own = cardRaws.includes(raw) ? { about: '', info: [] } : { about: flat(p.description), info: p.info }; // a container that is a card too says these on its card
+    return { id: id.get(raw), raw, name: p.name, parent, hidden: stepsHidden(n, p.boundaries), ...own };
   });
   const allocWire = allocator(new Set());
   const wires = wiresOf(vs, S, parts, warnings).map((w) => ({
     id: allocWire(idOf(w.rel)), key: [w.latest.from, w.latest.to].sort().join('\n'), from: id.get(w.latest.from), to: id.get(w.latest.to), both: w.latest.both, type: w.latest.type,
-    hidden: stepsHidden(n, w.ks), rels: w.rels,
+    label: w.latest.label, about: w.latest.about, info: w.latest.info, hidden: stepsHidden(n, w.ks), rels: w.rels,
   }));
   return { cards, boundaries, wires, marks };
 }
@@ -271,20 +274,24 @@ function stepsOf(vs, cards, marks, current) {
     if (appear.length) step.appear = appear;
     if (ghost.length) step.ghost = ghost;
     if (Object.keys(badges).length) step.badges = badges;
+    const info = mergeInfo(m.info, v.arch.info); // what the moment and its architecture say about themselves
+    if (info.length) step.info = info;
     return step;
   });
 }
 
 // The timeline read and merged, without any second file: the moments, the picture, the steps of the moments and the notes (the warnings
 // about the renamed parts are added by notesOf, once the second file is known). file: the timeline as its calm names it (or its name).
-function modelOf(json, file, folder) {
-  const report = reporterOf(file), notes = [], warnings = [];
+// opts: what the second file says about reading the architectures (readOptions in calm-second.mjs).
+function modelOf(json, file, folder, opts = {}) {
+  const report = reporterOf(file), notes = [...schemaNotes(json, file)], warnings = [];
   const moments = momentsOf(json, folder, report, notes);
   const current = currentOf(json, moments, report);
-  const vs = moments.map((moment) => ({ moment, arch: readArch(moment.path, moment.full, [], { at: moment.at, report, withFlows: false }) }));
+  const vs = moments.map((moment) => ({ moment, arch: readArch(moment.path, moment.full, [], { at: moment.at, report, withFlows: false, ...opts }) }));
   if (!vs.some((v) => v.arch.wires.length)) report('$.moments', 'no relationship connects parts in any moment, so there is no wire to draw',
     'add a connects or interacts relationship between two parts to one of the architectures');
   for (const v of vs) notes.push(...v.arch.notes);
+  notes.push(...leftOutNotes(json, 'timeline', file));
   const { S, order, parts, changes } = partsOf(vs);
   const pic = pictureOf(vs, S, parts, order, warnings);
   const steps = stepsOf(vs, pic.cards, pic.marks, current);
@@ -411,7 +418,7 @@ function titledRaws(pic, over) {
 export function specFromSecondTimeline(second, folder, json) {
   refuseTop(second);
   const calm = second.calm;
-  const m = modelOf(json, calm, dirname(resolve(folder, calm)));
+  const m = modelOf(json, calm, dirname(resolve(folder, calm)), readOptions(second));
   const over = overlaysOf(second, { cards: m.pic.cards, boundaries: m.pic.boundaries, aliases: namesOf(m.pic.wires) }, MOMENT_WORDS);
   return drawTimeline(m, {
     title: second.title, over, steps: stepsOverlayOf(second.steps, m.vs), pacing: second.pacing, legend: second.legend,
@@ -426,9 +433,7 @@ function drawTimeline(m, s) {
   const over = s?.over ?? { nodes: [], links: [], groups: [], kinds: {}, edgeKinds: {} };
   const arch = {
     file: basename(m.file), title: m.title, names: new Map(), notes: [], aliases: new Map(), flows: [],
-    cards: pic.cards.map(({ id, name, type, kind, description, group }) => ({ id, name, type, kind, description, group })),
-    boundaries: pic.boundaries.map(({ id, name, parent }) => ({ id, name, parent })),
-    wires: pic.wires.map(({ id, from, to, both, type }) => ({ id, from, to, both, type })),
+    cards: pic.cards, boundaries: pic.boundaries, wires: pic.wires, info: [],
   };
   const layer = {
     timeline: true, parts: 'all', title: s?.title !== undefined ? s.title : m.title, notes: notesOf(m, s?.titled ?? new Set()),
