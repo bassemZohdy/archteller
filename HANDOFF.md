@@ -5,8 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-30)
 
 - Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`) and the clean-up after it (TASK-236). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
-- Next: a flag of `export` that also writes the spec made from a CALM file (TASK-237).
+- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236) and `export --spec` (TASK-237). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -24,6 +23,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 | `calm-sequence.mjs` | flows as sequence diagrams |
 | `calm-decorators.mjs` | deployment status and control results |
 | `calm-c4.mjs`, `finos.mjs` | C4 levels; FINOS's mapping, icons and colours |
+| `export-spec.mjs` | `export --spec`: the spec made from a CALM file, as a copy to edit |
 | `calm-fields.mjs` | every field of the CALM schema, used or left out |
 
 ## Claude plugin directory

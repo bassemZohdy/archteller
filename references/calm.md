@@ -28,7 +28,6 @@ archteller build shop.architecture.json out/
 | `connects`, `interacts` | wire; all relationships between two parts are one wire. The `description` is its label when it fits, and always its text |
 | flow | story; a single flow becomes the steps of the diagram |
 | transition | step; the description is its caption, and an answer right after its request joins it |
-
 | `options` (a decision) | story with one step for each option (see below) |
 | a node's `details.detailed-architecture` | page of its own, opened from the card (see below) |
 | `interfaces`, `controls`, `adrs`, a flow's `requirement-url` | text and links beside the picture (see below) |
@@ -40,6 +39,7 @@ The build places the cards. Nothing else is needed.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
 - **Give each connection a type** in its metadata, and the wires differ by type (see below).
 - Schema versions 1.0 to 1.4 work; another release in `$schema` gets a warning, and the address is not opened.
+- To edit the result by hand, `archteller export shop.architecture.json out/ --spec` writes the spec made from the file, and from a second file, as `out/spec.json`. It is a copy: a later change of the CALM file does not reach it, so prefer a second file. The pages of detailed architectures are not in it, and a different `spec.json` already in the folder is never overwritten.
 - **Nothing is left out without a word.** A field of CALM that ArchTeller does not draw or show gets one warning, which names the field and its places. Keys that CALM does not define, and `metadata`, belong to the owner of the file and get none.
 - Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
 

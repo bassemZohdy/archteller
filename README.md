@@ -230,6 +230,8 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 `export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one. A diagram with several stories gets one folder per story, named by its id; `--story ID` exports one of them, also with `--profile document`, and `gif.py --story ID` records one.
 
+For a CALM file, `export --spec` also writes the spec made from it as `spec.json`, for editing by hand. It is a copy: a later change of the CALM file does not reach it.
+
 `export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame). `scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
 
 ## Use it from npm
@@ -244,7 +246,7 @@ npx archteller@0.1.13 fmt spec.json [--check]   # reading-order keys, two-space 
 npx archteller@0.1.13 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
 npx archteller@0.1.13 types   # the diagram types and their init templates
 npx archteller@0.1.13 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx archteller@0.1.13 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx archteller@0.1.13 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--spec] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCHTELLER_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
