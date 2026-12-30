@@ -17,7 +17,7 @@ Decided 2026-12-30: what FINOS already ships for CALM is reused, and ArchTeller 
 
 | FINOS ships | What it is | How ArchTeller reuses it |
 |---|---|---|
-| `@finos/calm-cli` (npm, Apache-2.0) | `validate`, `generate` (an architecture from a pattern), `docify`, `template`, `init-ai` | `validate` in CI (TASK-216); `generate` named in the message that refuses a pattern (TASK-231). Run through `npx`, never a dependency of the package: it is 5 MB and brings Mermaid and a browser driver. |
+| `@finos/calm-cli` (npm, Apache-2.0) | `validate`, `generate` (an architecture from a pattern), `docify`, `template`, `init-ai` | `validate` in CI (TASK-216), and with a pattern before the build (TASK-231); `generate` named in the message that refuses a pattern alone. Run through `npx`, never a dependency of the package: it is 5 MB and brings Mermaid and a browser driver. |
 | the `calm` skill (`calm init-ai -p claude`, also Codex, OpenCode, Copilot and others) | guides for writing architectures, nodes, relationships, interfaces, metadata, controls, flows, patterns, standards, timelines, moments and decorators | ArchTeller's skill sends the user there to write or fix a CALM file (TASK-235); our docs keep only what ArchTeller reads. |
 | the architecture-discovery skill (calm.finos.org) | a CALM file from a codebase | named in the skill beside the `calm` skill (TASK-235). |
 | `@finos/calm-schema` (npm, Apache-2.0) | the schema of each release | a dev dependency for tests: every field of a release is listed (TASK-217) and the released versions known (TASK-218). |
@@ -51,7 +51,7 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | relationship `description` | left out | CALM | TASK-219 |
 | node `interfaces`, interfaces named by `connects`, 1.3 `protocol` | left out for safety | CALM, a flag in the second file (port and protocol by default) | TASK-220 |
 | `controls` of the architecture, nodes, relationships and flows; flow `requirement-url` | left out | CALM (text only) | TASK-221 |
-| `adrs` of the architecture and of moments | left out | CALM (text only) | TASK-222 |
+| `adrs` of the architecture and of moments | left out | CALM, as links | TASK-222 |
 | node `details.detailed-architecture`, `details.required-pattern` | left out | CALM | TASK-223 |
 | `options` (decisions) | warned, not drawn | CALM, titles in the second file | TASK-224 |
 | flow document `architecture-url` | not read | CALM | TASK-225 |
@@ -60,7 +60,7 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | a changed interface, control or detail in a timeline | no badge | CALM | TASK-228 |
 | decorators; the deployment and control-evaluation standards; evidence | refused | CALM | TASK-229 |
 | the C4 mapping standard 1.1, node-type icons | not read | CALM standard, looks in the second file | TASK-230 |
-| patterns | refused | `calm generate` makes the architecture | TASK-231 |
+| patterns | refused | used only to validate, with `calm validate -p` | TASK-231 |
 | other metadata keys of nodes, relationships, flows and the architecture | left out | metadata, one key at a time | TASK-232 |
 | the second file as a CALM decorator | no | to decide | TASK-233 |
 | several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
@@ -68,7 +68,7 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 
 ## Safety, for every task
 
-- No address is followed: `$schema`, `definition-url`, `requirement-url`, `config-url`, `adrs`, `architecture-url` and `detailed-architecture` with a web address stay text, or are refused where a file must be read. Local paths only, from the file's own folder, as today.
+- No address is followed by the build: `$schema`, `definition-url`, `requirement-url`, `config-url`, `architecture-url` and `detailed-architecture` with a web address stay text, or are refused where a file must be read. ADRs are the one kind shown as links (decided 2026-12-30): only `http` and `https`, opened by the reader, never fetched. Local paths only, from the file's own folder, as today.
 - Interfaces follow one flag in the second file (decided 2026-12-30): by default port and protocol show and the host is hidden; `none` hides every detail; `all` shows the host too. Secret-like fields never show.
 - Text from CALM reaches the page as text (`textContent` or the escaped `DATA` block), like any spec text.
 - A page is made to be shared. Whatever reaches it that was left out before (interfaces, control and ADR names) is listed by the build, so the author can read it before sharing.
@@ -76,7 +76,7 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 ## Order
 
 1. TASK-216 and TASK-217: cheap, and they protect what is there.
-2. TASK-218, TASK-219, TASK-221, TASK-222: safe text.
+2. TASK-218, TASK-219, TASK-221, TASK-222: safe text and links.
 3. TASK-220 and TASK-235.
 4. TASK-226, TASK-224, TASK-227: alternatives and history, which suit a story.
 5. TASK-223, TASK-225, TASK-228, TASK-229, TASK-230, TASK-234.
@@ -84,9 +84,8 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 
 ## Open for the maintainer
 
-Decided 2026-12-30: TASK-220, interfaces behind one flag, port and protocol by default. Settled by reuse: TASK-231, patterns stay refused and the message names `calm generate`.
+Decided 2026-12-30: TASK-220, interfaces behind one flag, port and protocol by default; TASK-222, ADRs as links; TASK-231, patterns only to validate, never drawn.
 
-- TASK-222: may an ADR address be a link on a page that is shared, or only its name?
 - TASK-230: copy FINOS's default C4 mapping and node-type icons into this repository with their license and notice, or have the user pass the mapping file.
 - TASK-232: which keys are architecture facts. FINOS's metadata guide already uses `owner`, `business-criticality` and `data-classification`; other candidates are a part's tier (`floors` in the 3D view, now in the second file) and technology.
 - TASK-233: whether the second file may also be written as a CALM decorator.
