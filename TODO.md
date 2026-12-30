@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 238.
+Ids continue from the changelog. The next free id is 239.
 
 ## Open
 
@@ -11,7 +11,7 @@ Ids continue from the changelog. The next free id is 238.
 - [ ] **TASK-206** (chore, maintainer): Deprecate `arch-storyboard` and `opencode-arch-storyboard` on npm with a message that names the new packages; do not unpublish them, because the live plugin runs the old one. The maintainer said yes on 2026-12-30. It needs their npm login: the token of the repository may only stage. Check: `npm view arch-storyboard deprecated` shows the message, and the package still works.
 - [ ] **TASK-207** (feat, optional): Put the examples gallery at `archteller.bassem.dev`. Check: the page and three examples open there.
 - [ ] **TASK-208** (chore): Update links to the old name in the maintainer's other repositories. Check: a search of clones of those repositories finds none.
-- [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. Not as it is: the check of 2026-12-30 found that it would meet the finding that stopped the old plugin, and that it has no README, which the directory requires (see "Before the new submission" in `HANDOFF.md`). How the plugin gets the builder is the maintainer's decision. Check: the portal shows ArchTeller as live.
+- [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal, once a version with everything under `[Unreleased]` is on npm: the plugin describes it, and people install the package from there. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
 
 ## Not planned
 

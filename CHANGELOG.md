@@ -30,6 +30,7 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 
 ### Changed
 
+- **TASK-238** — The Claude plugin runs the ArchTeller you installed and never downloads one: install it once with `npm install --global archteller`, or as a dev dependency of a project. Its README says how, and names the optional tools.
 - **TASK-230** — Parts of a CALM file have the colours and icons of FINOS's CALM Hub, copied with their license into `assets/finos/`. An unknown type is grey. Pages from a CALM file look different after a rebuild.
 - **TASK-217**, **TASK-218** — A CALM field that the page does not show, and a `$schema` of an unknown release, each get a warning.
 - A CALM file's page shows more than it did: ports, controls and decision records. The build ends with a list of it, to read before the page is shared.

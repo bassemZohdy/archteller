@@ -6,7 +6,7 @@ Read this when the user has an architecture in CALM, the Common Architecture Lan
 
 FINOS has a skill for that, and this document does not repeat it. ArchTeller reads the result.
 
-- **By hand or with the user:** `calm init-ai -p claude`, from FINOS's command line tool (the package `@finos/calm-cli`), puts FINOS's `calm` skill into the repository (`-p` also takes `copilot`, `kiro`, `codex`, `bob` and `opencode`). It guides nodes, relationships, interfaces, controls, flows, patterns and timelines.
+- **By hand or with the user:** FINOS's `calm` skill guides nodes, relationships, interfaces, controls, flows, patterns and timelines. It comes with FINOS's command line tool; the plugin's README names it. Do not install it.
 - **From code:** FINOS's architecture-discovery skill reads a repository and writes a first draft: <https://calm.finos.org/tutorials/build-a-calm-architecture/architecture-discovery-skill-tutorial>. It is a draft; go through it with someone who knows the system.
 - Some of FINOS's guides still show the schema of release 1.3 and `protocol` on a relationship. In 1.4 the protocol is a field of the destination's interface. ArchTeller reads both.
 - For the picture, two things matter beyond the rules of CALM: at least one flow, and `wire-type` in the metadata of the relationships (see "Types of wires").

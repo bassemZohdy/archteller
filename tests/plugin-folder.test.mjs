@@ -56,7 +56,7 @@ test('FEAT-002.1 the marketplace points at skills/archteller', () => {
   assert.equal(market.plugins[0].source, './skills/archteller');
 });
 
-// FEAT-002.2: the skill runs the tool through a pinned npx and asks before downloading.
+// FEAT-002.2, TASK-238: the skill runs the ArchTeller the user installed, and never fetches or installs a package.
 const skillPath = join(pluginDir, 'skills/archteller/SKILL.md');
 const skillOnly = () => readFileSync(skillPath, 'utf8');
 // The skill reads as one text: SKILL.md plus its two plugin-only chapters.
@@ -73,21 +73,30 @@ test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', 
   assert.equal(fm.name, 'archteller');
   assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
   assert.match(fm.compatibility, /Node 22/); // the same minimum as `engines` in package.json
-  assert.match(fm.compatibility, /package runner/);
+  assert.match(fm.compatibility, /archteller command line tool, which the user installs/);
 });
 
-test('FEAT-002.2 the skill pins the package.json version in words', () => {
-  const text = skillText();
-  assert.ok(text.includes(`exactly version ${pkg.version}`), 'the exact version pin is missing');
-  assert.doesNotMatch(text, /archteller@/, 'a package spec with an at sign reads as an address to the directory check');
-  assert.doesNotMatch(text, /npx|npm /, 'the directory text check flags package-manager names');
+test('TASK-238 every package the plugin text runs is one that is installed, and nothing tells Claude to install one', () => {
+  const docs = walk(join(pluginDir, 'skills')).filter((f) => f.endsWith('.md'));
+  assert.ok(docs.length > 5);
+  for (const f of docs) {
+    const text = readFileSync(f, 'utf8');
+    for (const [call] of text.matchAll(/\bnpx\b.{0,30}/g)) assert.match(call, /^npx --no-install archteller/, `${rel(f)}: ${call}`);
+    assert.doesNotMatch(text, /npm (i|install|exec)\b|pip3? install|bunx|pnpm dlx|yarn dlx|init-ai|brew install|git clone/, rel(f));
+    assert.ok(!text.includes(pkg.version), `${rel(f)} names the version; only the manifest does`);
+  }
+  assert.match(skillText(), /Never install or download it/);
+  assert.match(skillText(), /npx --no-install archteller --version/);
 });
 
-test('FEAT-002.2 it asks before downloading and says what and from where', () => {
-  const text = skillText();
-  assert.match(text, /ask before fetching/i);
-  assert.match(text, /public registry/i);
-  assert.match(text, /no-fetch, offline/);
+test('TASK-238 the plugin has a README of its own that says how to install ArchTeller and what the plugin runs', () => {
+  const text = readFileSync(join(pluginDir, 'README.md'), 'utf8');
+  const words = text.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter((w) => /\w/.test(w));
+  assert.ok(words.length >= 40, 'the directory asks for 40 words outside code blocks');
+  assert.match(text, /npm install --global archteller/);
+  assert.match(text, /never downloads or installs a package/);
+  assert.ok(text.includes(`22 or later`) && pkg.engines.node.includes('22'));
+  assert.ok(!text.includes(pkg.version), 'the README names the version; only the manifest does');
 });
 
 test('FEAT-002.2 it names no scripts/ path the plugin does not ship', () => {
@@ -97,7 +106,7 @@ test('FEAT-002.2 it names no scripts/ path the plugin does not ship', () => {
 // FEAT-002.3: references are generated from the root skill, never hand-copied, so the plugin cannot drift.
 const refsDir = join(pluginDir, 'skills/archteller/references');
 const rootRefs = existsSync(join(root, 'references')) ? readdirSync(join(root, 'references')).filter((f) => f.endsWith('.md')) : [];
-const toPluginDoc = async (text) => (await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href)).toPluginDoc(text, pkg.version);
+const toPluginDoc = async (text) => (await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href)).toPluginDoc(text);
 
 test('FEAT-002.3 every root reference is generated into the plugin', async () => {
   assert.ok(rootRefs.length >= 4, 'expected the four root references');
@@ -107,12 +116,11 @@ test('FEAT-002.3 every root reference is generated into the plugin', async () =>
   }
 });
 
-test('FEAT-002.3 the plugin references name no scripts/ path and run through the pinned npx', () => {
+test('FEAT-002.3 the plugin references name no scripts/ path and run the installed tool', () => {
   const all = rootRefs.map((f) => readFileSync(join(refsDir, f), 'utf8')).join('\n');
   assert.doesNotMatch(all, /scripts\//);
   assert.doesNotMatch(all, /python3 verify/);
-  assert.ok(all.includes(`archteller@${pkg.version} build`), 'pinned build command missing');
-  assert.doesNotMatch(all, /npx|npm install/);
+  assert.ok(all.includes('npx --no-install archteller build'), 'build command missing');
 });
 
 test('FEAT-002.3 assets/icons.txt is copied for the icon names the references cite', () => {
@@ -174,16 +182,14 @@ test('the marketplace renames the old plugin, and the folder of the old listing 
   assert.equal(old.version, '1.7.0');
 });
 
-test('the Claude directory edition is the plugin folder plus the listing links, with no version in its text', async () => {
+test('the Claude directory edition is the plugin folder plus the listing links, with no version in its text', () => {
   const edition = join(root, 'directory/claude/archteller');
   const files = (base) => walk(base).map((p) => relative(base, p).split(sep).join('/')).sort();
   assert.deepEqual(files(edition), files(pluginDir), 'different files: run node scripts/package-plugins.mjs');
   const manifest = '.claude-plugin/plugin.json';
-  const { toDirectoryDoc } = await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href);
-  const isRef = (f) => f.startsWith('skills/archteller/references/') && f.endsWith('.md');
   // Text is compared with LF line endings (a Windows checkout may hold CRLF); the PNG is compared byte for byte.
   const comparable = (f, buf) => (f.endsWith('.png') ? buf : Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n')));
-  const expected = (f) => comparable(f, isRef(f) ? Buffer.from(toDirectoryDoc(readFileSync(join(pluginDir, f), 'utf8'), pkg.version)) : readFileSync(join(pluginDir, f)));
+  const expected = (f) => comparable(f, readFileSync(join(pluginDir, f)));
   const drifted = files(pluginDir).filter((f) => f !== manifest && !expected(f).equals(comparable(f, readFileSync(join(edition, f)))));
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
   // The directory refuses a text change in a live plugin, so only the manifest may name the version.

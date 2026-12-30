@@ -10,11 +10,10 @@ The build also fails if `legend` has more than 6 entries (3 rows × 2), keeping 
 Alternatives rejected: headless-browser measurement (browser/font-version dependence) and a loose constant estimate (over-wide cards).
 
 ## Commands
-`VERSION` is this plugin's version; `running.md` says where to read it.
 ```bash
-archteller@VERSION validate spec.json
-archteller@VERSION build spec.json out/
-archteller@VERSION verify spec.json out/ --shots shots/
+npx --no-install archteller validate spec.json
+npx --no-install archteller build spec.json out/
+npx --no-install archteller verify spec.json out/ --shots shots/
 ```
 `verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. `--browser firefox` or `--browser webkit` runs the same gates in Playwright's own build of that engine, which has to be installed first. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`, `exports`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`archteller build`) after a runtime change or it verifies stale HTML.
 
