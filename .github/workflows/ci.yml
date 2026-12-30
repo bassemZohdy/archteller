@@ -62,6 +62,22 @@ jobs:
         run: |
           node scripts/build.mjs tests/fixtures/large-diagram.json /tmp/asb-large
           .venv/bin/python scripts/verify.py tests/fixtures/large-diagram.json /tmp/asb-large
+      - name: Verify a CALM example end to end (TASK-216)
+        run: |
+          node scripts/build.mjs examples/45-calm-shop/spec.json /tmp/asb-calm
+          .venv/bin/python scripts/verify.py examples/45-calm-shop/spec.json /tmp/asb-calm
+
+  # Every CALM file of the examples goes through CALM's own command line (TASK-216): it checks more than ArchTeller reads.
+  # The script pins the version, runs it through npx and writes the junit reports; it is no dependency of the package.
+  calm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: calm validate on every CALM example, and on a broken copy that must fail
+        run: node tests/calm-validate.mjs "$RUNNER_TEMP/calm-reports"
 
   # The same gates in the other two engines a reader may open the page in. WebKit runs on macOS, where it draws the
   # native controls as Safari does. The page is built first and verified as delivered.
