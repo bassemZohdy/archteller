@@ -13,7 +13,7 @@ const hit = (a, b, m = 1) => a.x < b.x + b.w - m && b.x < a.x + a.w - m && a.y <
 // Checks the laid-out picture and throws on the first failed check. `geo` is the layout, `edges` the links as the page
 // reads them, `type` the diagram type (its fix hints), `badgeW` and `chipW` the widths of badges and chips, and `badgesFor`
 // and `badgesOn` the badges a card shows.
-export function checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor, badgesOn }) {
+export function checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor }) {
   // A timeline (TASK-197) gets its own fix texts for these errors; the others are unchanged.
   const dieFor = (m, f) => die(m, spec?.[CALM]?.timeline ? timelineFix(f) : f);
   // Layout sanity: never move things silently; throw on a bad layout.

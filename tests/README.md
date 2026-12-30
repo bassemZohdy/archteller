@@ -4,6 +4,10 @@ The test inputs are the worked examples in `../examples/`; this folder holds onl
 
 - `*.test.mjs` — node tests for the validator, builder, CLI, export, packaging and docs. `examples.test.mjs` builds every example; `hardening.test.mjs` feeds the validator and the build malformed and hostile specs (markup in text, bad colours and kind names, wrong field shapes) and checks a symlinked install; `plugin-folder.test.mjs` and `skill-docs.test.mjs` hold the generated plugin copies and the docs to the code.
 - `fixtures/large-diagram.json` — a picture too large for one screen, for the natural-size mode and two-axis following.
+- `fixtures/calm/` — small CALM files: architectures, one of them with secrets, a flow document, a pattern, a timeline, a decorator, and a pair with its second file.
+- `fixtures/closed-levels.json` — boundaries drawn closed, one inside the other.
+- `calm-validate.mjs` — not a test file: runs FINOS's `calm validate` on every CALM file of the examples, and on a broken copy that must fail. It fetches the tool through npx: `node tests/calm-validate.mjs <report-dir>`.
+- `helpers-*.mjs`, `page_browser.py` — shared by the tests: starting a browser, running Python, writing a CALM timeline.
 - `fixtures/swimlane-triage.json` — a swimlane with four lanes, for the message about a label that touches a card.
 - `change-test.py` — spec-only change to `04-smart-city-agent` (sixth service/proxy, seventh step), rebuilt and verified.
 - `change-test-output/` — what `change-test.py` wrote: the changed spec, its page and the verifier result. Generated; never edit by hand. `step-7.png` is a screenshot of its new step, taken separately.
@@ -27,9 +31,9 @@ export CHROME_PATH=/path/to/chrome    # optional: else an installed Chrome or Ch
 npm test
 ```
 
-A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies one example and the large fixture in Chrome. A third job verifies three examples and the large fixture in Firefox (Linux) and in WebKit (macOS).
+A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies two examples, one of them from a CALM file, and the large fixture in Chrome. A third job verifies four examples, the large fixture and the 3D view in Firefox (Linux) and in WebKit (macOS), and a fourth runs `calm-validate.mjs`.
 
-To rebuild and re-verify an example (run verifications one after another; concurrent Chrome instances contend on macOS):
+To rebuild and re-verify an example (run verifications one after another on macOS, where concurrent Chrome instances contend; four at once are fine on Linux):
 ```bash
 node scripts/build.mjs examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots

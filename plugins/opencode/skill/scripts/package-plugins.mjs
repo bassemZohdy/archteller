@@ -1,5 +1,5 @@
 // Materialise provider artifacts from the canonical root skill. dist/ and marketplace/ are generated, not authored.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toDirectoryDoc, toPluginDoc } from './plugin-docs.mjs';
@@ -8,7 +8,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skillFiles = ['SKILL.md', 'references', 'scripts', 'assets'];
 const copySkill = (to) => skillFiles.forEach((f) => cpSync(join(root, f), join(to, f), { recursive: true }));
 const clean = (p) => rmSync(p, { recursive: true, force: true });
-const icon = join(root, 'assets/icon.png');
 
 // Committed Claude plugin: Markdown only, so the directory accepts it from any organization. The builder
 // ships on npm (bin/archteller.mjs); the plugin's SKILL.md is authored, its references are generated.

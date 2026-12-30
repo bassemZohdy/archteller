@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,7 +179,7 @@ test('TASK-196 a flow in another folder, and a flow file with a byte-order mark,
   assert.equal(parseSpec(join(dir, 'app/spec.json')).steps.length, 8);
 });
 
-test('TASK-196 metadata of a flow file never reaches the page or a message; its requirement-url does as text (TASK-221)', (t) => {
+test('TASK-196 metadata of a flow file never reaches the page or a message; its requirement-url does as text (TASK-221)', () => {
   const marked = { ...FLOWS[0], controls: { c: 'CTRL-MARK' }, metadata: { m: 'META-MARK' }, 'requirement-url': 'https://REQ-MARK.example' };
   const { dir, file } = folderWith(BARE, { 'place-an-order.flow.json': marked }, { title: 'Privacy' });
   const out = join(dir, 'out');

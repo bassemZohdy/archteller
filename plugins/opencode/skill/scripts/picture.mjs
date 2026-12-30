@@ -80,7 +80,7 @@ export async function pictureOf(spec, { most } = {}) {
   }
   const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
   const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
-  checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor, badgesOn });
+  checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor });
   const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
     // A route that loops round the outside of every card (a return link) must stay inside the view: 3 px for half its stroke.
     ...Object.values(geo.edges).map((pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return { x: Math.min(...xs) - 3, y: Math.min(...ys) - 3, w: Math.max(...xs) - Math.min(...xs) + 6, h: Math.max(...ys) - Math.min(...ys) + 6 }; }),

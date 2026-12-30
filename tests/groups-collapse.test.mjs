@@ -96,7 +96,7 @@ with sync_playwright() as p:
 test('a group title folds its boundary and the fold survives a step change', (t) =>
   runPython(t, { modules: ['playwright'], source: PY, args: [build('04-smart-city-agent')] }));
 
-test('a nested boundary folds with its parent: the parent members hold the kid cards (deployment)', (t) => {
+test('a nested boundary folds with its parent: the parent members hold the kid cards (deployment)', () => {
   const html = readFileSync(build('14-deployment-regions'), 'utf8');
   const data = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(html)[1]);
   const parents = data.groups.filter((g) => g.kids.length);

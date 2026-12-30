@@ -41,7 +41,7 @@ test('every text of the still lies inside its picture (measured in a browser)', 
     for (const f of ['diagram.svg', 'diagram-animated.svg']) {
       await p.setContent(readFileSync(join(out, f), 'utf8'));
       const bad = await p.evaluate(() => {
-        const s = document.querySelector('svg'), [vx, vy, w, h] = s.getAttribute('viewBox').split(/\s+/).map(Number), o = [];
+        const s = document.querySelector('svg'), o = [];
         for (const t of s.querySelectorAll('text')) { const r = t.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.width && (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1)) o.push(t.textContent.slice(0, 40)); }
         return o;
       });

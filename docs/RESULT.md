@@ -1,6 +1,6 @@
 # RESULT — ArchTeller skill
 
-This file has two parts: the source checkout, measured on 2026-12-30 for `[Unreleased]` after version 0.1.13, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+The source checkout, measured on 2026-12-30 for `[Unreleased]` after version 0.1.13. The record of the first runs (November 2026: requirements, change test, cold-start runs) was removed on 2026-12-30; it is in this file at the tag `v0.1.13`.
 
 ## Current state (2026-12-30, unreleased, after version 0.1.13)
 
@@ -55,8 +55,8 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1992 (1998 in 0.1.13) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8780 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1991 (1998 in 0.1.13) |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8787 |
 | `SKILL.md` | ≤ 150 lines | 63 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (27, 40, 46, 49, 50, 52, 53); the stories of 44, 45, 47 and 51 are short on purpose |
@@ -91,118 +91,13 @@ The default comparison remains focused on diagram parts. Use `diff --full --json
 
 - A rebuild that changes the HTML now clears the prior verification verdict. Tests also compare each committed page against a fresh build so keyboard tests cannot silently exercise older code.
 - Browser checks exercised keyboard focus, folded groups, step descriptions, pause, restart and the offline page. The accessibility assertions inspect the DOM and keyboard behavior. A manual screen-reader session remains separate.
-- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. See TASK-091 in the repository backlog. No transitive major versions were forced.
-
-## History
-
-### Naming
-
-The original run called its two test inputs "fixture A" and "fixture B". They are now `examples/04-smart-city-agent` and `examples/03-building-access-policy`; the text below uses the new names. The smart city example's wording was moved on 2026-11-30 from the evidence brief's original scenario to generic names (app backend, integration hub, and mobility, permits, energy, payment and water services); its 19 nodes, 22 links, 6 steps, sizes, ports and timings did not change.
-
-### Changes on 2026-11-30
-
-- **Examples.** One `examples/` folder, ordered from simplest to fullest; `01` and `02` were added as small architecture stories, `05` to `07` for the new diagram types. `tests/` holds only test code and the change test's output.
-- **Light and dark themes.** Every colour is a CSS variable with a dark and a light value; spec colours are the dark values and the build derives the light ones with 3:1 contrast on a white card. The layout did not change.
-- **Shapes, flows, state machines, sequence diagrams.** Seven node shapes drawn inside the card box, labels on links, a top-to-bottom direction, journeys by link id, and a sequence layout that needs no ELK.
-- **What it took.** The process flow failed the text-size check twice (1551 px, then 1295 px wide) and was reflowed by dropping a node and narrowing cards. The state machine failed it twice (900 px, then 797 px high) because two linked states cannot share a row; it went from eight states to six on four rows. The sequence diagram and examples `01` and `02` built on the first attempt. Pacing was tuned on four examples (`01`, `02`, `06`, `07`) to bring the loop above 45 s.
-- **Defects found by the new examples and fixed.** A link's `from_step` was baked under a key the runtime did not read, so a link showed as soon as both its nodes existed. Ports on the south and north sides were ordered right to left. A badge on the top card was cut off when the drawing filled the height; that fix made the change test's six rows 5 px too tall, so its added card now has one sub-line.
-- **Looked at.** Light and dark screenshots of examples `01` and `04`, the key steps of `05` to `07`, the contact sheets of `06` (light) and `07` (dark), and one step each of `02` and `03` with shapes. The cold-start runs were not repeated.
-
-### Original run (2026-11-29)
-
-Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symlink to it). Evidence source: `github.com/bassemZohdy/tech-reports`, branch `animated-diagram-technology-choice`, folder `reports/animated-diagram-technology-choice`, read in the required order (README → `evidence/SPEC.md` → `evidence/hybrid/after` → `evidence/measure`). No facts were reconstructed from memory.
-
-The figures in this section are from that run and were not updated. It had two test inputs, a 700-line code limit and a dark theme only.
-
-#### Requirements
-
-| # | Requirement | Status | Evidence |
-|---|---|---|---|
-| 1 | Start from the named evidence, stop if unreadable | Yes | Branch cloned and all named files read; 404 on raw/API, git clone succeeded. |
-| 2 | Task list; no questions before Gate 1; gates 1/2/3 | Yes | Task list in chat; Gate 1 design shown before any file; stops after Gates 1 and 2. |
-| 3 | Spec = data only, schema + validator naming path and fix | Yes | `references/spec-schema.md`; `scripts/validate.mjs` emits `Invalid spec at $.nodes[4].title: needs 134 px but 130 px fit. Fix: …`. |
-| 4 | Build validates, runs ELK once, bakes geometry, no ELK in output | Yes | `scripts/build.mjs` calls `layout()` once; `grep -oi elk examples/04-smart-city-agent/index.html` → 0. |
-| 5 | One offline self-contained HTML, no CDN/network | Yes | `file://` loads; console errors 0, external requests 0 for A, B and changed. Only URL in HTML is the SVG namespace. |
-| 6 | Back, Play/Pause, Next, auto-loop, speed, scrubber, dots, checklist jump | Yes | `verify.py` controls playing all `true` for A/B/changed; loop observed at 8×; keyboard Space/←/→ exercised. |
-| 7 | Pause freezes every packet mid-step | Yes | Pixel diff `0.00000` over 2.2 s, 0 running animations, resume diff > 0.01 in all three builds. |
-| 8 | `?step=N` and `?paused` (plus `t`) repeatable | Yes | Screenshots use `?step=i&paused&t=…`; deterministic step/timeline state. |
-| 9 | Traffic kinds are data; request/response differ by shape/fill; new kind zero code | Yes | `traffic`/`edgeKinds`/`kinds` in spec; validator enforces fill/shape difference; change test added `trace` traffic+edge kind with 0 code lines. |
-| 10 | Keyboard, aria labels, reduced motion | Yes | 4 aria-labelled buttons, SVG role `img`, dots `aria-current`; ArrowRight moved step 1→2, Space resumed; emulated reduced motion starts paused. |
-| 11 | Entity/step additions = spec-only | Yes | Change test: 248 spec lines changed, 0 code files changed, rebuild and all checks passed. |
-| 12 | Authoring intent in spec; engine decides geometry | Yes | `layer/order/ports/group/size/gap/spread/gapNode/padBottom`; no x/y in the examples; ELK positions and routes. |
-| 13 | Critique loop ≤3 rounds | Yes | Documented in `SKILL.md`; screenshots inspected at Gate 2 and cold run 2 (1 round each). |
-| 14 | ELK lessons built in, build throws on bad geometry | Yes | Computed layer-spanning group; FIXED_ORDER/DISTRIBUTED/partitioning/forceNodeModelOrder/individual spacing/ROOT coords; checks for card, group, edge, badge and chip overlaps. |
-| 15 | Effective text ≥12 px at 1280 and 1920, no scroll | Yes | Fixed metrics + scale gate; last-step-after-11 s probe: min 12 px, 0 % under 12 px, scroll 0 px for A/B/changed. |
-| 16 | Loop 45–90 s at 1× | Yes | A 61.5 s, B 45.6 s, changed 82.1 s (observed 8× equivalents 62.3 / 47.5 / 83.4 s). |
-| 17 | Lean hard limits | Yes | SKILL.md 43 lines; build+layout+runtime+CSS+template+icons+metrics+validator 661 lines; largest HTML 45.4 KB; builds 264–351 ms. |
-| 18 | Out of scope respected | Yes | At this run: no editor, export, sequence/UML, plugin manifest, framework, D3, GSAP or runtime layout library; archnime not modified. Per-step SVG/PNG export and the provider plugin wrappers were added after this run, on purpose (`docs/plans/PROJECT.md`); the rest is still out of scope. |
-| 19 | The smart city example from evidence, generic names | Yes | `examples/04-smart-city-agent/spec.json`: 19 nodes, 22 links, 6 steps; generic smart city names, no organisation or product names. Renamed on 2026-11-30 from the evidence brief's wording; same nodes, links and steps (see "Naming"). |
-| 20 | The building access example different domain, ≥8 nodes, cycle, group, not lane-aligned | Yes (claim limited) | `examples/03-building-access-policy/spec.json`: 9 nodes, 10 links, cycle access↔policy + audit→policy, layer-spanning group, mixed port sides and sizes, no lane hints. Generality beyond this example is **not** claimed. |
-| 21 | verify script ported from `evidence/measure` | Yes | `scripts/verify.py`: console/network, pixel-diff pause, controls while playing, last-step text after 11 s, scroll, loop, determinism, screenshots. |
-| 22 | Change test passes same checks | Yes | `tests/change-test.py`: sixth service/proxy + seventh Observability step; all six check groups true; 0.8 min. |
-| 23 | Cold-start test: two fresh-agent runs with a fix between | Yes (partial) | Both runs completed; remaining guesses are story interpretation from a five-line brief, listed below. |
-| 24 | Screenshots of every step, looked at; RESULT.md | Yes | `examples/04-smart-city-agent/screenshots/step-1..6.png`, `examples/03-building-access-policy/screenshots/step-1..4.png`, contact sheets, `a-changed-step7.png`; contact sheets and full-size A-3/A-5/B-2 inspected. |
-| 25 | ELK EPL-2.0 documented as build-only | Yes | `package.json` devDependency; `SKILL.md` and `references/quality-gates.md` state it is not shipped. |
-
-Nothing is marked **No**. The two partial marks are scope claims, not failed checks.
-
-#### Numbers against targets
-
-| Metric | Target | Measured |
-|---|---|---|
-| `SKILL.md` lines | ≤ 150 | **43** |
-| Build + layout + runtime + CSS + template (+ icons/metrics/validator) | ≤ 700 | **661** |
-| Smart city / building access / changed HTML | ≤ 60 KB | **42.4 / 31.8 / 45.4 KB** |
-| Build time | < 3 s | **317 / 264 / 351 ms** |
-| Smallest text at 1280 / 1920 | ≥ 12 px | **12 px**, 0 % under 12 px |
-| Scroll at 1280×720 | 0 px | **0 px** |
-| Loop at 1× | 45–90 s | **61.5 / 45.6 / 82.1 s** |
-| Pause pixel diff | < 0.0005 | **0.00000**, 0 running animations |
-| Rebuild determinism | byte-identical | **3/3 identical hashes** |
-| Console errors / external requests | 0 / 0 | **0 / 0** for all three builds |
-
-Sources: `examples/*/verify.json`, `tests/change-test-output/verify.json`, `tests/change-test-output/CHANGE-RESULT.json`, `/tmp/verify-{a,b}.txt`, `/tmp/change.txt`.
-
-#### Change test
-
-- Patch: `tests/change-test.py` applies only to `spec.json` — 6th proxy/service (`Waste`), matching gateway/hub ports, a `trace` traffic+edge kind, a new `Observability` node/link, a 7th step, checklist item, and reflow hints (`gapNode`, `padBottom`, hub height, agent order above). **0 code files changed**.
-- Lines changed in spec (diff, added + removed): **248** (238 added, 10 removed) because the JSON is pretty-printed one field per line.
-- Time: **0.8 min**. Final HTML 45.4 KB, loop 82.1 s, min text 12 px, 0 scroll, pause frozen, controls and determinism all pass.
-- I looked at `tests/change-test-output/step-7.png`: six rows, the new Waste row, Observability card with NEW badge and pink trace packets.
-
-#### Cold-start runs
-
-Same five-line clinic-reminders brief, fresh `worker` agents with no conversation context, workdirs `/tmp/coldstart-run1` and `/tmp/coldstart-run2`.
-
-| | Run 1 | Run 2 |
-|---|---|---|
-| Time | 3.12 min (04:50:12–04:53:19 UTC) | 3.95 min (04:58:36–05:02:33 UTC) |
-| Build iterations | 1 (validate, build, verify all first-pass) | 3 (1 validator failure + 1 screenshot-driven rebuild) |
-| Failures | none | `Invalid spec at $.nodes[0].sub[0]: needs 100 px but 98 px fit…` (fixed by widening the card); legend 4th row clipped in the 88 px footer (fixed by removing edge-kind legend entries) |
-| Guesses recorded | 16 | 17 |
-| Final HTML | 31.2 KB (31,991 bytes) | 31.7 KB (32,467 bytes) |
-| Checks | all pass; loop 47.1 s; pause diff 0; text 12 px; determinism identical | all pass; loop 52.4 s (54.0 s at 8×); pause diff 0; text 12 px; determinism identical |
-
-**Fixes made between the runs:** added explicit authoring defaults to `references/spec-schema.md` (layer flow, reverse hops, step introduction, badge precedence, traffic taxonomy, pacing tuning, sizes/gaps, timing, checklist, groups, delivery path); documented `after_11s_playing`, critique stopping and icon names; and fixed a real runtime defect exposed by the report — step-level `badges` were never applied. The agent's remaining 17 guesses were story interpretation (invented topology, which entity is NEW, badge assignments, chip wording), not undocumented mechanics.
-
-**Fix made after run 2 (no third cold run, per the one-rerun instruction):** the run-2 legend clipping was not caught automatically, so `scripts/build.mjs` now fails when `legend` has more than 6 entries (3 rows × 2 in the 88 px footer), documented in `references/visual-language.md` and `references/quality-gates.md`. I verified the new check rejects a 7-entry spec and rebuilt/reverified all three examples.
-
-#### What failed and was fixed during development
-- ELK computed agent-layer box overlapped user cards → removed the extra users compound, used `order`/`gap`; documented the trap.
-- Chips touched the next row's badges; badges overlapped group titles → row gap and group padding raised, group titles moved to the bottom of ELK compounds, and a badge/chip overlap check added.
-- Runtime lacked baked hop resolution → build now resolves routes to `[linkId, direction]`.
-- Pause verifier never clicked Pause → fixed; text probe used subpixel width ratios and falsely reported 11.9 px → now uses SVG CTM/CSS transforms.
-- Step-level badges ignored by the runtime → fixed after cold-start run 1.
-- Change test initially failed on a missing `gw.tr` port, chip/badge overlap, and fit-to-viewport shrink → fixed with spec hints/reflow only.
-- Parallel `verify.py` invocations timed out from Chrome contention → rerun sequentially, passed.
+- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. TASK-091 has since brought it to zero (see the changelog). No transitive major versions were forced.
 
 ## Not tested / not claimed
 
 - Safari itself and browsers on phones (five pages run through the same gates in Firefox and in WebKit, the engine of Safari, on every push), a text-size gate below 1280 px (narrower widths have layout tests for the controls only), real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Text contrast in the light theme is not measured by the verifier; only the derived kind, link and packet colours are tested for 3:1.
 - Shapes are checked for text width by the validator, not for text overflowing a curved edge. `cloud` and `document` are used in one example each.
-- Sequence diagrams have no notes. Activation bars and alt/loop/opt frames were added after this run (`FEAT-027`), with the verifier and tests as their evidence.
+- Sequence diagrams have no notes. Activation bars and alt/loop/opt frames (`FEAT-027`) have the verifier and tests as their evidence.
 - Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
-- The earlier open defects (step-level `appear`/`ghost` ignored, a clipped fourth checklist row, a group title hidden by tight `padBottom`) were fixed after this run and are covered by `tests/step-appear-ghost.test.mjs` and `tests/footer-title.test.mjs`; they are no longer in `TODO.md`.
-- An editor UI — out of scope and not added. GIF export was out of scope during the original run and was added afterwards as `scripts/gif.py`; its frames are checked by the `exports` gate. Class, entity-relationship, swimlane, deployment, tree and timeline diagrams were added after the original run, each with its own example and tests. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
-- The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.
+- An editor UI and video export are out of scope and not added. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above; the frames of a GIF are checked by the `exports` gate.

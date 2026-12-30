@@ -410,7 +410,7 @@ test('the export: a touching label moves onto its cut wire, an untouched one sta
   assert.ok(+cut[1] > ctr.x + ctr.w || +cut[1] < ctr.x || +cut[2] < ctr.y || +cut[2] > ctr.y + ctr.h, 'the moved label sits on the visible part of the wire');
   // a beside label (no background) sits above the horizontal wire it names, never across it
   data.edges.find((e) => e.id === 'l_mcp').label.beside = true;
-  const beside = renderStep(data, 2), wire = /data-id="l_mcp"[\s\S]*?<path d="([^"]+)"/.exec(beside)[1];
+  const beside = renderStep(data, 2);
   // the label is where the shared rule puts it on the wire cut at the container, and carries no background
   const ed = data.edges.find((e) => e.id === 'l_mcp'), lb = ed.label;
   const wired = foldWire(ed.pts, 'ctr', null, (id) => boxesOf(data.groups.find((g) => g.id === id)));

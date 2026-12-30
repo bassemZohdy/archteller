@@ -106,7 +106,7 @@ def count(hexcolour):
 print(json.dumps({'exact': count(sys.argv[2]), 'kind': count(sys.argv[3])}))
 `, g, fail, fail], { encoding: 'utf8' });
   assert.equal(probe.status, 0, probe.stderr);
-  const { exact, kind } = JSON.parse(probe.stdout);
+  const { exact } = JSON.parse(probe.stdout);
   assert.ok(exact > 50, `pixels of the failed colour ${fail} in the frames: ${exact}`);
 });
 

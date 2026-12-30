@@ -1,7 +1,7 @@
 // spec -> validate -> ELK once -> bake geometry -> one offline HTML file. ELK is never shipped.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { validate, BADGES, USUAL_BADGES } from './validate.mjs';
 import { die } from './layout-checks.mjs';
 import { finosSymbols } from './finos.mjs';
@@ -24,7 +24,6 @@ import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
 
-const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
 const argv = process.argv.slice(2), fi = argv.indexOf('--features');
 // --page is for detail-pages.mjs only: what the page above this one passes on, as JSON.
@@ -57,7 +56,7 @@ type.expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
 const rnd = (v) => Math.round(v * 10) / 10;
 // One layout for the page (picture.mjs); the spec it returns is the one that was drawn, less the labels that found no room (TASK-219).
-const picture = await pictureWithLabels(spec), { geo, edges, use, chipW, badgeW, view, members } = picture;
+const picture = await pictureWithLabels(spec), { geo, edges, use, chipW, badgeW, view } = picture;
 spec = picture.spec;
 warnings.push(...picture.warnings);
 

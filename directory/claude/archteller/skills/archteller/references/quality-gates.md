@@ -31,6 +31,7 @@ archteller@VERSION verify spec.json out/ --shots shots/
 - **Hidden by a closed boundary**: a journey hop or a chip in a step where the boundary that holds it is closed, and `sub` lines on a boundary that is never closed.
 - **Size**: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram), a sequence whose messages, frames and phases are taller than the 588 px stage (there is no limit on the number of messages), more than 10 steps, and a caption over 220 characters.
 - **Links**: a node with no link, two links running the same way between one pair of nodes (overwired), two links running opposite ways between one pair with no ports, a self-loop drawn with no ports, and an ambiguous journey between visible parallel links.
+- **A CALM file**: a field the page does not show, a `$schema` of an unknown release, a description with no room as a label on its wire, and a detail, decorator or control that could not be used (`references/calm.md`).
 - **One type only**: a sequence frame that covers messages it does not list, two linked timeline tasks in one row with no room for the arrow, a class that is implemented but is not an interface, a swimlane with no steps or with an empty row, a deployment group that only wraps one other group, and a tree more than four levels deep.
 
 Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.

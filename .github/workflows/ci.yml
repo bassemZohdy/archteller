@@ -39,7 +39,7 @@ jobs:
       - name: Tests (browser and PNG steps skip themselves without Python and Chrome)
         run: npm test
 
-  # Full headless verification on one example and on the large fixture: the unit tests self-skip the
+  # Full headless verification on two examples (one from a CALM file) and on the large fixture: the unit tests self-skip the
   # browser and Python steps, so this job is where the real-page checks run per push.
   verify:
     runs-on: ubuntu-latest

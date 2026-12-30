@@ -10,16 +10,17 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All forty-three examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All forty-one examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
 | Diagram | What the story shows | Example |
 |---|---|---|
 | Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent), [`08`](examples/08-release-pipeline) |
-| C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels) |
+| C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels), from a CALM file [`53`](examples/53-calm-c4) |
 | Several stories | One system and a menu of requests: a normal one, one that runs at night, one that fails | [`44`](examples/44-shop-stories) |
-| A CALM architecture | A file in [CALM](https://calm.finos.org/), the open architecture format of FINOS: each of its flows plays as a story | [`45`](examples/45-calm-shop) |
+| A CALM architecture | A file in [CALM](https://calm.finos.org/), the open architecture format of FINOS: each of its flows and decisions plays as a story | [`45`](examples/45-calm-shop), [`51`](examples/51-calm-clinic) |
+| A CALM timeline | The versions of one CALM architecture, one step each: what arrives, changes and goes | [`46`](examples/46-calm-history), [`52`](examples/52-calm-branches) |
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
@@ -28,7 +29,7 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 | Deployment | Nested boxes (region, cluster, zone) with components inside and links between them, up to three levels | [`14`](examples/14-deployment-regions) |
 | Tree or mind map | One root and nested children, left to right, revealed level by level | [`15`](examples/15-product-areas) |
 | Mind map | A tree with branches on both sides of the root | [`16`](examples/16-mind-map) |
-| Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
+| Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence), from CALM flows [`47`](examples/47-calm-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
 Run `npx archteller types` to list the types, and `npx archteller init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
@@ -286,33 +287,28 @@ The plugin lives in `skills/archteller/` and holds only Markdown, JSON, PNG and 
 
 ## Provider packages
 
-This repository is the single source of truth. The provider wrappers live in `plugins/` and point back here:
+This repository is the single source of truth. The provider wrappers live in `plugins/` and point back here; `node scripts/package-plugins.mjs` generates the committed copies from the root skill.
 
 | Provider | Manifest | Resource |
 |---|---|---|
-| Pi | `package.json` → `pi.skills: ["./"]` | root `SKILL.md` |
+| Pi | `package.json` → `pi.skills: ["./"]`, with the `pi-package` keyword | root `SKILL.md` |
 | Claude Code | `.claude-plugin/marketplace.json` → `skills/archteller/` | Markdown-only plugin, builder from npm |
-| OpenCode | `opencode.jsonc` → `plugins/opencode` | plugin registers `/archteller` |
+| OpenCode | `plugins/opencode/`, published on npm as `opencode-archteller`; `opencode.jsonc` loads it in this checkout | plugin registers `/archteller` and carries its own generated `skill/` copy, which the main `archteller` package does not |
 
-Install/check commands are in `plugins/README.md`. No provider manifest installs anything globally by itself.
+Install and check commands are in [`plugins/README.md`](plugins/README.md). No provider manifest installs anything globally by itself.
 
-## Submission artifacts
+## CI and releases
 
-- Public repo: `https://github.com/bassemZohdy/archteller`.
-- Claude Code marketplace manifest: `.claude-plugin/marketplace.json`, with a Markdown-only plugin at `skills/archteller/` (its references are generated from the root skill).
-- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy, published as `opencode-archteller`. The main `archteller` package does not carry it.
-- Pi package: root `package.json` with `pi.skills: ["./"]` and the `pi-package` keyword.
-- Regenerate all committed artifacts with `node scripts/package-plugins.mjs` after editing the root skill.
+CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`:
 
-## Releasing (CI)
+| Job | Checks |
+|---|---|
+| `test` | the Node tests on Node 22 and 24 and on Windows, and that the generated plugin copies have not drifted; browser and PNG tests skip themselves here |
+| `verify` | builds two examples, one of them from a CALM file, and a large fixture, and runs `scripts/verify.py` on them in Chrome |
+| `browsers` | the same gates on five pages, and the 3D view, in Firefox and in WebKit |
+| `calm` | FINOS's `calm validate` on every CALM file of the examples |
 
-CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome; a third (`browsers`) runs it on five pages in Firefox and in WebKit. A release starts with a new version on `main`:
-
-1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/archteller/.claude-plugin/plugin.json`). Change every pinned `archteller@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, and merge that to `main`. **Merging a new version starts its release**; there is no tag to push.
-2. The release workflow (`.github/workflows/release.yml`) sees a version in `package.json` that has no tag yet. It re-runs the tests and the drift check, tags the commit, stages both npm packages (`archteller`, `opencode-archteller`) with provenance, and writes the GitHub release as a draft from the changelog section (`scripts/release-notes.mjs`). Nobody can install the packages yet. Approve each one with 2FA on npmjs.com, under Staged Packages. They can be installed from then on. A scheduled check then publishes the draft as the latest release; it is set to run every hour, but GitHub can start it many hours late, so use Run workflow (step 4) if you do not want to wait.
-3. One-time setup: put an npm token in the repository secret `NPM_TOKEN`. A granular token with read and write access to both packages is enough, and it needs to be allowed to stage only, not to publish. The Claude marketplace plugin needs no publishing — it installs from this repository.
-4. To repeat a step, use Actions → release → Run workflow, from `main`, with the tag: a version that is already on npm or staged is skipped, and the release gets its notes updated. It also publishes a finished draft without waiting for the scheduled check. Such a run takes the workflow from `main` and the packages from the tag, so a fix of the workflow needs no new tag; npm's provenance then names the commit of `main`. If you reject a staged package, delete the draft release too.
-5. The browser and PNG tests skip themselves in the `test` and release jobs, which have no Python browser stack; the CI `verify` and `browsers` jobs check real pages on every push. Run `python3 tests/change-test.py` and `python3 scripts/verify-all.py` locally for the full gates before merging a new version.
+A new version in `package.json` on `main` starts a release (`.github/workflows/release.yml`), and a version that has its tag already starts nothing. The maintainer approves both npm packages before anyone can install them. The steps are in [`HANDOFF.md`](HANDOFF.md#releasing). The Claude plugin needs no publishing: it installs from this repository.
 
 ## Licensing and dependencies
 

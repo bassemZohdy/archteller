@@ -57,7 +57,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `info` | optional: more text in sections, `[{ "title": "Runbook", "items": ["Restart the queue first", { "text": "The plan", "href": "https://..." }, { "text": "TLS", "badge": "MET", "tone": "ok" }] }]`. The panel shows it. `href` is an http or https address, `tone` is `def`, `ok`, `warn` or `idle`. Links, groups, stories, steps and the spec itself take `info` too: a link shows it at a click, the rest is under the page's Details button (key `d`) |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
-| `badges` | `{stepNumber: "new|changed|unchanged|ghost|failed|gone"}` |
+| `badges` | `{stepNumber: "new"}`: `new`, `changed`, `unchanged`, `ghost`, `failed`, `gone`, `proposed`, `rejected`, `pending`, `in-progress`, `completed` or `rolled-back` |
 | `gap` | per-node `spacing.individual` hint in ELK |
 | `spread` | ELK `DISTRIBUTED` port alignment on a tall box |
 

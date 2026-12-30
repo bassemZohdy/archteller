@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,7 +54,6 @@ const refused = (fn, re) => assert.throws(fn, (e) => {
   return true;
 });
 const withCalm = (second) => ({ version: 1, calm: 'arch.architecture.json', ...second });
-const flowSteps = (spec) => (spec.stories ? spec.stories.flatMap((st) => st.steps) : spec.steps);
 const storyOf = (spec, id) => spec.stories.find((st) => st.id === id);
 const cardOf = (spec, id) => spec.nodes.find((n) => n.id === id);
 const journeyIds = (step) => step.journeys.map((j) => j.id);
