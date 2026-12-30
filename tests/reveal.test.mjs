@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
 import { root, tempDir } from './helpers.mjs';
 
-// The OAuth example with a second phase and three self-messages is about 780 px high: natural mode at 1:1, and
+// The OAuth fixture with a second phase and three self-messages is about 780 px high: natural mode at 1:1, and
 // step 3 acts below the fold.
 const tall = () => {
   const dir = tempDir('asb-reveal-');
-  const s = JSON.parse(readFileSync(join(root, 'examples/18-oauth-login/spec.json'), 'utf8'));
+  const s = JSON.parse(readFileSync(join(root, 'tests/fixtures/oauth-login.json'), 'utf8'));
   // Three self-messages inside the first phase push the API call (m9, the first wire of step 3) below the fold.
   const at = s.links.findIndex((l) => l.id === 'm9');
   s.links.splice(at, 0, ...['x1', 'x2', 'x3'].map((id) => ({ id, from: 'app', to: 'app', kind: 'call', label: 'log ' + id })));

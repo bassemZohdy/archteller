@@ -8,7 +8,7 @@ import { bakedData } from '../scripts/export.mjs';
 import { stepTimeline } from '../scripts/timing.mjs';
 import { buildExample, launch, skip, url } from './helpers-browser.mjs';
 
-for (const name of ['05-refund-process-flow', '18-oauth-login', '40-chat-agent']) {
+for (const name of ['05-refund-process-flow', '07-checkout-sequence', '40-chat-agent']) {
   test(`timing.mjs matches the page's hops, step by step: ${name}`, { skip }, async () => {
     const dir = buildExample(name), data = bakedData(readFileSync(join(dir, 'index.html'), 'utf8')), browser = await launch();
     try {

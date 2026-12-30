@@ -59,6 +59,7 @@ const checkFloors = (s, ok) => {
 const checkFeatures = (s, ok) => {
   ok(s.lang === undefined || (typeof s.lang === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(s.lang)), '$.lang',
     'must be a language tag such as "en", "en-GB" or "ar"', 'use a BCP 47 tag with hyphens, for example "en-GB"');
+  ok([undefined, 'rtl', 'ltr'].includes(s.dir), '$.dir', 'must be "rtl" or "ltr"', 'write one of them, or leave dir out: the language decides');
   if (s.floors !== undefined) checkFloors(s, ok);
   if (s.features === undefined) return;
   ok(Array.isArray(s.features), '$.features', 'must be an array of feature names', `list names from ${FEATURES.join(', ')}, or omit it`);

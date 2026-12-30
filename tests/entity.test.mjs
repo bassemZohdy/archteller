@@ -39,3 +39,12 @@ test('the validator names a bad field, key, cardinality and foreign key by path'
 test('a field line too long for the box fails with the fix when a size is given', () => {
   bad((s) => { s.nodes[0].size = [150, 120]; s.nodes[0].fields[1].name = 'an_extremely_long_column_name'; }, /needs \d+ px but \d+ px fit/);
 });
+
+// TASK-244: the ticketing example left examples/; its layout from top to bottom and its 1:0..1 end are checked here.
+test('an entity diagram from top to bottom puts each parent above its child, with no crossings', () => {
+  const s = JSON.parse(readFileSync(join(root, 'tests/fixtures/ticketing-model.json'), 'utf8')), d = built(s), at = (id) => d.nodes.find((n) => n.id === id);
+  assert.equal(s.direction, 'DOWN');
+  for (const l of s.links) assert.ok(at(l.from).y + at(l.from).h < at(l.to).y, `${l.from} above ${l.to}`);
+  const one = d.edges.find((e) => e.id === 's_t');
+  assert.deepEqual([d.edgeKinds[one.kind].start, d.edgeKinds[one.kind].end], ['one', 'zero-one']);
+});

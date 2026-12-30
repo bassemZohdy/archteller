@@ -77,7 +77,7 @@ test('TASK-105 a self-loop drawn without ports warns and names the two-N-port fi
 });
 
 test('TASK-110 a sequence taller than the 588 px stage warns with its estimate; the examples that fit stay quiet', () => {
-  const s = spec('18-oauth-login');
+  const s = JSON.parse(readFileSync(join(root, 'tests/fixtures/oauth-login.json'), 'utf8'));
   assert.deepEqual(validate(s), [], '11 messages, 2 frames and 1 phase are 587 px');
   s.phases.push({ id: 'p2', title: 'Call the API', messages: ['m9', 'm10', 'm11', 'm12'] });
   const w = validate(s).filter((x) => x.path === '$.links');

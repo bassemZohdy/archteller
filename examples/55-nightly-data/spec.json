@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "title": "A nightly data load: when it works, and when a file is bad",
+  "direction": "DOWN",
+  "pacing": {
+    "speed": 190,
+    "minHop": 0.6,
+    "dwell": 0.8,
+    "tail": 1.8
+  },
+  "kinds": {
+    "src": {
+      "color": "#94a3b8"
+    },
+    "job": {
+      "color": "#2dd4bf",
+      "icon": "gear"
+    },
+    "data": {
+      "color": "#60a5fa"
+    },
+    "hold": {
+      "color": "#fb923c"
+    },
+    "people": {
+      "color": "#fbbf24",
+      "icon": "user"
+    }
+  },
+  "edgeKinds": {
+    "file": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "bad": {
+      "color": "#fb923c",
+      "width": 2,
+      "dash": "5 4"
+    },
+    "fixed": {
+      "color": "#4ade80",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "rows": {
+      "color": "#38bdf8",
+      "shape": "square",
+      "filled": true
+    },
+    "start": {
+      "color": "#c084fc",
+      "shape": "circle",
+      "filled": true
+    },
+    "bad": {
+      "color": "#f87171",
+      "shape": "triangle",
+      "filled": true
+    },
+    "fixed": {
+      "color": "#4ade80",
+      "shape": "square",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "rows",
+      "label": "Good rows"
+    },
+    {
+      "kind": "bad",
+      "label": "Bad rows"
+    },
+    {
+      "kind": "fixed",
+      "label": "Repaired file"
+    },
+    {
+      "kind": "start",
+      "label": "Start or message"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clock",
+      "kind": "src",
+      "title": "Clock",
+      "icon": "clock",
+      "sub": [
+        "02:00 every day"
+      ],
+      "size": [
+        150,
+        48
+      ]
+    },
+    {
+      "id": "shops",
+      "kind": "src",
+      "title": "200 shops",
+      "icon": "building",
+      "sub": [
+        "one file each"
+      ],
+      "size": [
+        140,
+        48
+      ]
+    },
+    {
+      "id": "inbox",
+      "kind": "data",
+      "title": "Inbox",
+      "shape": "database",
+      "sub": [
+        "files as they came"
+      ],
+      "size": [
+        160,
+        58
+      ],
+      "about": "Keeps every file unchanged for 90 days; a repaired one comes as a new file.",
+      "watch": "Nothing is edited here, so a load can always be run again from the start."
+    },
+    {
+      "id": "check",
+      "kind": "job",
+      "title": "Check",
+      "sub": [
+        "dates, prices, totals"
+      ],
+      "size": [
+        180,
+        48
+      ],
+      "about": "Reads each file row by row and splits the good rows from the bad ones."
+    },
+    {
+      "id": "load",
+      "kind": "job",
+      "title": "Load",
+      "sub": [
+        "adds or replaces"
+      ],
+      "size": [
+        160,
+        48
+      ],
+      "about": "Writes a day of a shop as one piece: all of it, or nothing.",
+      "watch": "It replaces the day it writes, so running it twice changes nothing."
+    },
+    {
+      "id": "store",
+      "kind": "data",
+      "title": "Sales store",
+      "shape": "database",
+      "sub": [
+        "one row a sale"
+      ],
+      "size": [
+        150,
+        58
+      ]
+    },
+    {
+      "id": "report",
+      "kind": "job",
+      "title": "Morning report",
+      "icon": "eye",
+      "sub": [
+        "ready at 06:00"
+      ],
+      "size": [
+        165,
+        48
+      ]
+    },
+    {
+      "id": "hold",
+      "kind": "hold",
+      "title": "Held rows",
+      "sub": [
+        "with the reason"
+      ],
+      "size": [
+        140,
+        48
+      ],
+      "about": "Bad rows wait here with the name of the file, the row and what is wrong."
+    },
+    {
+      "id": "team",
+      "kind": "people",
+      "title": "Data team",
+      "sub": [
+        "repairs the file"
+      ],
+      "size": [
+        165,
+        48
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "clock_check",
+      "kind": "file",
+      "from": "clock",
+      "to": "check"
+    },
+    {
+      "id": "shops_inbox",
+      "kind": "file",
+      "from": "shops",
+      "to": "inbox"
+    },
+    {
+      "id": "inbox_check",
+      "kind": "file",
+      "from": "inbox",
+      "to": "check"
+    },
+    {
+      "id": "check_load",
+      "kind": "file",
+      "from": "check",
+      "to": "load"
+    },
+    {
+      "id": "load_store",
+      "kind": "file",
+      "from": "load",
+      "to": "store"
+    },
+    {
+      "id": "store_report",
+      "kind": "file",
+      "from": "store",
+      "to": "report"
+    },
+    {
+      "id": "check_hold",
+      "kind": "bad",
+      "from": "check",
+      "to": "hold"
+    },
+    {
+      "id": "hold_team",
+      "kind": "bad",
+      "from": "hold",
+      "to": "team"
+    },
+    {
+      "id": "team_inbox",
+      "kind": "fixed",
+      "from": "team",
+      "to": "inbox"
+    }
+  ],
+  "stories": [
+    {
+      "id": "good-night",
+      "title": "A good night",
+      "about": "200 files in, one report out",
+      "steps": [
+        {
+          "title": "The files arrive",
+          "caption": "Each shop sends the sales of the day after it closes. The inbox keeps them as they came.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "rows",
+              "at": 0.4,
+              "route": [
+                "shops",
+                "inbox"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "inbox",
+              "text": "200 of 200 files",
+              "at": "a.end",
+              "offset": -0.2,
+              "dur": 2.2,
+              "tone": "ok"
+            }
+          ]
+        },
+        {
+          "title": "The clock starts the check",
+          "caption": "At two in the morning the check wakes up and reads the files.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "start",
+              "at": 0.4,
+              "route": [
+                "clock",
+                "check"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "rows",
+              "at": "a.end",
+              "offset": 0.2,
+              "route": [
+                "inbox",
+                "check"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "check",
+              "text": "all rows are good",
+              "at": "b.end",
+              "offset": -0.2,
+              "dur": 2.2,
+              "tone": "ok"
+            }
+          ]
+        },
+        {
+          "title": "The report is ready",
+          "caption": "The rows go into the sales store, and the report is there before the first meeting.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "rows",
+              "at": 0.4,
+              "route": [
+                "check",
+                "load",
+                "store",
+                "report"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "report",
+              "text": "ready at 05:10",
+              "at": "a.end",
+              "offset": -0.3,
+              "dur": 2.2,
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad-file",
+      "title": "One file is bad",
+      "about": "A till with a wrong date must not stop the other 199",
+      "steps": [
+        {
+          "title": "The good rows go on",
+          "caption": "One shop sent sales with a date in 1970. The check holds those rows back, and all others are loaded.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "rows",
+              "at": 0.4,
+              "route": [
+                "inbox",
+                "check",
+                "load",
+                "store"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "bad",
+              "at": "a.start",
+              "offset": 1.6,
+              "route": [
+                "check",
+                "hold"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "hold",
+              "text": "312 rows: wrong date",
+              "at": "b.end",
+              "offset": -0.2,
+              "dur": 2.6,
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "title": "The report says what is missing",
+          "caption": "The report comes on time and names the shop that is not in it. A wrong number would be worse than a missing one.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "rows",
+              "at": 0.4,
+              "route": [
+                "store",
+                "report"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "report",
+              "text": "199 of 200 shops",
+              "at": "a.end",
+              "offset": -0.2,
+              "dur": 2.6,
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "title": "A person repairs the rows",
+          "caption": "The data team sees the reason beside each row, corrects the dates, and puts a new file in the inbox.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "bad",
+              "at": 0.4,
+              "route": [
+                "hold",
+                "team"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "fixed",
+              "at": "a.end",
+              "offset": 0.8,
+              "route": [
+                "team",
+                "inbox",
+                "check",
+                "load",
+                "store",
+                "report"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "report",
+              "text": "200 of 200 shops",
+              "at": "b.end",
+              "offset": -0.3,
+              "dur": 2.4,
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "load-stops",
+      "title": "The load stops halfway",
+      "about": "Why running it again is safe",
+      "steps": [
+        {
+          "title": "The store stops answering",
+          "caption": "The load has written 120 shops when the store goes away. The day of shop 121 is not written at all.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "rows",
+              "at": 0.4,
+              "route": [
+                "check",
+                "load"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "rows",
+              "at": "a.end",
+              "offset": 0.1,
+              "route": [
+                "load",
+                "store"
+              ],
+              "fizzle": true
+            }
+          ],
+          "chips": [
+            {
+              "node": "load",
+              "text": "stopped at shop 121",
+              "at": "b.end",
+              "offset": 0.1,
+              "dur": 2.6,
+              "tone": "warn"
+            }
+          ],
+          "badges": {
+            "store": "failed"
+          }
+        },
+        {
+          "title": "The same load runs again",
+          "caption": "It starts from the first shop. The days that are there are replaced by the same rows, so nothing is counted twice.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "start",
+              "at": 0.4,
+              "route": [
+                "clock",
+                "check"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "rows",
+              "at": "a.end",
+              "offset": 0.2,
+              "route": [
+                "inbox",
+                "check",
+                "load",
+                "store"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "store",
+              "text": "200 shops, once each",
+              "at": "b.end",
+              "offset": -0.3,
+              "dur": 2.6,
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

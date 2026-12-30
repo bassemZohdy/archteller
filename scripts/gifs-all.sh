@@ -1,4 +1,11 @@
 #!/bin/sh
-# Writes examples/NN-name/animation.gif for every example (4 at a time). Usage: sh scripts/gifs-all.sh
-# An example with a story called provider-down shows that one: it has the FAILED badge. The others show their first story or their steps.
-ls -d examples/*/ | xargs -P4 -I{} sh -c 's=; grep -q "\"id\": *\"provider-down\"" {}spec.json && s="--story provider-down"; python3 scripts/gif.py {}index.html {}animation.gif --fps 3 --width 800 $s >/dev/null || echo "FAILED {}"'
+# Writes examples/NN-name/animation.gif for every example (4 at a time). Usage: sh scripts/gifs-all.sh [folder ...]
+# Of an example with stories the GIF shows the one where something goes wrong (named below), else the first.
+# An example with the 3D view gets a second GIF of it, animation-3d.gif; 48-cloud-move is made for that view, so its one GIF shows it.
+[ $# -gt 0 ] || set -- examples/*/
+printf '%s\n' "$@" | sed 's#/*$#/#' | xargs -P4 -I{} sh -c '
+gif() { python3 scripts/gif.py {}index.html "{}$1" --fps 3 --width 800 $2 >/dev/null || echo "FAILED {}$1"; }
+s=; for id in provider-down region-lost bad-file; do grep -q "\"id\": *\"$id\"" {}spec.json && s="--story $id"; done
+case {} in *48-cloud-move/) gif animation.gif "--view 3d"; exit;; esac
+gif animation.gif "$s"
+grep -q "\"3d\"" {}spec.json && gif animation-3d.gif "$s --view 3d"; true'

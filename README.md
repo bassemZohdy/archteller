@@ -18,7 +18,7 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 |---|---|---|
 | Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent), [`08`](examples/08-release-pipeline) |
 | C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels), from a CALM file [`53`](examples/53-calm-c4) |
-| Several stories | One system and a menu of requests: a normal one, one that runs at night, one that fails | [`44`](examples/44-shop-stories) |
+| Several stories | One system and a menu of requests: a normal one, one that runs at night, one that fails | [`44`](examples/44-shop-stories), [`55`](examples/55-nightly-data) |
 | A CALM architecture | A file in [CALM](https://calm.finos.org/), the open architecture format of FINOS: each of its flows and decisions plays as a story | [`45`](examples/45-calm-shop), [`51`](examples/51-calm-clinic) |
 | A CALM timeline | The versions of one CALM architecture, one step each: what arrives, changes and goes | [`46`](examples/46-calm-history), [`52`](examples/52-calm-branches) |
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
@@ -26,11 +26,11 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
 | Class | Classes and interfaces with attribute and method blocks and UML relationships, added step by step | [`12`](examples/12-payment-classes) |
 | Swimlane | A process whose steps sit in named lanes (one per actor), with hand-offs between lanes | [`13`](examples/13-support-handoff) |
-| Deployment | Nested boxes (region, cluster, zone) with components inside and links between them, up to three levels | [`14`](examples/14-deployment-regions) |
+| Deployment | Nested boxes (region, cluster, zone) with components inside and links between them, up to three levels | [`14`](examples/14-deployment-regions), with stories [`54`](examples/54-lost-region) |
 | Tree or mind map | One root and nested children, left to right, revealed level by level | [`15`](examples/15-product-areas) |
 | Mind map | A tree with branches on both sides of the root | [`16`](examples/16-mind-map) |
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence), from CALM flows [`47`](examples/47-calm-sequence) |
-| Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
+| Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline), an incident [`56`](examples/56-incident-review) |
 
 Run `npx archteller types` to list the types, and `npx archteller init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
 
@@ -82,7 +82,7 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/01-monolith-to-services`](examples/01-monolith-to-services) | The basic example: a monolith split into services behind a front door, one service per step | 8 nodes, 4 steps |
 | [`examples/02-batch-to-streaming`](examples/02-batch-to-streaming) | A nightly batch gains an event stream and a live view, then the batch path is retired | 8 nodes, 4 steps |
 | [`examples/03-building-access-policy`](examples/03-building-access-policy) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
-| [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
+| [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds; has the 3D view | 19 nodes, 6 steps |
 | [`examples/05-refund-process-flow`](examples/05-refund-process-flow) | A process flow with decisions and labelled branches: manual review gains an automatic path | 8 nodes, 4 steps |
 | [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
 | [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 5 nodes, 3 steps |
@@ -93,13 +93,15 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
 | [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
 | [`examples/44-shop-stories`](examples/44-shop-stories) | An online shop in four stories: an order, a refused card, the nightly check, and a card provider that is down. The build places the cards by itself | 12 nodes, 14 links, 18 steps |
+| [`examples/55-nightly-data`](examples/55-nightly-data) | A **data pipeline** in three stories: a good night, a bad file whose rows are held back and repaired, and a load that stops halfway and runs again | 9 nodes, 9 links, 8 steps |
 | [`examples/45-calm-shop`](examples/45-calm-shop) | An online shop from its CALM file: two flows, and a failure story from the second file | 11 nodes, 10 links, 8 steps |
 | [`examples/46-calm-history`](examples/46-calm-history) | A library over four years, from a **CALM timeline**: parts arrive, change and go, one moment per step, in 3D and with typed wires | 4 moments |
 | [`examples/51-calm-clinic`](examples/51-calm-clinic) | What a CALM file can say, on one page: interfaces, controls, decision records, owners, a **decision** with two options, the inside of a part, decorators, and a pattern to check it against | 7 parts, 6 links, 7 steps |
 | [`examples/52-calm-branches`](examples/52-calm-branches) | A CALM timeline with **branches**: a rejected way, the chosen one and a proposal, with the flows of each moment | 4 moments, 7 steps |
 | [`examples/53-calm-c4`](examples/53-calm-c4) | The shop of `45` as **C4 levels** from FINOS's C4 mapping, then its two flows | 11 nodes, 4 steps |
 | [`examples/48-cloud-move`](examples/48-cloud-move) | Made for the **3D view**: four named floors and two boundaries, while a data centre empties and the cloud fills; retired parts are marked GONE | 11 nodes, 4 steps |
-| [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`) with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
+| [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`): the diagram, the buttons and the badges run from right to left; with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
+| [`examples/57-arabic-checkout`](examples/57-arabic-checkout) | A **sequence in Arabic**: the shopper stands on the right, calls go left and replies come back | 5 participants, 10 messages, 3 steps |
 | [`examples/50-event-contracts`](examples/50-event-contracts) | Cards with **sections** (the events a service sends and hears), own arrow ends, and own colours for the light theme | 5 nodes, 3 steps |
 
 ### Sequence
@@ -108,7 +110,6 @@ Each example shows something no other does, and together they use nearly every f
 |---|---|---|
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, two phases, a self-message, and activation bars: a failed email is retried | 4 participants, 10 messages, 3 steps |
-| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages, 3 steps |
 | [`examples/47-calm-sequence`](examples/47-calm-sequence) | Two **CALM flows** drawn as sequences on one page; each flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 15 messages, 7 steps |
 
 ### Timeline
@@ -117,13 +118,13 @@ Each example shows something no other does, and together they use nearly every f
 |---|---|---|
 | [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
 | [`examples/33-conference-plan`](examples/33-conference-plan) | A busy timeline: thirteen tasks in eight rows with twelve dependencies, hops kept apart | 13 tasks, 12 dependencies, 3 steps |
+| [`examples/56-incident-review`](examples/56-incident-review) | An **incident** told as a timeline of ten-minute steps: what the shoppers saw, how long nobody knew, the repair, and what changes | 9 tasks, 6 dependencies, 4 steps |
 
 ### Entity-relationship
 
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/11-shop-data-model`](examples/11-shop-data-model) | An entity-relationship diagram: a shop data model gains returns, then categories | 6 entities, 5 relationships, 3 steps |
-| [`examples/26-ticketing-model`](examples/26-ticketing-model) | An entity diagram drawn top to bottom (`direction: "DOWN"`): venues, events, seats, orders, payments and refunds | 7 entities, 3 steps |
 | [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) with unique keys, an optional parent and a self-reference, that grows over three steps | 9 nodes, 3 steps |
 
 ### Class
@@ -131,7 +132,6 @@ Each example shows something no other does, and together they use nearly every f
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
-| [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 6 classes, 3 steps |
 | [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with an interface, an enum and a cycle of associations whose return links loop round the outside | 8 classes, 3 steps |
 
 ### Swimlane
@@ -145,8 +145,8 @@ Each example shows something no other does, and together they use nearly every f
 
 | Example | What it shows | Size |
 |---|---|---|
-| [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes | 6 boxes, 7 components, 3 steps |
-| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components, 3 steps |
+| [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes; has the 3D view | 6 boxes, 7 components, 3 steps |
+| [`examples/54-lost-region`](examples/54-lost-region) | A deployment with **stories**: a normal day, a region that is lost, and the way back; boxes nested three levels deep (region, cluster, shop) | 6 boxes, 11 components, 7 steps |
 
 ### Tree and mind map
 
@@ -156,7 +156,9 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
 | [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep: an org chart | 14 roles, 3 steps |
 
-The first four are architecture stories, ordered from simplest to fullest. Start from the first one. For the 3D view open `48-cloud-move`, `04-smart-city-agent`, `14-deployment-regions` or `46-calm-history`; for CALM, `45`, `46`, `47` and `51` to `53`.
+The first four are architecture stories, ordered from simplest to fullest. Start from the first one. Four have the 3D view and a recording of it: [`48-cloud-move`](examples/48-cloud-move/animation.gif), [`04-smart-city-agent`](examples/04-smart-city-agent/animation-3d.gif), [`14-deployment-regions`](examples/14-deployment-regions/animation-3d.gif) and [`46-calm-history`](examples/46-calm-history/animation-3d.gif). For CALM open `45`, `46`, `47` and `51` to `53`.
+
+![The 3D view playing: a data centre empties, floor by floor, while the cloud fills](examples/48-cloud-move/animation.gif)
 
 ![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
 
@@ -202,6 +204,8 @@ Click a card, or focus it and press Enter or Space, to open its panel: what the 
 
 The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
 
+A spec in Arabic, Persian, Hebrew or Urdu (`"lang": "ar"`, `"fa"`, `"he"`, `"ur"`) gives a page that runs from right to left: the flow, the cards, the time axis, the 3D floors, the buttons, the arrow keys and the exports. Only places are mirrored, never a letter. The buttons and badges of an Arabic page are in Arabic; the other three keep the English words. `"dir": "ltr"` or `"rtl"` overrides the direction.
+
 Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a second, three-dimensional diagram (layered and deployment diagrams), and the page opens in it. It is a stack: the flow goes down through floors such as Channels, Services and Data, boundaries are boxes on the floors, and each part is a solid of its kind (server racks, database drums, queue pipes, screens, people, robots). Name the floors with `floors` in the spec, or let the build make them. The **2D view** button, key `3` or `?view=2d` shows the flat diagram. Exports show the flat one; `gif.py --view 3d` records the 3D one.
 
 ![The 3D diagram: a stack of floors with boxes on them](docs/images/3d-stack.png)
@@ -236,7 +240,7 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 ## Export
 
-`python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
+`python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`, and the examples with the 3D view one of it (`--view 3d`): `animation-3d.gif`, or `animation.gif` itself in `48-cloud-move`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
 
 `export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one. A diagram with several stories gets one folder per story, named by its id; `--story ID` exports one of them, also with `--profile document`, and `gif.py --story ID` records one.
 

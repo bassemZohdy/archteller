@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "diagram": "timeline",
+  "title": "Looking back at an outage: 70 minutes, and where they went",
+  "unit": 84,
+  "pacing": {
+    "speed": 90,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 4
+  },
+  "kinds": {
+    "cause": {
+      "color": "#fb923c"
+    },
+    "users": {
+      "color": "#f87171"
+    },
+    "work": {
+      "color": "#38bdf8"
+    },
+    "after": {
+      "color": "#2dd4bf"
+    }
+  },
+  "edgeKinds": {
+    "led": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "bad": {
+      "color": "#f87171",
+      "shape": "triangle",
+      "filled": true
+    },
+    "act": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "new": {
+      "color": "#2dd4bf",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "bad",
+      "label": "What went wrong"
+    },
+    {
+      "kind": "act",
+      "label": "What people did"
+    },
+    {
+      "kind": "new",
+      "label": "What the new check does"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rel",
+      "kind": "cause",
+      "title": "Release",
+      "sub": [],
+      "row": 0,
+      "start": 0,
+      "end": 1,
+      "about": "A change of the price rules went out to all servers at once."
+    },
+    {
+      "id": "err",
+      "kind": "users",
+      "title": "Shoppers see errors",
+      "sub": [],
+      "row": 1,
+      "start": 1,
+      "end": 8,
+      "about": "One payment in three failed. The first call to the support desk came at 14:32."
+    },
+    {
+      "id": "blind",
+      "kind": "cause",
+      "title": "Nobody knows",
+      "from": 2,
+      "sub": [],
+      "row": 2,
+      "start": 1,
+      "end": 4,
+      "newAt": 2,
+      "watch": "The alarm looked at the servers, which were well, and not at the payments, which were not."
+    },
+    {
+      "id": "alarm",
+      "kind": "work",
+      "title": "Alarm",
+      "from": 2,
+      "sub": [],
+      "row": 3,
+      "start": 4,
+      "end": 5,
+      "newAt": 2
+    },
+    {
+      "id": "look",
+      "kind": "work",
+      "title": "Find the cause",
+      "from": 3,
+      "sub": [],
+      "row": 4,
+      "start": 5,
+      "end": 7,
+      "newAt": 3,
+      "about": "Twenty minutes went to the network before somebody asked what had changed."
+    },
+    {
+      "id": "back",
+      "kind": "work",
+      "title": "Old version back",
+      "from": 3,
+      "sub": [],
+      "row": 5,
+      "start": 7,
+      "end": 9,
+      "newAt": 3
+    },
+    {
+      "id": "calm",
+      "kind": "after",
+      "title": "Watch and close",
+      "from": 3,
+      "sub": [],
+      "row": 6,
+      "start": 9,
+      "end": 12,
+      "newAt": 3
+    },
+    {
+      "id": "canary",
+      "kind": "after",
+      "title": "Try on 1 server",
+      "from": 4,
+      "sub": [],
+      "row": 5,
+      "start": 0,
+      "end": 2,
+      "newAt": 4,
+      "about": "The next release goes to one server first and stops by itself when payments fail."
+    },
+    {
+      "id": "stop",
+      "kind": "after",
+      "title": "Stops",
+      "from": 4,
+      "sub": [],
+      "row": 6,
+      "start": 2,
+      "end": 3,
+      "newAt": 4
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "kind": "led",
+      "from": "rel",
+      "to": "err"
+    },
+    {
+      "id": "l2",
+      "kind": "led",
+      "from": "blind",
+      "to": "alarm",
+      "from_step": 2
+    },
+    {
+      "id": "l3",
+      "kind": "led",
+      "from": "alarm",
+      "to": "look",
+      "from_step": 3
+    },
+    {
+      "id": "l4",
+      "kind": "led",
+      "from": "look",
+      "to": "back",
+      "from_step": 3
+    },
+    {
+      "id": "l5",
+      "kind": "led",
+      "from": "back",
+      "to": "calm",
+      "from_step": 3
+    },
+    {
+      "id": "l6",
+      "kind": "led",
+      "from": "canary",
+      "to": "stop",
+      "from_step": 4
+    }
+  ],
+  "steps": [
+    {
+      "title": "What the shoppers saw",
+      "caption": "A release at 14:00 broke one payment in three. It lasted 70 minutes, from 14:10 to 15:20.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "bad",
+          "at": 0.4,
+          "links": [
+            "l1"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "err",
+          "text": "1 in 3 payments fails",
+          "at": "a.end",
+          "offset": 0,
+          "dur": 3,
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "title": "Thirty minutes nobody knew",
+      "caption": "The servers looked well, so the alarm stayed silent until 14:40. Almost half of the outage went by here.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "bad",
+          "at": 0.4,
+          "links": [
+            "l2"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "blind",
+          "text": "30 of 70 minutes",
+          "at": "a.start",
+          "offset": 0.4,
+          "dur": 3,
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "title": "Find it, take it back",
+      "caption": "Finding the cause took twenty minutes, and putting the old version back another twenty.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "act",
+          "at": 0.4,
+          "links": [
+            "l3",
+            "l4",
+            "l5"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "back",
+          "text": "payments work again",
+          "at": "a.end",
+          "offset": -1,
+          "dur": 3,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "What changes",
+      "caption": "The next release goes to one server first. The same mistake would stop there after ten minutes and reach few shoppers.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "new",
+          "at": 0.4,
+          "links": [
+            "l6"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "stop",
+          "text": "before most shoppers",
+          "at": "a.end",
+          "offset": -0.3,
+          "dur": 3.4,
+          "tone": "ok"
+        }
+      ],
+      "badges": {
+        "alarm": "changed"
+      }
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Alarm on failed payments",
+      "step": 4
+    },
+    {
+      "label": "One server first",
+      "step": 4
+    }
+  ],
+  "axis": {
+    "labels": [
+      "14:00",
+      "14:10",
+      "14:20",
+      "14:30",
+      "14:40",
+      "14:50",
+      "15:00",
+      "15:10",
+      "15:20",
+      "15:30",
+      "15:40",
+      "15:50"
+    ]
+  }
+}

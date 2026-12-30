@@ -12,6 +12,7 @@ import { finosSymbols } from './finos.mjs';
 import { moreCss, pointAt } from './more-badges.mjs';
 import { badgeAt } from './badges.mjs';
 import { isMain, makeDir } from './main.mjs';
+import { SVG_CSS, svgSide } from './rtl.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // The page and the exports are LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources
@@ -85,7 +86,7 @@ const asAttrs = (o) => Object.entries(o).map(([k, v]) => ` ${k}="${esc(v)}"`).jo
 export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const [x, y, w, h] = data.view, themeVars = data.vars[theme];
   const t = { bg: themeVars['--bg'], ink: themeVars['--ink'], muted: themeVars['--mute'] }, col = (v) => res(v, themeVars);
-  const used = new Set();
+  const used = new Set(), rtl = !!data.rtl; // right to left (TASK-242): the same sides as rtl.mjs gives the page
   const useIcon = (name, attrs) => { if (!name || !icons[`i-${name}`]) return ''; used.add(`i-${name}`); return `<use href="#i-${esc(name)}" ${attrs}/>`; };
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
   const edgeState = (ed) => {
@@ -115,13 +116,13 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
         + text({ class: 'ct', x: L.x, y: L.titleY, 'text-anchor': 'middle', ...cssAttrs(['.group .lab .ct'], themeVars) }, L.title) + sub + '</g></g>';
     }
     let tx = g.titleX ?? g.x + 12, icon = '';
-    if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
+    if (g.icon) { icon = useIcon(g.icon, `x="${rtl ? tx - 15 : tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += rtl ? -20 : 20; }
     const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
-    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, (g.title || '').toUpperCase())}</g>`;
+    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, ...(rtl ? {} : { 'letter-spacing': 0.72 }), fill: t.muted }, (g.title || '').toUpperCase())}</g>`;
   });
   const frames = (data.frames || []).filter((f) => step >= (f.from || 1)).map((f) => {
-    const tab = f.kind + (f.label ? ' ' + f.label : '');
-    return `<g class="frame" data-frame="${esc(f.id)}" data-state="on"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"${asAttrs(cssAttrs(['.frame rect'], themeVars))}/><rect class="ftab" x="${rnd(f.x + 8)}" y="${rnd(f.y - 1)}" width="${f.tabW}" height="16" rx="3"${asAttrs(cssAttrs(['.frame .ftab'], themeVars))}/>${text({ x: rnd(f.x + 8 + f.tabW / 2), y: rnd(f.y + 11), 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: t.muted }, tab)}</g>`;
+    const tab = f.kind + (f.label ? ' ' + f.label : ''), ftx = rtl ? f.x + f.w - 8 - f.tabW : f.x + 8;
+    return `<g class="frame" data-frame="${esc(f.id)}" data-state="on"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"${asAttrs(cssAttrs(['.frame rect'], themeVars))}/><rect class="ftab" x="${rnd(ftx)}" y="${rnd(f.y - 1)}" width="${f.tabW}" height="16" rx="3"${asAttrs(cssAttrs(['.frame .ftab'], themeVars))}/>${text({ x: rnd(ftx + f.tabW / 2), y: rnd(f.y + 11), 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: t.muted }, tab)}</g>`;
   }).join('');
   const bars = (data.bars || []).filter((b) => step >= (b.from || 1)).map((b) => {
     const vars = { ...themeVars, '--c': col(nodes.get(b.node)?.color || 'var(--k0)') };
@@ -149,9 +150,9 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const ghost = state === 'ghost', mark = badge === 'changed' || badge === 'failed' ? badge : '';
     const card = cssAttrs(['.node .card', ...(mark ? [`.node.${mark} .card`] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
     const bar = cssAttrs(['.node .bar', ...(mark ? [`.node.${mark} .bar`] : [])], vars);
-    const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"${asAttrs(cssAttrs(['.node use'], vars))}`) : '';
+    const icon = n.icon ? useIcon(n.icon, `x="${rtl ? n.w - 29 : 11}" y="${rnd(n.h / 2 - 9)}" width="18" height="18"${asAttrs(cssAttrs(['.node use'], vars))}`) : '';
     const d = n.shape && outline(n.shape, n.w, n.h), life = n.life ? `<path class="life" d="M${n.w / 2} ${n.h}v${n.life}"${asAttrs(cssAttrs(['.node .life'], vars))}/>` : '';
-    const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
+    const body = d ? `<path class="card" d="${d}"${rtl && n.shape === 'queue' ? ` transform="translate(${n.w} 0) scale(-1 1)"` : ''}${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="${rtl ? n.w - 4 : 0}" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 12, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
     return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${once((ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : '') + dimN(n, badge))}>`
@@ -159,15 +160,15 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   });
   const badges = shown.map((n) => [n, badgeAt(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
     const bw = data.badgeW[b];
-    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`;
+    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(rtl ? n.x + 6 : n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`;
   });
   const markers = Object.entries(data.edgeKinds).flatMap(([k, v]) => { const e = endsOf(v);
     return ['end', 'start'].filter((w) => e[w] !== 'none').map((w) => markerMarkup(`m-${esc(k)}-${w}`, e[w], col(v.color), themeVars['--bg'], w)); }).join('');
   const st = data.steps[step - 1] || {};
   const title = [data.title, sty?.title, st.title].filter(Boolean).join(' - ');
-  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss(shown.some((n) => badgeAt(data, n, step) === 'gone') || Object.values(stp.linkBadges || {}).includes('gone'), moreCss([...shown.map((n) => badgeAt(data, n, step)), ...Object.values(stp.linkBadges || {})]))}`;
+  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss(shown.some((n) => badgeAt(data, n, step) === 'gone') || Object.values(stp.linkBadges || {}).includes('gone'), moreCss([...shown.map((n) => badgeAt(data, n, step)), ...Object.values(stp.linkBadges || {})]))}${rtl ? SVG_CSS : ''}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img"${svgSide(data)}>`
     + `<title>${esc(title)}</title>${st.caption ? `<desc>${esc(st.caption)}</desc>` : ''}`
     + `<defs>${markers}${[...used].map((id) => icons[id]).join('')}<style>${css}</style></defs>`
     + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t.bg}"/>`

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حجز موعد في العيادة</title>
 <style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-person:#2d97c6;--k-app:#8490ca;--k-svc:#229f8f;--k-data:#7b85ec;--k-ext:#b08619;--e-call:#64748b;--e-event:#b08619;--t-ask:#2d97c6;--t-note:#b08619}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-person:#38bdf8;--k-app:#a5b4fc;--k-svc:#2dd4bf;--k-data:#818cf8;--k-ext:#fbbf24;--e-call:#64748b;--e-event:#fbbf24;--t-ask:#38bdf8;--t-note:#fbbf24} *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
@@ -141,23 +141,28 @@ button,select{white-space:nowrap}
 @media(forced-colors:active){.node.sel .card{stroke:Highlight}.node.failed .card{stroke-width:3}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
 
 #route{height:20px;padding:0 8px;line-height:16px}#prlist{margin:6px 0 0;padding-left:18px}#prlist li{margin:0 0 6px;overflow-wrap:anywhere}.rk{color:var(--mute)}#prlist .rn{font:inherit;font-size:12px;line-height:16px;min-height:0;padding:0 5px;margin:0 1px}
+text{unicode-bidi:plaintext}h3,#capmeta,.group text,.node .sh{letter-spacing:0}#addlist button,.pbtn{text-align:start}
+#capmeta{margin:0 0 0 8px}#clk{text-align:left;direction:ltr}#cps li+li::before{content:"\2190"}select{padding:5px 9px 5px 22px;background-position:left 7px center,left 12px center}
+#addlist li{border-left:0;border-right:3px solid transparent}#addlist li.cur{border-right-color:var(--new)}#prlist{padding:0 18px 0 0}
+#panel ul.inf{padding:0 16px 0 0}#panel .inf b{margin:0 6px 0 0}html[dir=rtl] .scene .group .open text{letter-spacing:0}
+#panel{right:auto;left:0;border-left:0;border-right:1px solid var(--line)}@media(min-width:901px){#panel.left{right:auto;left:0}#panel.right{left:auto;right:0;border-right:0;border-left:1px solid var(--line)}}
 </style></head>
 <body>
 <header>
   <h1 id="title"></h1>
-  <nav id="dots" aria-label="Storyboard steps"></nav>
-  <div id="ctl" role="group" aria-label="Playback controls">
-    <button id="back" type="button" title="Back (Left arrow)" aria-label="Previous step">&#9664; Back</button>
-    <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
-    <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
-    <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
-    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle between the fit overview and natural-size scrolling" aria-pressed="false">Fit</button>
-    <button id="theme" type="button" title="Switch between light and dark">Dark</button>
-    <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+  <nav id="dots" aria-label="خطوات القصة"></nav>
+  <div id="ctl" role="group" aria-label="أزرار التشغيل">
+    <button id="back" type="button" title="السابق (السهم الأيمن)" aria-label="الخطوة السابقة">&#9654; السابق</button>
+    <button id="pp" type="button" title="تشغيل أو إيقاف (المسافة)" aria-label="تشغيل أو إيقاف">إيقاف</button>
+    <button id="next" type="button" title="التالي (السهم الأيسر)" aria-label="الخطوة التالية">التالي &#9664;</button>
+    <button id="loop" type="button" title="تكرار كل الخطوات" aria-label="تكرار" aria-pressed="true">تكرار: نعم</button>
+    <button id="fit" type="button" title="الصورة كاملة على الشاشة أو بحجم مقروء" aria-label="الصورة كاملة أو بحجم مقروء" aria-pressed="false">ملاءمة</button>
+    <button id="theme" type="button" title="تبديل بين الفاتح والداكن">داكن</button>
+    <select id="rate" title="السرعة" aria-label="سرعة التشغيل"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
 <div id="view">
-<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="مخطط متحرك">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
@@ -182,25 +187,25 @@ button,select{white-space:nowrap}
   <rect id="clock" width="1" height="1" opacity="0"/>
 </svg></main>
 <aside id="panel" aria-labelledby="ph" hidden>
-<div id="phead"><h2 id="ph" tabindex="-1"></h2><button id="pclose" type="button">Close</button></div>
-<section id="pbox" hidden><p></p></section><section id="pabout" hidden><p></p></section><section id="pwatch" hidden><h3>Watch for</h3><p></p></section>
-<section id="plinks" hidden><h3>Connects to</h3><div id="plinklist"></div></section><section id="psteps" hidden><h3>Used in</h3><div id="pstepslist"></div></section><section id="psrc" hidden><h3>Source</h3><p></p></section>
+<div id="phead"><h2 id="ph" tabindex="-1"></h2><button id="pclose" type="button">إغلاق</button></div>
+<section id="pbox" hidden><p></p></section><section id="pabout" hidden><p></p></section><section id="pwatch" hidden><h3>انتبه إلى</h3><p></p></section>
+<section id="plinks" hidden><h3>يتصل بـ</h3><div id="plinklist"></div></section><section id="psteps" hidden><h3>يظهر في</h3><div id="pstepslist"></div></section><section id="psrc" hidden><h3>المصدر</h3><p></p></section>
 </aside>
 </div>
 <footer>
   <section id="cap" aria-live="polite"><p id="outline" class="sr"></p><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
-    <div id="scrub" aria-live="off"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div>
-    <ol id="cps" aria-live="off" aria-label="Checkpoints in this step" hidden></ol></section>
-  <section id="adds"><h3>What we add</h3><ul id="addlist"></ul></section>
-  <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
+    <div id="scrub" aria-live="off"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="التنقل داخل الخطوة"><span id="clk">0.0 ث</span></div>
+    <ol id="cps" aria-live="off" aria-label="محطات هذه الخطوة" hidden></ol></section>
+  <section id="adds"><h3>ما نضيفه</h3><ul id="addlist"></ul></section>
+  <section id="legend"><h3>دليل الرموز</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"حجز موعد في العيادة","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-person":"#38bdf8","--k-app":"#a5b4fc","--k-svc":"#2dd4bf","--k-data":"#818cf8","--k-ext":"#fbbf24","--e-call":"#64748b","--e-event":"#fbbf24","--t-ask":"#38bdf8","--t-note":"#fbbf24"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-person":"#2d97c6","--k-app":"#8490ca","--k-svc":"#229f8f","--k-data":"#7b85ec","--k-ext":"#b08619","--e-call":"#64748b","--e-event":"#b08619","--t-ask":"#2d97c6","--t-note":"#b08619"}},"kinds":{"person":{"color":"var(--k-person)","icon":"user"},"app":{"color":"var(--k-app)","icon":"phone"},"svc":{"color":"var(--k-svc)","icon":"gear"},"data":{"color":"var(--k-data)","icon":"database","shape":"database"},"ext":{"color":"var(--k-ext)","icon":"chat","shape":"cloud"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"event":{"color":"var(--e-event)","width":2,"dash":"2 5"}},"traffic":{"ask":{"color":"var(--t-ask)","shape":"circle","filled":true},"note":{"color":"var(--t-note)","shape":"diamond","filled":true}},"legend":[{"kind":"ask","label":"طلب"},{"kind":"note","label":"رسالة"}],"badgeRules":[],"pacing":{"speed":60,"minHop":1.2,"dwell":2.4,"tail":5},"steps":[{"title":"اختيار الموعد","caption":"يفتح المريض التطبيق ويختار موعدا، وتكتبه خدمة الحجز في الجدول.","journeys":[{"id":"a","kind":"ask","at":0.4,"route":["patient","app","book","db"],"roundTrip":true,"hops":[["p_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"db","text":"تم الحجز","at":"a.turn","dur":2,"tone":"ok"}]},{"title":"رسالة تذكير","caption":"قبل الموعد بيوم ترسل خدمة الرسائل تذكيرا إلى المريض.","journeys":[{"id":"n","kind":"note","at":0.4,"route":["book","sms"],"hops":[["b_s",1]]}],"chips":[{"node":"sms","text":"غدا الساعة ٩","at":"n.end","dur":2.4}]},{"title":"تغيير الموعد","caption":"إذا تغير الموعد يعدله المريض من التطبيق، وتصل إليه رسالة جديدة.","badges":{"book":"changed"},"journeys":[{"id":"a","kind":"ask","at":0.4,"route":["patient","app","book","db"],"hops":[["p_a",1],["a_b",1],["b_d",1]]},{"id":"n","kind":"note","at":"a.end","offset":0.3,"route":["book","sms"],"hops":[["b_s",1]]}]}],"checklist":[],"view":[2,1,816,217],"scale":1.5588235294117647,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{"تم الحجز":78,"غدا الساعة ٩":107},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"patient","kind":"person","icon":"user","title":"المريض","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"المريض","cls":"t","h":16,"y":24.5,"x":34},{"text":"يحجز من الهاتف","cls":"s","h":15,"y":39.5,"x":34}],"color":"var(--k-person)","cx":90,"x":10,"y":14,"w":160,"h":56},{"id":"app","kind":"app","icon":"phone","title":"تطبيق العيادة","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"تطبيق العيادة","cls":"t","h":16,"y":24.5,"x":34},{"text":"المواعيد المتاحة","cls":"s","h":15,"y":39.5,"x":34}],"color":"var(--k-app)","cx":289,"x":204,"y":14,"w":170,"h":56},{"id":"book","kind":"svc","icon":"gear","title":"خدمة الحجز","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"خدمة الحجز","cls":"t","h":16,"y":24.5,"x":34},{"text":"موعد واحد لكل مريض","cls":"s","h":15,"y":39.5,"x":34}],"color":"var(--k-svc)","cx":503,"x":408,"y":14,"w":190,"h":56},{"id":"db","kind":"data","icon":"database","shape":"database","title":"جدول المواعيد","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"جدول المواعيد","cls":"t","h":16,"y":33.5,"x":34},{"text":"كل الأطباء","cls":"s","h":15,"y":48.5,"x":34}],"color":"var(--k-data)","cx":717,"x":632,"y":10,"w":170,"h":64},{"id":"sms","kind":"ext","shape":"cloud","mid":1,"title":"خدمة الرسائل","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"خدمة الرسائل","cls":"t","h":16,"y":30.5,"x":85},{"text":"شركة أخرى","cls":"s","h":15,"y":45.5,"x":85}],"color":"var(--k-ext)","cx":717,"x":632,"y":134,"w":170,"h":60}],"edges":[{"id":"p_a","kind":"call","a":"patient","b":"app","from":1,"ghost":[],"pts":[[170,42],[204,42]]},{"id":"a_b","kind":"call","a":"app","b":"book","from":1,"ghost":[],"pts":[[374,42],[408,42]]},{"id":"b_d","kind":"call","a":"book","b":"db","from":1,"ghost":[],"pts":[[598,42],[632,42]]},{"id":"b_s","kind":"event","a":"book","b":"sms","from":2,"ghost":[1],"pts":[[598,42],[608,42],[608,164],[632,164]]}],"frames":[],"bars":[]};
+const DATA={"title":"حجز موعد في العيادة","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-person":"#38bdf8","--k-app":"#a5b4fc","--k-svc":"#2dd4bf","--k-data":"#818cf8","--k-ext":"#fbbf24","--e-call":"#64748b","--e-event":"#fbbf24","--t-ask":"#38bdf8","--t-note":"#fbbf24"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-person":"#2d97c6","--k-app":"#8490ca","--k-svc":"#229f8f","--k-data":"#7b85ec","--k-ext":"#b08619","--e-call":"#64748b","--e-event":"#b08619","--t-ask":"#2d97c6","--t-note":"#b08619"}},"kinds":{"person":{"color":"var(--k-person)","icon":"user"},"app":{"color":"var(--k-app)","icon":"phone"},"svc":{"color":"var(--k-svc)","icon":"gear"},"data":{"color":"var(--k-data)","icon":"database","shape":"database"},"ext":{"color":"var(--k-ext)","icon":"chat","shape":"cloud"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"event":{"color":"var(--e-event)","width":2,"dash":"2 5"}},"traffic":{"ask":{"color":"var(--t-ask)","shape":"circle","filled":true},"note":{"color":"var(--t-note)","shape":"diamond","filled":true}},"legend":[{"kind":"ask","label":"طلب"},{"kind":"note","label":"رسالة"}],"badgeRules":[],"pacing":{"speed":60,"minHop":1.2,"dwell":2.4,"tail":5},"steps":[{"title":"اختيار الموعد","caption":"يفتح المريض التطبيق ويختار موعدا، وتكتبه خدمة الحجز في الجدول.","journeys":[{"id":"a","kind":"ask","at":0.4,"route":["patient","app","book","db"],"roundTrip":true,"hops":[["p_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"db","text":"تم الحجز","at":"a.turn","dur":2,"tone":"ok"}]},{"title":"رسالة تذكير","caption":"قبل الموعد بيوم ترسل خدمة الرسائل تذكيرا إلى المريض.","journeys":[{"id":"n","kind":"note","at":0.4,"route":["book","sms"],"hops":[["b_s",1]]}],"chips":[{"node":"sms","text":"غدا الساعة ٩","at":"n.end","dur":2.4}]},{"title":"تغيير الموعد","caption":"إذا تغير الموعد يعدله المريض من التطبيق، وتصل إليه رسالة جديدة.","badges":{"book":"changed"},"journeys":[{"id":"a","kind":"ask","at":0.4,"route":["patient","app","book","db"],"hops":[["p_a",1],["a_b",1],["b_d",1]]},{"id":"n","kind":"note","at":"a.end","offset":0.3,"route":["book","sms"],"hops":[["b_s",1]]}]}],"checklist":[],"view":[2,1,816,217],"scale":1.5588235294117647,"badgeW":{"new":44,"changed":52,"unchanged":81,"ghost":67,"failed":52,"gone":51},"chipW":{"تم الحجز":78,"غدا الساعة ٩":107},"badgeLabels":{"new":"جديد","changed":"تغيّر","unchanged":"بلا تغيير","ghost":"ليس بعد","failed":"تعطّل","gone":"أُزيل"},"groups":[],"nodes":[{"id":"patient","kind":"person","icon":"user","title":"المريض","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"المريض","cls":"t","h":16,"y":24.5,"x":126},{"text":"يحجز من الهاتف","cls":"s","h":15,"y":39.5,"x":126}],"color":"var(--k-person)","cx":730,"x":650,"y":14,"w":160,"h":56},{"id":"app","kind":"app","icon":"phone","title":"تطبيق العيادة","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"تطبيق العيادة","cls":"t","h":16,"y":24.5,"x":136},{"text":"المواعيد المتاحة","cls":"s","h":15,"y":39.5,"x":136}],"color":"var(--k-app)","cx":531,"x":446,"y":14,"w":170,"h":56},{"id":"book","kind":"svc","icon":"gear","title":"خدمة الحجز","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"خدمة الحجز","cls":"t","h":16,"y":24.5,"x":156},{"text":"موعد واحد لكل مريض","cls":"s","h":15,"y":39.5,"x":156}],"color":"var(--k-svc)","cx":317,"x":222,"y":14,"w":190,"h":56},{"id":"db","kind":"data","icon":"database","shape":"database","title":"جدول المواعيد","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"جدول المواعيد","cls":"t","h":16,"y":33.5,"x":136},{"text":"كل الأطباء","cls":"s","h":15,"y":48.5,"x":136}],"color":"var(--k-data)","cx":103,"x":18,"y":10,"w":170,"h":64},{"id":"sms","kind":"ext","shape":"cloud","mid":1,"title":"خدمة الرسائل","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"خدمة الرسائل","cls":"t","h":16,"y":30.5,"x":85},{"text":"شركة أخرى","cls":"s","h":15,"y":45.5,"x":85}],"color":"var(--k-ext)","cx":103,"x":18,"y":134,"w":170,"h":60}],"edges":[{"id":"p_a","kind":"call","a":"patient","b":"app","from":1,"ghost":[],"pts":[[650,42],[616,42]]},{"id":"a_b","kind":"call","a":"app","b":"book","from":1,"ghost":[],"pts":[[446,42],[412,42]]},{"id":"b_d","kind":"call","a":"book","b":"db","from":1,"ghost":[],"pts":[[222,42],[188,42]]},{"id":"b_s","kind":"event","a":"book","b":"sms","from":2,"ghost":[1],"pts":[[222,42],[212,42],[212,164],[188,164]]}],"frames":[],"bars":[],"rtl":"ar"};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
 database: `M0 ${r}A${w / 2} ${r} 0 0 1 ${w} ${r}V${h - r}A${w / 2} ${r} 0 0 1 0 ${h - r}ZM0 ${r}A${w / 2} ${r} 0 0 0 ${w} ${r}`,
-queue: `M${r} 0H${w - r}A${r} ${m} 0 0 1 ${w - r} ${h}H${r}A${r} ${m} 0 0 1 ${r} 0ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`,
+queue: `M${r} 0H${w - r}A${r} ${m} 0 0 1 ${w - r} ${h}H${r}A${r} ${m} 0 0 1 ${r} 0ZM${r} 0A${r} ${m} 0 0 1 ${r} ${h}`,
 device: `M6 0H${w - 6}Q${w} 0 ${w} 6V${h - 15}Q${w} ${h - 9} ${w - 6} ${h - 9}H6Q0 ${h - 9} 0 ${h - 15}V6Q0 0 6 0ZM${w / 2} ${h - 9}V${h - 1}M${w / 2 - 20} ${h - 1}H${w / 2 + 20}`,
 document: `M0 0H${w}V${h - 7}Q${.75 * w} ${h - 16} ${w / 2} ${h - 7}T0 ${h - 7}Z`,
 cloud: `M${.2 * w} ${h}C0 ${h} 0 ${.45 * h} ${.16 * w} ${.42 * h}C${.14 * w} ${.1 * h} ${.42 * w} 0 ${.52 * w} ${.2 * h}C${.66 * w} 0 ${.96 * w} ${.12 * h} ${.86 * w} ${.46 * h}C${w} ${.5 * h} ${w} ${h} ${.82 * w} ${h}Z`,
@@ -338,7 +343,7 @@ const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }
 boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
 const head = el('g', { class: 'head' }, e);
 let x = g.titleX ?? g.x + 12;
-if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
+if (g.icon) { el('use', { href: '#i-' + g.icon, x: x - 15, y: g.y + 5, width: 15, height: 15 }, head); x -= 20; }
 el('text', { x, y: g.titleY }, head, g.title);
 groupById[g.id] = e;
 membersOf[g.id] = g.members || [];
@@ -351,11 +356,11 @@ labOf[g.id] = lab;
 }
 if (membersOf[g.id].length) {
 stripOf[g.id] = stripY(g);
-foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, head);
-countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
+foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + 20} ${stripOf[g.id] + 12})` }, head);
+countOf[g.id] = el('text', { class: 'gcount', x: g.x + 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
 countOf[g.id].style.display = 'none';
 const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
-role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
+role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `طي ${g.title || g.id}` }, e);
 hit.addEventListener('click', () => toggleGroup(g.id));
 hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
 }
@@ -408,13 +413,13 @@ if (stripOf[g.id]) {
 const { strip } = boxes(g.id), fold = on && !closed;
 boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
 boxOf[g.id].setAttribute('height', fold ? strip.y1 - strip.y0 : g.h);
-foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(-90)' : ''));
+foldOf[g.id].setAttribute('transform', `translate(${g.x + 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(90)' : ''));
 countOf[g.id].style.display = fold ? '' : 'none';
 const hit = e.querySelector('.hit');
 hit.setAttribute('y', shut ? g.y + 2 : stripOf[g.id]);
 hit.setAttribute('height', shut ? g.h - 4 : 22);
 hit.setAttribute('aria-expanded', String(!on));
-hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
+hit.setAttribute('aria-label', closed ? `${on ? 'فتح' : 'إغلاق'} ${g.title || g.id}` : `${on ? 'فتح' : 'طي'} ${g.title || g.id}`);
 }
 e.dataset.closed = String(shut);
 e.classList.toggle('closed', shut);
@@ -439,8 +444,8 @@ const d = n.shape && outline(n.shape, n.w, n.h);
 if (n.life) el('path', { class: 'life', d: `M${n.w / 2} ${n.h}v${n.life}` }, g);
 const glow = d ? el('path', { class: 'glow', d }, g) : el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
 if (d) el('path', { class: 'card', d }, g);
-else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
-if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: n.w - 4, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
+if (n.icon) el('use', { href: '#i-' + n.icon, x: n.w - 29, y: n.h / 2 - 9, width: 18, height: 18 }, g);
 (n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
 n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
 const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
@@ -451,8 +456,8 @@ const frameById = {}, barById = {};
 DATA.frames.forEach((f) => {
 const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
 el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
-el('rect', { class: 'ftab', x: f.x + 8, y: f.y - 1, width: f.tabW, height: 16, rx: 3 }, g);
-el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 11, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
+el('rect', { class: 'ftab', x: f.x + f.w - 8 - f.tabW, y: f.y - 1, width: f.tabW, height: 16, rx: 3 }, g);
+el('text', { class: 'ftx', x: f.x + f.w - 8 - f.tabW / 2, y: f.y + 11, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
 frameById[f.id] = g;
 });
 DATA.bars.forEach((b) => {
@@ -512,7 +517,7 @@ if (b) {
 const w = DATA.badgeW[b], tx = o.b.lastChild;
 tx.textContent = DATA.badgeLabels[b]; tx.setAttribute('x', w / 2);
 o.b.firstChild.setAttribute('width', w);
-o.b.setAttribute('transform', `translate(${rnd(o.x + o.w - w - 6)} ${o.y})`);
+o.b.setAttribute('transform', `translate(${rnd(o.x + 6)} ${o.y})`);
 if (!p || p[1] !== b) tasks.push({ el: o.b, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 600 });
 }
 });
@@ -616,8 +621,8 @@ const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function drawCheckpoints() {
 const ol = $('#cps'); ol.replaceChildren(); ol.hidden = !cps.length;
 cps.forEach((c, i) => {
-const b = html('button', { type: 'button', className: c.optional ? 'opt' : '', title: `Jump to ${c.label} (${(c.ms / 1000).toFixed(1)} s)${c.optional ? ', only sometimes' : ''}`,
-'aria-label': `Jump to ${c.label}${c.optional ? ' (optional)' : ''}` }, html('li', {}, ol), c.label);
+const b = html('button', { type: 'button', className: c.optional ? 'opt' : '', title: `إلى ${c.label} (${(c.ms / 1000).toFixed(1)} ث)${c.optional ? '، أحيانًا فقط' : ''}`,
+'aria-label': `إلى ${c.label}${c.optional ? ' (اختياري)' : ''}` }, html('li', {}, ol), c.label);
 b.onclick = () => seekCheckpoint(i);
 });
 }
@@ -711,12 +716,12 @@ let dotsFrom = -1;
 function drawDots(a, b) {
 if (dotsFrom === a) return;
 dotsFrom = a; dots.replaceChildren();
-for (let i = a; i <= b; i++) { const k = i - a + 1, bt = html('button', { type: 'button', title: `Step ${k}: ${DATA.steps[i].title}`, 'aria-label': `Go to step ${k}` }, dots, k); bt.onclick = () => go(i); }
+for (let i = a; i <= b; i++) { const k = i - a + 1, bt = html('button', { type: 'button', title: `الخطوة ${k}: ${DATA.steps[i].title}`, 'aria-label': `إلى الخطوة ${k}` }, dots, k); bt.onclick = () => go(i); }
 }
 if (!DATA.checklist.length) $('#adds').hidden = true;
 DATA.checklist.forEach((a) => {
 const li = html('li', {}, addlist);
-const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+const button = html('button', { type: 'button', 'aria-label': `إلى الخطوة ${a.step}: ${a.label}` }, li);
 button.onclick = () => go(a.step - 1);
 const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
 bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
@@ -726,22 +731,22 @@ a.li = li;
 function drawOutline() {
 const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
 const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
-const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : shown.nodes[n.id][1] === 'gone' ? ' (gone)' : ''));
+const dim = (state) => state === 'ghost' ? ' (باهت)' : '';
+const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (تعطّل)' : shown.nodes[n.id][1] === 'gone' ? ' (أُزيل)' : ''));
 for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
-parts.push((g.title || g.id) + ' (collapsed)');
-const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
-$('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+parts.push((g.title || g.id) + ' (مطوي)');
+const wires = [...new Set(links.map((e) => `${who(e.a)} إلى ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
+$('#outline').textContent = `يظهر: ${parts.join('، ')}.` + (wires.length ? ` الوصلات: ${wires.join('؛ ')}.` : '');
 }
 function drawChrome() {
 const [a, b] = range(cur);
 drawDots(a, b);
 [...dots.children].forEach((bt, k) => { const i = a + k; bt.className = i < cur ? 'done' : ''; if (i === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); });
-$('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
+$('#capmeta').textContent = `الخطوة ${cur + 1} من ${N}`;
 $('#captitle').textContent = DATA.steps[cur].title;
 $('#captext').textContent = DATA.steps[cur].caption;
 drawOutline();
-$('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
+$('#svg').setAttribute('aria-label', `${DATA.title}. الخطوة ${cur + 1} من ${N}.`);
 DATA.checklist.forEach(({ li, step }) => {
 li.classList.toggle('on', cur + 1 >= step);
 li.classList.toggle('cur', cur + 1 === step);
@@ -751,8 +756,8 @@ else li.firstChild.removeAttribute('aria-current');
 syncUI();
 }
 function syncUI() {
-$('#pp').textContent = S.playing ? 'Pause' : 'Play';
-$('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
+$('#pp').textContent = S.playing ? 'إيقاف' : 'تشغيل';
+$('#loop').textContent = 'تكرار: ' + (S.loop ? 'نعم' : 'لا');
 $('#loop').setAttribute('aria-pressed', S.loop);
 HOOK.chrome?.(cur);
 }
@@ -769,13 +774,13 @@ area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !
 area.addEventListener('touchend', (e) => {
 if (!swipe) return;
 const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
-if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? -1 : 1);
 }, { passive: true });
 }
 addEventListener('keydown', (e) => {
 if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-if (e.key === 'ArrowRight') move(1);
-else if (e.key === 'ArrowLeft') move(-1);
+if (e.key === 'ArrowLeft') move(1);
+else if (e.key === 'ArrowRight') move(-1);
 else if (e.key === 'Home') go(range(cur)[0]);
 else if (e.key === 'End') go(range(cur)[1]);
 else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
@@ -792,7 +797,7 @@ const d = html('div', {}, $('#legbody'));
 html('span', {}, d, label);
 const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
 if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
-else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
+else { const v = DATA.edgeKinds[k]; el('path', { d: 'M25 8H1', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
 let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -810,7 +815,7 @@ const axis = (lo, hi, slo, shi) => {
 if (lo >= slo + pad && hi <= shi - pad) return 0;
 return hi - lo <= shi - slo - 2 * pad ? (lo + hi) / 2 - (slo + shi) / 2 : lo - slo - pad;
 };
-const dx = axis(r.left, r.right, s.left, s.right), dy = axis(r.top, r.bottom, s.top, s.bottom);
+const dx = -axis(-r.right, -r.left, -s.right, -s.left), dy = axis(r.top, r.bottom, s.top, s.bottom);
 if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'instant' });
 }
 function follow(now) {
@@ -837,7 +842,7 @@ if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
 if (S.playing) follow(performance.now());
 const t = (master && master.currentTime) || 0;
 $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
-$('#clk').textContent = (t / 1000).toFixed(1) + ' s';
+$('#clk').textContent = (t / 1000).toFixed(1) + ' ث';
 if (cps.length) markCheckpoint(t);
 showView(cameraNow());
 requestAnimationFrame(tick);
@@ -852,12 +857,12 @@ if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.e
 const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
 c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
 }
-return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'إلى ومن' : c.to ? 'إلى' : 'من'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
 const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && (all || groupShown(x, cur + 1))), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
 ph.textContent = n.title;
-part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
+part('pbox', b && `داخل ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
 const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist');
 $('#plinks').hidden = !items.length;
 if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
@@ -885,7 +890,7 @@ dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(i
 function dock(id) {
 const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
 const right = r.right > s.right - w, left = r.left < s.left + w;
-panel.classList.toggle('left', right && !left);
+panel.classList.toggle('right', left && !right);
 }
 function lift(id) {
 if (!matchMedia('(max-width:900px)').matches) return;
@@ -907,7 +912,7 @@ for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.set
 function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } HOOK.refresh?.(); }
 DATA.nodes.forEach(({ id, title }) => {
 const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
-e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
+e.setAttribute('role', 'button'); e.setAttribute('aria-label', `عن ${title}`);
 e.addEventListener('click', toggle);
 e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } });
 });
@@ -923,12 +928,12 @@ animations: () => document.getAnimations().filter((a) => a.playState === 'runnin
 const q = new URLSearchParams(location.search);
 applyCollapse();
 const root = document.documentElement, tb = $('#theme');
-const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
+const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'فاتح' : 'داكن'; tb.setAttribute('aria-label', `الوضع ${t === 'dark' ? 'الفاتح' : 'الداكن'}`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 const fitBtn = $('#fit'), setMode = (natural) => {
 document.documentElement.classList.toggle('natural', natural);
 fitBtn.setAttribute('aria-pressed', String(!natural));
-fitBtn.textContent = natural ? 'Fit' : 'Natural size';
+fitBtn.textContent = natural ? 'ملاءمة' : 'الحجم الطبيعي';
 manualScroll = false;
 };
 fitBtn.onclick = () => setMode(!document.documentElement.classList.contains('natural'));
@@ -947,12 +952,12 @@ addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
 (() => {
 let on = false, shownAt = -1;
-const btn = html('button', { id: 'route', type: 'button', title: 'The route of this step in words (R)', 'aria-expanded': 'false', 'aria-controls': 'panel' }, null, 'Route');
+const btn = html('button', { id: 'route', type: 'button', title: 'مسار هذه الخطوة بالكلمات (R)', 'aria-expanded': 'false', 'aria-controls': 'panel' }, null, 'المسار');
 $('#clk').after(btn);
 const rtext = html('p', { id: 'rtext', className: 'sr' }, null);
 $('#captext').after(rtext);
 const sec = html('section', { id: 'proute', hidden: true }, panel), meta = html('p', { id: 'prmeta' }, sec), ol = html('ol', { id: 'prlist' }, sec);
-const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in this step.');
+const none = html('p', { id: 'prnone', hidden: true }, sec, 'لا شيء يتحرك في هذه الخطوة.');
 const words = (ts) => ts.map((x) => x.t).join('');
 const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
 const fold = (id) => foldedIn(DATA.groups, folded, id);
@@ -965,14 +970,14 @@ let last = null;
 for (const [id, dir] of hops) {
 const ed = edgeById[id], from = dir === 1 ? ed.a : ed.b, to = dir === 1 ? ed.b : ed.a;
 if (last === null) out.push(stop(from));
-else if (!same(last, from)) out.push({ t: '; then ' }, stop(from));
+else if (!same(last, from)) out.push({ t: '؛ ثم ' }, stop(from));
 last = to;
-out.push({ t: ' → ' }, ed.a === ed.b ? { t: 'itself' } : stop(to));
+out.push({ t: ' ← ' }, ed.a === ed.b ? { t: 'نفسه' } : stop(to));
 if (ed.label) out.push({ t: hops.length === 1 ? `: ${ed.label.text}` : ` (${ed.label.text})` });
 }
-if (j.roundTrip) out.push({ t: ', and back' });
-if (j.optional) out.push({ t: ', only sometimes' });
-if (j.fizzle) out.push({ t: ', but it does not arrive' });
+if (j.roundTrip) out.push({ t: '، ثم العودة' });
+if (j.optional) out.push({ t: '، أحيانًا فقط' });
+if (j.fizzle) out.push({ t: '، لكنه لا يصل' });
 const it = DATA.legend.find((x) => (x.kind || x) === j.kind), k = it && (it.label || cap(it));
 return k ? [{ t: k, m: 1 }, { t: ': ' }, ...out] : out;
 }
@@ -980,7 +985,7 @@ const chipTokens = (c) => (hiddenNode(c.node) ? null : [stop(c.node), { t: ': ' 
 const entries = () => stepStarts.map(({ item }) => (item.hops ? journeyTokens(item) : chipTokens(item))).filter(Boolean);
 function render() {
 const list = entries(), ws = list.map(words);
-rtext.textContent = ws.length ? `Route: ${ws.map((w) => w.replace(/ → /g, ' to ')).join('. ')}.` : '';
+rtext.textContent = ws.length ? `المسار: ${ws.map((w) => w.replace(/ ← /g, ' إلى ')).join('. ')}.` : '';
 if (!on) return;
 ph.textContent = DATA.steps[cur].title;
 meta.textContent = $('#capmeta').textContent;
@@ -1004,7 +1009,7 @@ on = true; shownAt = -1;
 for (const s of panel.children) if (s.tagName === 'SECTION') s.hidden = s !== sec;
 panel.hidden = false; document.body.classList.add('sheet'); btn.setAttribute('aria-expanded', 'true');
 const s = $('#stage').getBoundingClientRect(), w = panel.offsetWidth || 300, cards = [...usedIn[cur]].filter(live).map((id) => nodeById[id].e.querySelector('.card').getBoundingClientRect());
-panel.classList.toggle('left', cards.filter((r) => r.left < s.left + w).length < cards.filter((r) => r.right > s.right - w).length);
+panel.classList.toggle('right', cards.filter((r) => r.right > s.right - w).length < cards.filter((r) => r.left < s.left + w).length);
 render();
 ph.focus({ preventScroll: true });
 }
@@ -1073,7 +1078,7 @@ const nodes = {}, groups = {}, wires = {};
 for (const [id, n] of Object.entries(near0.nodes)) { const dx = (n.x + n.w / 2) * (kx - 1), dy = (n.y + n.h / 2) * (ky - 1); nodes[id] = { ...n, x: rnd(n.x + dx), y: rnd(n.y + dy), cx: rnd(n.cx + dx) }; }
 for (const [id, g] of Object.entries(near0.groups)) {
 const x = rnd(g.x * kx), y = rnd(g.y * ky), h = rnd(g.h * ky);
-groups[id] = { x, y, w: rnd(g.w * kx), h, ...(g.titleX === undefined ? {} : { titleX: rnd(x + g.titleX - g.x) }), titleY: rnd(g.titleY > g.y + g.h / 2 ? y + h - (g.y + g.h - g.titleY) : y + g.titleY - g.y) };
+groups[id] = { x, y, w: rnd(g.w * kx), h, ...(g.titleX === undefined ? {} : { titleX: rnd(x + rnd(g.w * kx) - (g.x + g.w - g.titleX)) }), titleY: rnd(g.titleY > g.y + g.h / 2 ? y + h - (g.y + g.h - g.titleY) : y + g.titleY - g.y) };
 }
 DATA.edges.forEach((ed) => {
 const { pts, label } = near0.wires[ed.id], end = (id) => ([x, y]) => [x + nodes[id].x - near0.nodes[id].x, y + nodes[id].y - near0.nodes[id].y], both = stretch(pts, [end(ed.a), end(ed.b)], kx, ky);
@@ -1088,11 +1093,11 @@ DATA.groups.forEach((g) => {
 const o = to.groups[g.id], e = groupById[g.id], was = near0.groups[g.id], x = o.titleX ?? o.x + 12, r = o.x + o.w;
 Object.assign(g, o);
 set(boxOf[g.id], { x: o.x, y: o.y, width: o.w, height: o.h });
-set(e.querySelector('.head use'), { x, y: o.y + 5 });
-set(e.querySelector('.head text'), { x: g.icon ? x + 20 : x, y: o.titleY });
+set(e.querySelector('.head use'), { x: x - 15, y: o.y + 5 });
+set(e.querySelector('.head text'), { x: g.icon ? x - 20 : x, y: o.titleY });
 if (labOf[g.id] && to === near0) labOf[g.id].removeAttribute('transform');
 else if (labOf[g.id]) set(labOf[g.id], { transform: `translate(${rnd(o.x + o.w / 2 - was.x - was.w / 2)} ${rnd(o.y + o.h / 2 - was.y - was.h / 2)})` });
-if (stripOf[g.id] !== undefined) { stripOf[g.id] = stripY(g); set(countOf[g.id], { x: r - 26, y: o.titleY }); set(foldOf[g.id], { transform: `translate(${r - 20} ${stripOf[g.id] + 12})` }); set(e.querySelector('.hit'), { x: o.x + 2, width: o.w - 4 }); }
+if (stripOf[g.id] !== undefined) { stripOf[g.id] = stripY(g); set(countOf[g.id], { x: o.x + 26, y: o.titleY }); set(foldOf[g.id], { transform: `translate(${o.x + 20} ${stripOf[g.id] + 12})` }); set(e.querySelector('.hit'), { x: o.x + 2, width: o.w - 4 }); }
 });
 DATA.edges.forEach((ed) => {
 const o = to.wires[ed.id], x = edgeById[ed.id];
@@ -1108,7 +1113,7 @@ camFrom = FULL; camLast = FULL; click = null; shownView = '';
 if (shown) { redraw(); syncAccess(); reveal(); }
 showView(cameraNow());
 }
-const btn = html('button', { type: 'button', id: 'spread', 'aria-pressed': 'false', title: 'More room between the parts, or the compact picture (key S)' }, null, 'Spread');
+const btn = html('button', { type: 'button', id: 'spread', 'aria-pressed': 'false', title: 'مسافة أكبر بين الأجزاء أو صورة متقاربة (S)' }, null, 'توسيع');
 $('#fit').after(btn);
 let wide = false;
 function setSpread(v) {
@@ -1118,7 +1123,7 @@ const s = $('#stage').getBoundingClientRect(), [, , w, h] = near0.view, room = (
 const move = () => place(wide ? widened(more(room), more(1 / room)) : near0);
 HOOK.spread ? HOOK.spread(move, wide) : move();
 btn.setAttribute('aria-pressed', String(wide));
-btn.textContent = wide ? 'Compact' : 'Spread';
+btn.textContent = wide ? 'تقريب' : 'توسيع';
 if (openId !== null) dock(openId);
 }
 btn.onclick = () => setSpread(!wide);
@@ -1127,7 +1132,7 @@ Object.assign(window.__storyboard, { spread: () => wide, setSpread });
 if (q.has('spread')) setSpread(true);
 })();
 const synth = window.speechSynthesis, VC = { on: false, avail: false, voice: null, list: [], idx: 0, qStep: -1, token: null, timer: 0 };
-const vbtn = html('button', { type: 'button', id: 'voice', hidden: true, title: 'Speak each step with a local voice (V)', 'aria-pressed': 'false' }, null, 'Voice: off');
+const vbtn = html('button', { type: 'button', id: 'voice', hidden: true, title: 'قراءة كل خطوة بصوت من جهازك (V)', 'aria-pressed': 'false' }, null, 'الصوت: لا');
 $('#loop').after(vbtn);
 const norm = (t) => t.toLowerCase().replace('_', '-'), baseOf = (t) => norm(t).split('-')[0];
 function pickVoice() {
@@ -1156,7 +1161,7 @@ function setOn(on) {
 VC.on = on && VC.avail;
 cut();
 if (VC.on && !all) { start(cur); speakFrom(); }
-vbtn.textContent = VC.on ? 'Voice: on' : 'Voice: off';
+vbtn.textContent = VC.on ? 'الصوت: نعم' : 'الصوت: لا';
 vbtn.setAttribute('aria-pressed', VC.on);
 $('#cap').setAttribute('aria-live', VC.on ? 'off' : 'polite');
 if (!VC.on) release();

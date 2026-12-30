@@ -25,6 +25,7 @@ import { esc, read as text } from './export.mjs';
 import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
 import { makeDir } from './main.mjs';
 import { CALM } from './values.mjs';
+import { isRtl, mirror, turnPage } from './rtl.mjs';
 
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
 const argv = process.argv.slice(2), fi = argv.indexOf('--features');
@@ -144,6 +145,8 @@ if (isApart(spec)) data.apart = true; // no view of all wires: the stories of a 
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
 if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);
+const rtl = isRtl(spec);
+if (rtl) mirror(data, spec.lang); // rtl.mjs (TASK-242)
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
@@ -163,9 +166,10 @@ const limitOf = (list, stories) => Math.max(list.includes('3d') ? SIZE_LIMIT_KB[
 const namesDrawn = new Set([...data.nodes, ...data.groups, ...Object.values(data.traffic)].map((x) => x.icon).filter(Boolean));
 const finosIcons = Object.entries(finosSymbols()).filter(([id]) => namesDrawn.has(id.slice(2))).map(([, s]) => s).join('\n');
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
-const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, '') + moreCss(drawn))
+const shell = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, '') + moreCss(drawn))
   .replace('<!--ICONS-->', () => text('../assets/icons.txt') + finosIcons)
-  .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode))
+  .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode));
+const html = (rtl ? turnPage(shell, spec.lang) : shell)
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
