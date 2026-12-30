@@ -67,6 +67,10 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
 | writing a CALM file | a few lines in `references/calm.md` | FINOS's `calm` skill | TASK-235 |
 
+## The spec in between
+
+The CALM file and the second file are converted into an ArchTeller spec, and the page is drawn from it (confirmed by the maintainer, 2026-12-30). So the layout and the page know nothing of CALM; the validator and the build use it only to name the place in the CALM file in a message, and to list what reaches the page. The conversion is in `scripts/calm-spec.mjs`, `calm-second.mjs` and `calm-timeline.mjs`, called from `read-spec.mjs`.
+
 ## Safety, for every task
 
 - No address is followed by the build: `$schema`, `definition-url`, `requirement-url`, `config-url`, `architecture-url` and `detailed-architecture` with a web address stay text, or are refused where a file must be read. ADRs are the one kind shown as links (decided 2026-12-30): only `http` and `https`, opened by the reader, never fetched. Local paths only, from the file's own folder, as today.

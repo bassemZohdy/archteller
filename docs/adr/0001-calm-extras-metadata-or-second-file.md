@@ -20,6 +20,8 @@ Where a fact goes is decided in this order:
 
 A fact is about the architecture when it stays true whatever picture is made of the file, and another CALM tool or reader of the architecture could use it. A step title fails that test: in metadata it would be a change of the architecture for everyone who uses the file. That reason, from 2026-12-25, still holds for everything in point 3.
 
+The spec stays the step in between (confirmed by the maintainer, 2026-12-30): the CALM file and the second file are turned into an ArchTeller spec, and the page is drawn from that spec, like any other page.
+
 Rules for the keys:
 
 - ArchTeller reads only the metadata keys it documents, in `references/calm.md`. Every other key is left alone, and no warning is given about it, because metadata belongs to the file's owner.
