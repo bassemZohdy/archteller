@@ -12,6 +12,6 @@ export function problemOf(message) {
 }
 // An error the tools expect (a spec problem, a failed build check, an unreadable file): its message is the whole report.
 // Anything else is a bug or an unexpected failure, which prints its stack.
-export const expected = (e) => /^(Invalid spec at |Build check failed: |Cannot read |Invalid JSON in |Invalid CALM file )/.test(e?.message ?? '');
+export const expected = (e) => /^(Invalid spec at |Build check failed: |Cannot read |Cannot write to the folder |Invalid JSON in |Invalid CALM file )/.test(e?.message ?? '');
 export const verdict = (extra = {}) => ({ ok: true, problems: [], ...extra });
 export const failure = (e) => ({ ok: false, problems: [problemOf(e.message)] });

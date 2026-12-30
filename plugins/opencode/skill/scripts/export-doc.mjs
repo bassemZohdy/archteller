@@ -5,9 +5,10 @@
 //                         as an ordinary Markdown image; prefers-reduced-motion and viewers that ignore CSS animation get
 //                         the still (the finished picture, with its caption)
 // Every piece of text is drawn inside the viewBox, wrapped to the picture's width, so nothing is clipped in a document.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bakeSpec, esc, read, renderStep, storyIndex, storyOf, symbols } from './export.mjs';
+import { makeDir } from './main.mjs';
 import { textWidth } from './metrics.mjs';
 import { stepTimeline } from './timing.mjs';
 import { drawnPaths, hiddenIds, shownFolds } from './closed.mjs';
@@ -180,7 +181,7 @@ export function exportDocument(specPath, outDir, { theme = 'light', animated = f
   if (k === null && story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
   const range = k === null ? [0, data.steps.length] : [data.stories[k].start, data.stories[k].start + data.stories[k].count];
   const dest = k !== null && story !== null ? join(outDir, data.stories[k].id) : outDir;
-  mkdirSync(dest, { recursive: true });
+  makeDir(dest);
   const files = { still: 'diagram.svg', ...(animated ? { animated: 'diagram-animated.svg' } : {}) };
   writeFileSync(join(dest, files.still), renderStill(data, theme, icons, range[1] - 1));
   if (animated) writeFileSync(join(dest, files.animated), renderAnimated(data, theme, icons, range));

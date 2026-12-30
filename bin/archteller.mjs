@@ -70,7 +70,9 @@ const flagged = command.flag && rawArgs.includes(command.flag);
 if (flagged && rawArgs.includes('--profile')) fail(`export --png renders the step SVGs, and --profile document writes none. Fix: run them separately, or drop --png`);
 const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
 // `verify --help` or `-h` goes to the script's own parser; the others need their positional arguments.
-if (args.length < command.min && !(name === 'verify' && asksHelp) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);
+if (args.length < command.min && !(name === 'verify' && asksHelp) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${commandUsage(name)}`);
+
+if (name === 'types' && args.length) fail(commandUsage(name));
 
 const status = runScript(command, args);
 if (status === null && asksHelp) { process.stdout.write(`${commandUsage(name)}\n`); process.exit(0); }

@@ -1,7 +1,7 @@
 // Static export: one standalone SVG per step, drawn from the geometry the build baked into the page.
 // Usage: node scripts/export.mjs spec.json out-dir   -> out-dir/step-1.svg ... step-N.svg
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,7 @@ import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre, groupS
 import { finosSymbols } from './finos.mjs';
 import { moreCss, pointAt } from './more-badges.mjs';
 import { badgeAt } from './badges.mjs';
+import { isMain, makeDir } from './main.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // The page and the exports are LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources
@@ -230,7 +231,7 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
   const files = [], removed = [];
   for (const g of groups) {
     const dest = join(outDir, g.dir);
-    mkdirSync(dest, { recursive: true });
+    makeDir(dest);
     for (let j = 0; j < g.count; j++) {
       const file = join(dest, `step-${j + 1}.svg`);
       writeFileSync(file, renderStep(data, g.start + j + 1, icons, theme));
@@ -241,7 +242,6 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
   return { files, removed, orphans: story === null ? orphanFolders(outDir, data) : [] };
 }
 
-import { isMain } from './main.mjs';
 // Options after <spec.json> <out-dir>. An unknown option, a missing value or an unknown theme is refused rather than ignored:
 // a typo must not quietly change the output (--theme purple used to give the light theme).
 const THEMES = ['light', 'dark'];

@@ -248,3 +248,22 @@ test('TASK-180 verify -h goes to the script parser like --help', { skip: !python
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /--shots/);
 });
+
+test('TASK-239 wrong usage exits 2 and shows the usage of that command alone', () => {
+  for (const args of [['validate', '--nope'], ['validate', cityAgent, '--nope'], ['build', cityAgent], ['types', 'extra'], ['fmt', cityAgent, '--nope'], ['init', 'nothing', 'x.json']]) {
+    const r = run(args);
+    assert.equal(r.status, 2, `${args.join(' ')}: ${r.stderr}`);
+    assert.match(r.stderr, new RegExp(`Usage: archteller ${args[0]}( |\\n)`), args.join(' '));
+    assert.doesNotMatch(r.stderr, /<command>/, args.join(' '));
+  }
+});
+test('TASK-239 a folder in place of a spec, and a file in place of the output folder, are named with a fix', () => {
+  const dir = tempDir('as-dir-'), file = join(dir, 'taken');
+  writeFileSync(file, '');
+  assert.match(run(['validate', dir]).stderr, /^Cannot read .*: it is a folder\. Fix: /);
+  for (const args of [['build', cityAgent, file], ['export', cityAgent, file], ['export', cityAgent, file, '--profile', 'document'], ['build', cityAgent, join(file, 'out')]]) {
+    const r = run(args);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /^Cannot write to the folder .*: .+\. Fix: [^\n]*\n$/, args.join(' '));
+  }
+});

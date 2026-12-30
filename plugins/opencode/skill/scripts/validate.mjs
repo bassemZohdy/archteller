@@ -450,10 +450,13 @@ if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2), json = argv.includes('--json'), ri = argv.indexOf('--root');
   const root = ri >= 0 ? argv[ri + 1] : undefined;
   const files = argv.filter((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
+  let status = 1;
   try {
     if (files.length !== 1 || (ri >= 0 && (!root || root.startsWith('--'))) ||
-        argv.some((a) => a.startsWith('--') && !['--json', '--root', '--strict'].includes(a)))
+        argv.some((a) => a.startsWith('--') && !['--json', '--root', '--strict'].includes(a))) {
+      status = 2; // wrong usage, as in every command
       throw new Error('Usage: archteller validate <spec.json|architecture.json|timeline.json> [--json] [--root DIR] [--strict]');
+    }
     const [file] = files;
     const s = parseSpec(file);
     const warnings = validate(s, { root }), strict = argv.includes('--strict');
@@ -465,6 +468,6 @@ if (isMain(import.meta.url)) {
     if (strict && warnings.length) process.exit(1); // for CI: warnings count as failures
   } catch (e) {
     if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(e.message);
-    process.exit(1);
+    process.exit(status);
   }
 }

@@ -20,7 +20,7 @@ const secondSpec = (json, folder) => {
 // The raw text, byte-order mark included: fmt --check must see a BOM to report it.
 export const readSpecText = (file) => {
   try { return readFileSync(file, 'utf8'); }
-  catch (e) { throw new Error(`Cannot read ${file}: ${e.code === 'ENOENT' ? 'the file does not exist' : e.message}. Fix: pass the path of an existing spec file`); }
+  catch (e) { throw new Error(`Cannot read ${file}: ${{ ENOENT: 'the file does not exist', EISDIR: 'it is a folder' }[e.code] ?? e.message}. Fix: pass the path of an existing spec file`); }
 };
 // page: what a page above this one passes on (TASK-223): { chain, overview, interfaces }.
 export const parseSpec = (file, text = readSpecText(file), page = {}) => {

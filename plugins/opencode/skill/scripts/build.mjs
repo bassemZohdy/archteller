@@ -1,5 +1,5 @@
 // spec -> validate -> ELK once -> bake geometry -> one offline HTML file. ELK is never shipped.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { validate, BADGES, USUAL_BADGES } from './validate.mjs';
@@ -23,6 +23,7 @@ import { timelineFix } from './calm.mjs';
 import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
+import { makeDir } from './main.mjs';
 import { CALM } from './values.mjs';
 
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -172,7 +173,7 @@ const html = text('template.html').replace('<html lang="en">', () => `<html lang
 const TOO_HEAVY = 'shorten the long texts (captions, card details) or split the story into two diagrams';
 const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features, spec.stories);
 if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: spec[CALM]?.timeline ? timelineFix(TOO_HEAVY) : TOO_HEAVY });
-mkdirSync(outDir, { recursive: true });
+makeDir(outDir);
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8').replace(/\r\n/g, '\n') !== html; // a CRLF checkout holds the same page
 writeFileSync(page, html);
