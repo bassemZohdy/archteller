@@ -5,8 +5,9 @@
 // left out. No address is followed.
 import { closest } from './unknown-fields.mjs';
 import { RESERVED } from './stories.mjs';
+import { readOptions, decisionsOf } from './calm-options.mjs';
 import { leftOutNotes } from './calm-fields.mjs';
-import { flat, isObj, text, schemaNotes, interfacesOf, interfaceNotes, protocolOf, controlsOf, adrsOf, metadataOf, mergeInfo, labelOf, aboutOf, clean } from './calm-info.mjs';
+import { flat, isObj, text, schemaNotes, interfacesOf, interfaceNotes, protocolOf, controlsOf, adrsOf, metadataOf, patternOf, mergeInfo, labelOf, aboutOf, clean } from './calm-info.mjs';
 export { flat };
 
 // The mark of a spec made from a CALM file: an enumerable symbol key, so `{...spec}` keeps it while Object.keys and JSON ignore it.
@@ -66,7 +67,7 @@ export function readCalm(json, file, flowFiles = [], opts = {}) {
   };
   const nodes = list('nodes'), rels = list('relationships'), flows = list('flows');
   if (!nodes.length) fail('$.nodes', 'the architecture has no part', 'add the parts to nodes[]');
-  const parts = new Map(); // raw unique-id -> the part as written, with its type, name and description
+  const parts = new Map(), details = []; // raw unique-id -> the part as written, with its type, name and description
   nodes.forEach((n, i) => {
     const p = `$.nodes[${i}]`;
     if (!isObj(n)) fail(p, 'must be an object', 'write a part with unique-id, node-type and name');
@@ -75,9 +76,11 @@ export function readCalm(json, file, flowFiles = [], opts = {}) {
     if (!text(n['node-type'])) fail(`${p}.node-type`, 'must be a non-empty string', 'name its type, such as actor, service or database');
     if (!text(n.name)) fail(`${p}.name`, 'must be a non-empty string', 'give the part a name');
     if (n.description !== undefined && typeof n.description !== 'string') fail(`${p}.description`, 'must be a string', 'use a string, or "" for none');
-    const faces = interfacesOf(n.interfaces, mode, tally), meta = metadataOf(n.metadata, p, note);
+    const faces = interfacesOf(n.interfaces, mode, tally), meta = metadataOf(n.metadata, p, note), inside = isObj(n.details) ? n.details : {};
+    if (inside['detailed-architecture'] !== undefined) details.push({ raw: n['unique-id'], name: flat(n.name), value: inside['detailed-architecture'], path: `${p}.details.detailed-architecture` });
     parts.set(n['unique-id'], { raw: n['unique-id'], name: flat(n.name), type: flat(n['node-type']), description: typeof n.description === 'string' ? n.description.trim() : '',
-      interfaces: faces.short, technology: meta.technology, tier: meta.tier, info: [...meta.sections, ...faces.sections, ...controlsOf(n.controls)] });
+      interfaces: faces.short, technology: meta.technology, tier: meta.tier, info: [...meta.sections, ...faces.sections, ...controlsOf(n.controls), ...patternOf(inside)],
+      print: fingerprint(n) });
   });
   const endOf = (ref, path) => {
     if (!text(ref)) fail(path, 'must be the unique-id of a part', 'name a part from nodes[]');
@@ -110,9 +113,14 @@ export function readCalm(json, file, flowFiles = [], opts = {}) {
   const title = titleOf(json, file, boundaries.filter((b) => b.parent === null));
   notes.push(...interfaceNotes(tally, mode, opts.interfaces !== undefined, file), ...leftOutNotes(json, 'architecture', file));
   for (const x of flowFiles) notes.push(...schemaNotes(x.json, x.file), ...leftOutNotes(x.json, 'flow-document', x.file));
+  const decisions = decisionsOf(relations, new Map(relations.map((r) => [r.raw, r])), ids, flowList.alloc, fail, closest);
   const info = [...adrsOf(json.adrs), ...controlsOf(json.controls)];
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info };
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info,
+    decisions, details: details.map(({ raw, ...d }) => ({ ...d, id: ids.part.get(raw) })) };
 }
+
+// What a timeline compares beside the name and type of a part (TASK-228): its interfaces, controls and details, as written.
+const fingerprint = (n) => JSON.stringify([n.interfaces ?? null, n.controls ?? null, n.details ?? null]);
 
 // Every name a wire answers to: its own id, and the unique-id of each relationship it is made of (as written and as an id).
 // A relationship that draws no wire has no name here, so a second file cannot lay anything over it.
@@ -162,8 +170,7 @@ function relationsOf(rels, endOf, fail, note, parts, mode) {
         return id;
       });
     } else {
-      if (!Array.isArray(body)) fail(bp, 'must be a list of options', 'write options as a list of strings');
-      note(p, `options "${rel.raw}" are not drawn`, 'none needed; the picture leaves them out');
+      rel.options = readOptions(body, bp, rel.raw, { endOf, fail, note });
     }
     out.push(rel);
   });
@@ -286,7 +293,7 @@ function sourceOf(parts, holding, wires) {
   const out = new Map();
   for (const [raw, p] of parts) {
     const container = holding.members.has(raw), ends = wires.hasEnd.has(raw), count = container ? holding.members.get(raw).length : 0;
-    out.set(raw, { name: p.name, type: p.type, description: p.description, technology: p.technology, tier: p.tier, info: p.info, container, card: !(container && !ends),
+    out.set(raw, { name: p.name, type: p.type, description: p.description, technology: p.technology, tier: p.tier, info: p.info, print: p.print, container, card: !(container && !ends),
       boundary: container && (count > 0 || ends), holder: holding.of.get(raw)?.container ?? null });
   }
   return { parts: out, wires: wires.ends };
@@ -297,7 +304,7 @@ function sourceOf(parts, holding, wires) {
 function flowsOf(entries, relations, { ids, archFile, noteIn }) {
   const byRaw = new Map(relations.map((r) => [r.raw, r]));
   const takenFlow = new Set(), allocFlow = allocator(takenFlow), where = new Map();
-  return entries.map(({ f, file, root, flowFile }) => {
+  const list = entries.map(({ f, file, root, flowFile }) => {
     const fail = (path, problem, fix) => { throw new Error(`Invalid CALM file ${file} at ${path}: ${problem}. Fix: ${fix}`); };
     const note = noteIn(file), own = [], p = root;
     if (!isObj(f)) fail(p, 'must be an object', 'write a flow with unique-id, name and transitions');
@@ -324,6 +331,7 @@ function flowsOf(entries, relations, { ids, archFile, noteIn }) {
     return { id: allocFlow(flowIdOf(f['unique-id'])), name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own,
       info: mergeInfo(controlsOf(f.controls), text(f['requirement-url']) ? [{ title: 'Requirement', items: [clean(f['requirement-url'])] }] : []) };
   });
+  return Object.assign(list, { alloc: (raw) => allocFlow(flowIdOf(raw)) }); // for the stories that follow the flows
 }
 
 // A flow id keeps letters, digits and -; a name Windows reserves gets -flow (stories name files, see checkStories).

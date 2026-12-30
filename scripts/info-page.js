@@ -3,7 +3,7 @@
 // diagram and its boundaries. A link with a text opens it by a click on its label or line, or from the panel of a card.
 // Inlined after route.js and stories-page.js, only when a page has such text. All text goes in as textContent.
 (() => {
-html('style', {}, document.head, '#more{height:20px;padding:0 8px;line-height:16px}#panel ul.inf{margin:2px 0 0;padding-left:16px;color:var(--sub)}#panel ul.inf li{margin:2px 0;overflow-wrap:anywhere}#panel .inf b{margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:nowrap}'
+html('style', {}, document.head, '#up{color:var(--acc);font-size:12px;white-space:nowrap}#more{height:20px;padding:0 8px;line-height:16px}#panel ul.inf{margin:2px 0 0;padding-left:16px;color:var(--sub)}#panel ul.inf li{margin:2px 0;overflow-wrap:anywhere}#panel .inf b{margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:nowrap}'
   + '#panel .inf b.t-ok{color:var(--new)}#panel .inf b.t-warn{color:var(--fail)}#panel .inh{margin:12px 0 0;font-size:14px}.edge.say{cursor:pointer}.edge.say path{pointer-events:stroke}');
 const has = (x) => !!(x.about || x.info?.length);
 // The sections of one thing under each other; head names the thing when several share the panel.
@@ -22,6 +22,8 @@ function fill(box, x, head) {
   }
   return true;
 }
+// A page inside a part leads back to the page it was opened from.
+if (DATA.up) $('#title').before(html('a', { id: 'up', href: '../../index.html', title: `Back to ${DATA.up}` }, null, `\u2191 ${DATA.up}`));
 const btn = html('button', { id: 'more', type: 'button', title: 'What the diagram says beside the picture (D)', 'aria-expanded': 'false', 'aria-controls': 'panel' }, null, 'Details');
 $('#route').after(btn);
 const sec = html('section', { id: 'pmore', hidden: true }, panel); // the Details, or one link

@@ -3,6 +3,9 @@
 // CALM file alone. Looks, sizes, steps, traffic and the rule for large pictures live here, so calm.mjs only reads the file.
 import { textWidth } from './metrics.mjs';
 import { textRoom, contentHeight, sectionLines } from './sections.mjs';
+import { resolve } from 'node:path';
+import { decisionStory } from './calm-options.mjs';
+import { flowsBeside, openDetails } from './calm-files.mjs';
 import { mergeInfo } from './calm-info.mjs';
 import { CALM, allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 
@@ -51,11 +54,20 @@ const laidMap = (base, overlay) => {
 const endOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref);
 
 // The file as a spec, or the error for a CALM document that is not an architecture.
-export function specFromCalm(json, file) {
+// at: { folder: where the file is, interfaces, overview: a file without a flow gets one step, for a detail page, chain: the pages above }.
+export function specFromCalm(json, file, { folder, chain = [], overview = false, interfaces } = {}) {
   const kind = calmKind(json);
   if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: pass the architecture file, the one with nodes and relationships${kind === 'flow' ? '; to play this flow, list its file under flows in a second file next to the architecture' : ''}`);
-  return specOf(readCalm(json, file));
+  if (folder === undefined) return specOf(readCalm(json, file));
+  const full = resolve(folder, file), found = [], flowFiles = flowsBeside(json, full, found), arch = readCalm(json, file, flowFiles, { interfaces });
+  arch.notes.push(...found);
+  arch.pages = openDetails(arch, full, chain, { interfaces });
+  arch.beside = flowFiles.map((x) => x.file);
+  return overview && !arch.flows.length && !arch.decisions.length ? assemble(arch, { steps: [overviewStep(arch)] }) : specOf(arch);
 }
+
+// The one step of a detailed architecture without a flow (TASK-223): the whole picture, with nothing dimmed.
+const overviewStep = (arch) => ({ title: 'All parts', caption: `The parts of ${arch.title} and how they connect.`, journeys: [] });
 
 // The size of a card from its texts, measured as validate measures them: the widest single line (the title at 13 px, every other
 // line at 12 px, sections included) must fit the room of the card's look, at least 130 px in steps of 10 px. The height holds the
@@ -341,7 +353,7 @@ export function assemble(arch, layer = null) {
   // The labels the reader made from descriptions and interfaces: the build may drop one that finds no room; one the author wrote stays.
   const written = new Set((L.links ?? []).filter((e) => Object.hasOwn(e.rest, 'label')).map((e) => e.id));
   const autoLabels = new Set(fit.links.filter((l) => l.label && !written.has(l.id)).map((l) => l.id));
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels }, enumerable: true });
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels, pages: arch.pages ?? [], beside: arch.beside ?? [] }, enumerable: true });
   return out;
 }
 
@@ -353,14 +365,15 @@ export function pageInfo(arch, body) {
 
 // Without a second file: one flow gives the steps (each focused); two or more give a story each.
 function flowBody(arch) {
-  const stories = arch.flows.map((f) => flowStory(f, arch.names));
-  if (stories.length === 1) return { steps: stories[0].steps.map((s) => ({ ...s, focus: true })), ...infoOf(stories[0]) };
+  const cards = new Set(arch.cards.map((c) => c.id));
+  const stories = [...arch.flows.map((f) => flowStory(f, arch.names)), ...arch.decisions.map((d) => decisionStory(d, cards))];
+  if (stories.length === 1) return { steps: stories[0].steps.map((s) => (s.ghost ? s : { ...s, focus: true })), ...infoOf(stories[0]) };
   return { stories };
 }
 
 // The spec of the CALM file alone (TASK-186.2). Without a flow there is nothing to play; without a wire there is nothing to draw.
 export function specOf(arch) {
-  if (!arch.flows.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md), or list a flow file under flows in that second file`);
+  if (!arch.flows.length && !arch.decisions.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md), or list a flow file under flows in that second file`);
   if (!arch.wires.length) throw new Error(`Invalid CALM file ${arch.file} at $.relationships: no relationship connects parts, so there is no wire to draw. Fix: add a connects or interacts relationship between two parts`);
   return assemble(arch, null);
 }

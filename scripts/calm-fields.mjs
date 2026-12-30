@@ -7,7 +7,7 @@ const as = (def) => ({ def });
 export const FIELDS = {
   architecture: { $schema: USED, nodes: as('node'), relationships: as('relationship'), metadata: OWNER, controls: as('controls'), flows: as('flow'), adrs: USED },
   node: { 'unique-id': USED, 'node-type': USED, name: USED, description: USED, details: as('details'), interfaces: as('interface'), controls: as('controls'), metadata: OWNER },
-  details: { 'detailed-architecture': LEFT, 'required-pattern': LEFT },
+  details: { 'detailed-architecture': USED, 'required-pattern': USED },
   interface: { 'unique-id': USED, 'definition-url': USED, config: USED }, // the interfaces flag says how much of it shows, with a note of its own
   relationship: { 'unique-id': USED, description: USED, 'relationship-type': as('relationship-type'), metadata: OWNER, controls: as('controls') },
   'relationship-type': { interacts: as('interacts'), connects: as('connects'), 'deployed-in': as('containment'), 'composed-of': as('containment'), options: as('decision') },
@@ -15,17 +15,17 @@ export const FIELDS = {
   connects: { source: as('connection'), destination: as('connection') },
   connection: { node: USED, interfaces: USED },
   containment: { container: USED, nodes: USED },
-  decision: { description: LEFT, nodes: LEFT, relationships: LEFT, controls: LEFT },
+  decision: { description: USED, nodes: USED, relationships: USED, controls: USED },
   controls: as('control'), // a map: the name of each control is a key
   control: { description: USED, requirements: as('control-detail') },
   'control-detail': { 'requirement-url': USED, 'config-url': LEFT, config: LEFT },
   flow: { 'unique-id': USED, name: USED, description: USED, 'requirement-url': USED, transitions: as('transition'), controls: as('controls'), metadata: OWNER },
-  'flow-document': { $schema: USED, $id: USED, 'architecture-url': LEFT, 'unique-id': USED, name: USED, description: USED, 'requirement-url': USED, transitions: as('transition'), controls: as('controls'), metadata: OWNER },
+  'flow-document': { $schema: USED, $id: USED, 'architecture-url': USED, 'unique-id': USED, name: USED, description: USED, 'requirement-url': USED, transitions: as('transition'), controls: as('controls'), metadata: OWNER },
   transition: { 'relationship-unique-id': USED, 'sequence-number': USED, description: USED, direction: USED },
   timeline: { $schema: USED, 'current-moment': USED, moments: as('moment'), metadata: OWNER },
   moment: { 'unique-id': USED, 'node-type': USED, name: USED, description: USED, details: as('moment-details'), interfaces: LEFT, controls: as('controls'), metadata: OWNER,
     'valid-from': USED, adrs: USED, predecessor: LEFT, 'decision-status': LEFT, 'decision-reason': LEFT },
-  'moment-details': { 'detailed-architecture': USED, 'required-pattern': LEFT },
+  'moment-details': { 'detailed-architecture': USED, 'required-pattern': USED },
 };
 // How a warning names the thing a field is on.
 const NAMES = { architecture: 'the architecture', 'flow-document': 'the flow file', timeline: 'the timeline', details: 'the details of a part', 'moment-details': 'the details of a moment', node: 'a part',

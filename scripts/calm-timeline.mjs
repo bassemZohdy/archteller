@@ -9,7 +9,7 @@ import { CALM, titleOf, idOf, allocator, flat, kindOf, safeName } from './calm.m
 import { assemble, obj, text, fail, ok } from './calm-spec.mjs';
 import { calmPath, readArch, overlaysOf, listOf, readOptions, OWN } from './calm-second.mjs';
 import { closest } from './unknown-fields.mjs';
-import { schemaNotes, adrsOf, controlsOf, mergeInfo } from './calm-info.mjs';
+import { schemaNotes, adrsOf, controlsOf, patternOf, mergeInfo } from './calm-info.mjs';
 import { leftOutNotes } from './calm-fields.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,7 +68,7 @@ function momentsOf(json, folder, report, notes) {
     if (value === undefined) noArchitecture(m, archAt, report);
     calmPath(value, archAt, 'the path of a CALM architecture file', 'versions/v1.architecture.json', report);
     return { id: m['unique-id'], name: m.name, description: typeof m.description === 'string' ? m.description : '', path: value,
-      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes), info: mergeInfo(adrsOf(m.adrs), controlsOf(m.controls)) };
+      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes), info: mergeInfo(adrsOf(m.adrs), controlsOf(m.controls), patternOf(m.details)) };
   });
 }
 
@@ -292,6 +292,10 @@ function modelOf(json, file, folder, opts = {}) {
     'add a connects or interacts relationship between two parts to one of the architectures');
   for (const v of vs) notes.push(...v.arch.notes);
   notes.push(...leftOutNotes(json, 'timeline', file));
+  // A timeline shows how the picture changes: it opens no page below it and compares no options. Each is one note, with the names.
+  const inside = new Set(vs.flatMap((v) => v.arch.details.map((d) => d.name))), choices = new Set(vs.flatMap((v) => v.arch.decisions.map((d) => d.title)));
+  if (inside.size) notes.push({ path: '$.moments', problem: `the detailed architectures of parts are not opened from a timeline: ${quoted([...inside])}`, fix: 'none needed; build the architecture of a moment on its own to open them' });
+  if (choices.size) notes.push({ path: '$.moments', problem: `the options of the architectures are not played in a timeline: ${quoted([...choices])}`, fix: 'none needed; build the architecture of a moment on its own to compare them' });
   const { S, order, parts, changes } = partsOf(vs);
   const pic = pictureOf(vs, S, parts, order, warnings);
   const steps = stepsOf(vs, pic.cards, pic.marks, current);
@@ -433,7 +437,7 @@ function drawTimeline(m, s) {
   const over = s?.over ?? { nodes: [], links: [], groups: [], kinds: {}, edgeKinds: {} };
   const arch = {
     file: basename(m.file), title: m.title, names: new Map(), notes: [], aliases: new Map(), flows: [],
-    cards: pic.cards, boundaries: pic.boundaries, wires: pic.wires, info: [],
+    decisions: [], cards: pic.cards, boundaries: pic.boundaries, wires: pic.wires, info: [],
   };
   const layer = {
     timeline: true, parts: 'all', title: s?.title !== undefined ? s.title : m.title, notes: notesOf(m, s?.titled ?? new Set()),

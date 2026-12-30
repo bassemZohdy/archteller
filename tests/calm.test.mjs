@@ -239,7 +239,7 @@ test('TASK-186.2 an interacts relationship with several parts is one wire per pa
   assert.equal(flowSteps(spec)[0].title, 'Alice → Bee, Cee');
 });
 
-test('TASK-186.2 options are not drawn: a note says so, and a transition over them has no move', () => {
+test('TASK-186.2 options that name no parts are not drawn: a note says so, and a transition over them has no move', () => {
   const rels = [{ 'unique-id': 'o', 'relationship-type': { options: ['encrypted'] } }, wire('w', 'a', 'b')];
   const a = readCalm(arch([part('a', 'actor', 'A'), part('b', 'service', 'B')], rels, [flow('f', [step('o', 1), step('w', 2)])]), 'arch.architecture.json');
   assert.ok(a.notes.some((n) => /options/.test(n.problem) && n.path === '$.relationships[0]'));

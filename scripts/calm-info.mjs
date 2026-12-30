@@ -143,6 +143,9 @@ export function controlsOf(controls, results = new Map()) {
   return section('Controls', items);
 }
 
+// The pattern a part or a moment follows (TASK-223): named, never opened.
+export const patternOf = (details) => section('Follows', isObj(details) && text(details['required-pattern']) ? [`Pattern: ${clean(details['required-pattern'])}`] : []);
+
 // ---- ADRs (TASK-222) -----------------------------------------------------------------------------------------------
 // An http or https address is a link; anything else (a path, another scheme) stays text. The build never fetches one.
 export const isWeb = (v) => typeof v === 'string' && /^https?:\/\/[^\s"'<>\\]+$/i.test(v) && URL.canParse(v);
@@ -173,8 +176,8 @@ export function metadataOf(metadata, path, note) {
 
 // ---- what the build lists --------------------------------------------------------------------------------------------
 // A page is made to be shared, so the build names what this module put on it, in one line: each section with its items, once, and how many
-// connections have a text. spec: the spec drawn, from a CALM file. null when there is nothing.
-export function shownList(spec) {
+// connections have a text; the flow files it found and the pages inside parts (more) follow. spec: the spec drawn, from a CALM file. null when there is nothing.
+export function shownList(spec, beside = [], more = []) {
   const found = new Map(), all = [spec, ...spec.nodes, ...spec.links, ...(spec.groups ?? []), ...(spec.stories ?? []), ...spec.steps];
   for (const x of all) for (const { title = 'More', items } of x.info ?? []) {
     const list = found.get(title) ?? new Set();
@@ -185,5 +188,7 @@ export function shownList(spec) {
   const out = [...found].map(([title, set]) => `${title.toLowerCase()} (${set.size}): ${[...set].slice(0, 6).map(cut).join('; ')}${set.size > 6 ? '; ...' : ''}`);
   const texts = spec.links.filter((l) => l.about).length;
   if (texts) out.push(`texts of ${texts} connection${texts === 1 ? '' : 's'}`);
+  if (beside.length) out.push(`flow files found beside it: ${beside.join(', ')}`);
+  out.push(...more);
   return out.length ? out : null;
 }

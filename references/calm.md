@@ -19,11 +19,13 @@ archteller build shop.architecture.json out/
 | flow | story; a single flow becomes the steps of the diagram |
 | transition | step; the description is its caption, and an answer right after its request joins it |
 
+| `options` (a decision) | story with one step for each option (see below) |
+| a node's `details.detailed-architecture` | page of its own, opened from the card (see below) |
 | `interfaces`, `controls`, `adrs`, a flow's `requirement-url` | text and links beside the picture (see below) |
 
 The build places the cards. Nothing else is needed.
 
-- **A file without a flow is refused.** It has nothing to play. List its flow files in a second file, add a flow to the CALM file, or write steps in a second file.
+- **A file without a flow or a decision is refused.** It has nothing to play. Put its flow documents beside it (see "Flows kept in files of their own"), add a flow to the CALM file, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. With several flows the page draws the wires of the chosen one; **None (all wires)** in the menu shows every part and wire at once, also the wires no flow uses.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
 - **Give each connection a type** in its metadata, and the wires differ by type (see below).
@@ -58,6 +60,22 @@ A click on a card opens its panel, with what the CALM file says about the part a
 A field whose name or value looks like a password, secret, token, key, user or credential never reaches the page, also with `"all"`. The warning names the field, not its value. Do not rely on it: keep secrets out of the CALM file.
 
 **Read what the build lists.** A page is made to be shared, so the build ends with a line `On the page from the CALM file`, which names the interfaces, controls, records and facts it shows. Read it with the user before the page leaves the company.
+
+## Decisions
+
+A relationship of type `options` is a decision. It plays as a story after the flows, with one step for each option: its wires play in the order listed, and the parts that only the other options use are ghosted. A flow is not needed.
+
+- The story's id is the `unique-id` of the relationship, its title the `description`. In a second file, name that id under `stories` to place it or give it a title. Its `steps` go by place, one for each option: `{ "title": "By post", "caption": "..." }`, or `{}` to keep the texts of the option.
+- A sequence diagram and a timeline do not play decisions; a warning names them.
+
+## The inside of a part
+
+When a node has `details.detailed-architecture` with the path of another CALM architecture (from the folder of the file that names it), the build makes a page of it at `details/<id>/index.html` beside the main page, and the panel of the card links to it. That page links back.
+
+- **Share the folder, not only `index.html`**, or the link has no page behind it.
+- An architecture without a flow is refused as an input, but not here: it shows all its parts in one step. The `interfaces` setting of the second file holds for these pages too. Up to four pages go below each other.
+- A web address is not opened. That, a missing file or a broken one is a warning; the picture is built without the link.
+- `details.required-pattern` is named in the panel, as text.
 
 ## Metadata keys
 
@@ -197,7 +215,9 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 
 ## Flows kept in files of their own
 
-Some projects keep each flow in its own file, a document with `transitions` at the top. List them in the second file, by their path from its folder; nothing is copied:
+Some projects keep each flow in its own file, a document with `transitions` at the top. In CALM 1.4 such a document can name its architecture: `"architecture-url": "shop.architecture.json"`. **A flow document that lies in the folder of the architecture and names it is found and played**, without a second file, in the order of the file names. The build says which it found.
+
+To choose and order them, or for documents without `architecture-url` or in another folder, list them in the second file by their path from its folder. Then only those play; nothing is copied:
 
 ```json
 {
@@ -208,7 +228,7 @@ Some projects keep each flow in its own file, a document with `transitions` at t
 ```
 
 - They play after the flows of the architecture, in this order, and work like any other flow: in `stories`, in `transitions` and as a sequence diagram.
-- A flow file does not say which architecture it belongs to. The relationship ids in its transitions tell: an `unknown relationship` error often means that the flow was listed beside the wrong architecture.
+- A web address in `architecture-url` is not opened. A listed document that names another file on this disk gets a warning. In one that names none, the relationship ids in its transitions tell: an `unknown relationship` error often means that the flow was listed beside the wrong architecture.
 - A flow that is also written inside the architecture is refused as a duplicate. Keep it in one place.
 
 ## One flow as a sequence diagram

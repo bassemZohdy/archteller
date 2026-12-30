@@ -168,6 +168,7 @@ export function sequenceSpec(arch, play) {
     const rest = { ...said.get(m.wire), ...(authoredLinks.get(m.id) ?? {}) };
     return { id: m.id, from: m.from, to: m.to, kind: m.back ? 'answer' : 'link', ...(rest.label === undefined ? { label: labelOf(m) } : {}), ...rest };
   });
+  if (arch.decisions.length) notes.push({ path: '$.diagram', problem: `a sequence diagram draws a flow, so the decisions of the CALM file are not on it: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the layered picture to see the options' });
   if (tooLong.length) notes.push({ path: '$.links', problem: `descriptions too long for their arrows: ${tooLong.join(', ')}; those arrows show their sequence numbers`,
     fix: 'write short labels under links in the second file, by message id, such as { "id": "t4", "label": "keep the goods" }' });
 
@@ -183,6 +184,6 @@ export function sequenceSpec(arch, play) {
     edgeKinds, traffic, legend,
     nodes, links: messages, steps,
   };
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes: [...notesOfPicture(arch, flow), ...notes], unusedDrawn: false }, enumerable: true });
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes: [...notesOfPicture(arch, flow), ...notes], unusedDrawn: false, pages: (arch.pages ?? []).filter((x) => at.has(x.id)), beside: arch.beside ?? [] }, enumerable: true });
   return out;
 }

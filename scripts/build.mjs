@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { die } from './layout-checks.mjs';
+import { buildDetails } from './detail-pages.mjs';
 import { pictureWithLabels, said, storiesOf } from './picture.mjs';
 import { textWidth } from './metrics.mjs';
 import { movedTitle } from './room.mjs';
@@ -24,7 +25,9 @@ import { expandStories, tooLargeFix, storyFooterHeight } from './stories.mjs';
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
 const argv = process.argv.slice(2), fi = argv.indexOf('--features');
-const json = argv.includes('--json'), pos = argv.filter((a, i) => a !== '--json' && (fi < 0 || (i !== fi && i !== fi + 1)));
+// --page is for detail-pages.mjs only: what the page above this one passes on, as JSON.
+const pi = argv.indexOf('--page'), above = pi >= 0 ? JSON.parse(argv[pi + 1]) : null;
+const json = argv.includes('--json'), pos = argv.filter((a, i) => a !== '--json' && [fi, pi].every((k) => k < 0 || (i !== k && i !== k + 1)));
 const badFlag = fi >= 0 && (argv[fi + 1] === undefined || argv[fi + 1].startsWith('--'));
 const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // An expected error (a bad spec, a failed build check, an unreadable file) prints its message only; anything else prints its stack.
@@ -38,11 +41,14 @@ if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 }
 const [specPath, outDir] = pos;
 const t0 = performance.now();
-let spec = parseSpec(specPath);
+let spec = parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces, overview: true } : {});
 // A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
 if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
 spec = expandStories(spec); // one list of steps for the rest of the build; the author's object keeps its stories
+// The pages inside parts (TASK-223) come first, so that a card links only to a page that is there.
+const inside = buildDetails(spec, outDir, fileURLToPath(import.meta.url));
+warnings.push(...inside.warnings);
 const features = spec.features || [];
 const type = typeOf(spec);
 type.expand?.(spec);
@@ -128,6 +134,7 @@ const data = {
   }),
 };
 if (spec.info?.length) data.info = spec.info;
+if (above) data.up = above.up;
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
 if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);
@@ -137,7 +144,7 @@ const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // spread.js (TASK-213) comes before view3d.js, on the types whose cards may move freely.
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
 // info-page.js (TASK-220) comes after stories-page.js, only when there is something to show beside the cards' own texts.
-const hasInfo = [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
+const hasInfo = above || [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
 const featureCode = text('route.js') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '');
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
@@ -167,7 +174,7 @@ const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(s
 const vj = join(outDir, 'verify.json'), prior = !changed && existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 // Unchanged counts leave the file alone, so a rebuild does not reformat what verify.py wrote.
 if (JSON.stringify(prior.layout) !== JSON.stringify(quality)) writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
-const shown = spec[CALM] ? shownList(spec) : null; // read it before the page is shared
+const shown = spec[CALM] ? shownList(spec, spec[CALM].beside, inside.shown) : null; // read it before the page is shared
 if (json) console.log(JSON.stringify(verdict({ warnings, ...(shown ? { shown } : {}), out: join(outDir, 'index.html'), kb: +(Buffer.byteLength(html) / 1024).toFixed(1), layout: quality }), null, 2));
 else for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
 if (!json && shown) console.log(`On the page from the CALM file, beside names and descriptions: ${shown.join(' | ')}`);
