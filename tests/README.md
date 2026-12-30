@@ -4,7 +4,7 @@ The test inputs are the worked examples in `../examples/`; this folder holds onl
 
 - `*.test.mjs` — node tests for the validator, builder, CLI, export, packaging and docs. `examples.test.mjs` builds every example; `hardening.test.mjs` feeds the validator and the build malformed and hostile specs (markup in text, bad colours and kind names, wrong field shapes) and checks a symlinked install; `plugin-folder.test.mjs` and `skill-docs.test.mjs` hold the generated plugin copies and the docs to the code.
 - `fixtures/large-diagram.json` — a picture too large for one screen, for the natural-size mode and two-axis following.
-- `fixtures/calm/` — small CALM files: architectures with and without a flow or with secrets, a flow document, a pattern, a timeline, a decorator, and a pair with its second file.
+- `fixtures/calm/` — small CALM files: architectures, one of them with secrets, a flow document, a pattern, a timeline, a decorator, and a pair with its second file.
 - `fixtures/closed-levels.json` — boundaries drawn closed, one inside the other.
 - `calm-validate.mjs` — not a test file: runs FINOS's `calm validate` on every CALM file of the examples, and on a broken copy that must fail. It fetches the tool through npx: `node tests/calm-validate.mjs <report-dir>`.
 - `helpers-*.mjs`, `page_browser.py` — shared by the tests: starting a browser, running Python, writing a CALM timeline.
