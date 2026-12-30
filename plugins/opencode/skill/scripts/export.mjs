@@ -245,10 +245,11 @@ import { isMain } from './main.mjs';
 // a typo must not quietly change the output (--theme purple used to give the light theme).
 export const THEMES = ['light', 'dark'];
 export function parseOptions(rest) {
-  const o = { theme: null, profile: null, animated: false, story: null };
+  const o = { theme: null, profile: null, animated: false, story: null, spec: false };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--animated') o.animated = true;
+    else if (a === '--spec') o.spec = true;
     else if (a === '--theme' || a === '--profile' || a === '--story') {
       const v = rest[i + 1];
       const want = { '--theme': 'light or dark', '--profile': 'document', '--story': 'a story id' }[a];
@@ -258,7 +259,7 @@ export function parseOptions(rest) {
       else if (THEMES.includes(v)) o.theme = v;
       else throw new Error(`export: unknown theme "${v}". Fix: use --theme light or --theme dark`);
       i++;
-    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile, --animated or --story`);
+    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile, --animated, --story or --spec`);
   }
   if (o.profile !== null && o.profile !== 'document') throw new Error(`export: unknown profile "${o.profile}". Fix: use --profile document`);
   if (o.animated && o.profile !== 'document') throw new Error('export: --animated needs --profile document. Fix: add --profile document, or drop --animated');
@@ -268,22 +269,31 @@ export function parseOptions(rest) {
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
   const usage = (e) => { process.stderr.write(`${e.message}\n`); process.exit(2); };
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>] [--spec]'));
   let o;
   try { o = parseOptions(rest); } catch (e) { usage(e); }
-  if (o.profile) {
-    import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
-      let files;
-      try { files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story }); } catch (e) { usage(e); }
-      // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
-      console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
-    });
-  } else {
+  // --spec writes first, so that nothing is written when it is refused. After this module has finished loading: export-spec imports from here.
+  const specFirst = o.spec ? import('./export-spec.mjs').then(({ exportSpec }) => {
     let r;
-    try { r = exportSteps(spec, out, o.theme || 'dark', o.story); } catch (e) { usage(e); }
-    const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
-    console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
-    if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
-    if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
-  }
+    try { r = exportSpec(spec, out); } catch (e) { usage(e); }
+    console.log(`${spec} -> ${r.file} (a copy: later changes of the CALM file do not reach it)`);
+    for (const n of r.notes) console.log(`note: ${n}`);
+  }) : Promise.resolve();
+  specFirst.then(() => {
+    if (o.profile) {
+      import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
+        let files;
+        try { files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story }); } catch (e) { usage(e); }
+        // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
+        console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
+      });
+    } else {
+      let r;
+      try { r = exportSteps(spec, out, o.theme || 'dark', o.story); } catch (e) { usage(e); }
+      const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
+      console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
+      if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
+      if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
+    }
+  });
 }

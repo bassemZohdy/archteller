@@ -26,6 +26,7 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 - **TASK-233** — The second file may be written as a CALM decorator of type `archteller`.
 - **TASK-234** — Sequence diagrams take `stories`, and `"diagram": "sequence"` draws several CALM flows on one page.
 - Six badges for cards and links: `proposed`, `rejected`, `pending`, `in-progress`, `completed` and `rolled-back`. Three examples: `51-calm-clinic`, `52-calm-branches` and `53-calm-c4`; `47-calm-sequence` has a second flow.
+- **TASK-237** — `export --spec` also writes the spec made from a CALM file and its second file, for editing by hand. It builds to the same page, is a copy that later changes of the CALM file do not reach, and never overwrites a different `spec.json`.
 
 ### Changed
 

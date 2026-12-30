@@ -56,7 +56,7 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 | Limit | Target | Now |
 |---|---|---|
 | Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1991 (1998 in 0.1.13) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8787 |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8825 |
 | `SKILL.md` | ≤ 150 lines | 63 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (27, 40, 46, 49, 50, 52, 53); the stories of 44, 45, 47 and 51 are short on purpose |
