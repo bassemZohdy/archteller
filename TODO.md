@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 216.
+Ids continue from the changelog. The next free id is 235.
 
 ## Open
 
@@ -13,6 +13,25 @@ Ids continue from the changelog. The next free id is 216.
 - [ ] **TASK-207** (feat, optional): Put the examples gallery at `archteller.bassem.dev`. Check: the page and three examples open there.
 - [ ] **TASK-208** (chore): Update links to the old name in the maintainer's other repositories. Check: a search of clones of those repositories finds none.
 - [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal, and delist the old one only when the new one is live. Check: the portal shows ArchTeller as live.
+- [ ] **TASK-216** (test): Full CALM coverage, plan in `docs/plans/TASK-216-calm-coverage.md`, rule in `docs/adr/0001-calm-extras-metadata-or-second-file.md`. First task: CI runs `calm validate` on every CALM example (`@finos/calm-cli` in CI only, not a dependency of the package), and the `verify` job builds and verifies one CALM example in the browser. Way: CALM's own tool. Check: a CALM example with a broken rule fails CI.
+- [ ] **TASK-217** (feat): A warning for every CALM field that is read and left out, naming the field and where it is, so nothing is left out without a word. Way: warning. Check: a test file with every 1.4 field gets one warning for each field not drawn.
+- [ ] **TASK-218** (feat): Read `$schema`: a known version (1.0 to 1.4) is fine; an unknown or newer one gets a warning that names the versions tested. The address is not followed. Way: CALM. Check: tests for 1.4, a made-up 9.9 and none.
+- [ ] **TASK-219** (feat): A relationship's `description` becomes the wire's label and the text of its panel; `links[].label` in the second file still wins. Way: CALM, second file overrides. Check: the shop example shows its descriptions.
+- [ ] **TASK-220** (feat, needs the maintainer's choice of default): Interfaces: a node's `interfaces` in its panel, and a wire whose `connects` names an interface labelled with it (such as `HTTPS :443`); a 1.3 `protocol` is read the same way. Switched in the second file. Fields named like password, secret, token, key, user or credential never reach the page, `definition-url` is not followed, and the build lists what it shows. Way: CALM, opt-in in the second file. Check: tests with interfaces on and off.
+- [ ] **TASK-221** (feat): Controls of the architecture, nodes, relationships and flows, and a flow's `requirement-url`: the control's name and `description` in the panel of what it applies to, or under the story of a flow. `config`, `config-url` and requirement addresses are not followed. Way: CALM, text only. Check: a test file with controls at every level.
+- [ ] **TASK-222** (feat, needs the maintainer's answer on links): `adrs` of the architecture and of timeline moments shown in the page (architecture in the opening panel, a moment in its step). Way: CALM, text only. Check: the timeline example names its ADRs.
+- [ ] **TASK-223** (feat): A node's `details`: `detailed-architecture` with a local path opens that architecture as a closed boundary or a second page (the C4 zoom of TASK-177); `required-pattern` is named in the panel. Web addresses are refused. Way: CALM. Check: an example with a part and its detailed architecture.
+- [ ] **TASK-224** (feat): `options` relationships: each decision is drawn as alternatives, one story or step per option with its nodes and relationships, the others dimmed. Way: CALM, titles in the second file. Check: an example with one decision and two options.
+- [ ] **TASK-225** (feat): A flow document whose `architecture-url` is a local path to the architecture being built is found beside it and played; `flows` in the second file still lists, orders and overrides. Way: CALM. Check: a flow file found without a second file.
+- [ ] **TASK-226** (feat): Timeline branches of 1.4: `predecessor` orders the moments as a tree, `decision-status` marks proposed and rejected moments (a badge, never shown as what happened), and `decision-reason` joins the caption. Checks the tree as the 1.4 changelog asks: every predecessor exists, no cycles. Way: CALM. Check: a branching timeline example.
+- [ ] **TASK-227** (feat): Play the flows of a timeline's moments: a story menu per moment, or a moment's flow after its step. Way: CALM. Check: a timeline whose moments have flows.
+- [ ] **TASK-228** (feat, after TASK-220 to TASK-223): In a timeline, a changed interface, control or detail gives its part the badge CHANGED, and a new wire between old parts gets a badge too. Way: CALM. Check: a timeline that only changes an interface.
+- [ ] **TASK-229** (feat): Read decorators that target the architecture: the deployment standard's `status` becomes a badge on what it applies to, the control-evaluation standard's result a badge on the control, other decorators are named in the panel; evidence documents are named, not drawn. Passed with the architecture, never alone. Way: CALM. Check: an example with a deployment and a control-evaluation decorator.
+- [ ] **TASK-230** (feat): Read a C4 mapping (standard 1.1, default mapping included) to choose a part's C4 kind, shape and level, and draw the C4 levels from it. Way: CALM standard, looks in the second file. Check: the default mapping gives the C4 levels of the shop example.
+- [ ] **TASK-231** (feat, needs the maintainer's decision): Patterns: keep refusing them with a hint to `calm generate`, or draw the structure a pattern fixes (its `const` nodes and relationships). Way: to decide. Check: as decided.
+- [ ] **TASK-232** (feat, needs the maintainer's decision per key): More metadata keys by ADR 0001, one key a task, each documented in `references/calm.md` with a validator message and a test. Candidates: a part's tier (today `floors` in the second file), owner, technology, criticality. Way: metadata. Check: per key.
+- [ ] **TASK-233** (feat, needs the maintainer's decision, later): Accept the second file written as a CALM decorator (`type` archteller, `target` the architecture, `data` the presentation), perhaps with a published decorator schema so `calm validate` checks it. Way: to decide. Check: the same page from both forms.
+- [ ] **TASK-234** (feat): Several flows as sequence diagrams on one page, picked from the story menu; today it is one flow a page. Way: CALM, second file. Check: the sequence example with two flows.
 
 ## Not planned
 

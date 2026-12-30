@@ -1,0 +1,68 @@
+# TASK-216: full coverage of CALM 1.4
+
+Plan, written 2026-12-30; nothing here is built yet. The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks are in `TODO.md` and are taken one at a time.
+
+## The schema
+
+CALM 1.4 (tag `v1.4` of `finos/calm-schema`, npm `@finos/calm-schema@1.4.0`, 2026-12-12) is the latest release; nothing was committed after it by 2026-12-30. The `2026-03` draft in `finos/architecture-as-code` is older than 1.4 (it still has `protocol`) and is to be deleted there, so it is not a target. What 1.4 changed that matters here:
+
+- `protocol` left the relationship: the protocol is an interface of the node, and a `connects` names that interface in its `source` or `destination`.
+- A flow in a file of its own has a schema, with `architecture-url`.
+- A timeline may branch: `predecessor`, `decision-status` (proposed, chosen, rejected) and `decision-reason`.
+- A decorator's `applies-to` is optional, and `target-type` may be `flow`.
+
+## How each feature is covered
+
+Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM's metadata, ADR 0001), **second file** (presentation, laid over the CALM file).
+
+| CALM feature | Today | Way | Task |
+|---|---|---|---|
+| node `unique-id`, `name`, `node-type`, `description` | drawn | CALM | done |
+| `composed-of`, `deployed-in` | drawn as boundaries | CALM | done |
+| `connects`, `interacts` | drawn as wires | CALM | done |
+| relationship `metadata.wire-type` | drawn | metadata | done (TASK-211) |
+| embedded `flows`, transitions, `direction` | played as stories | CALM, titles in the second file | done |
+| timeline `moments`, `current-moment`, `valid-from`, moment `detailed-architecture` | played, one step a moment | CALM, titles in the second file | done |
+| flow documents listed in the second file | played | second file | done (TASK-196) |
+| every CALM check, not only what is drawn | `calm validate` suggested, never run | CALM's own tool | TASK-216 |
+| fields read but left out | left out without a word | warning | TASK-217 |
+| `$schema` | not read | CALM | TASK-218 |
+| relationship `description` | left out | CALM | TASK-219 |
+| node `interfaces`, interfaces named by `connects`, 1.3 `protocol` | left out for safety | CALM, opt-in in the second file | TASK-220 |
+| `controls` of the architecture, nodes, relationships and flows; flow `requirement-url` | left out | CALM (text only) | TASK-221 |
+| `adrs` of the architecture and of moments | left out | CALM (text only) | TASK-222 |
+| node `details.detailed-architecture`, `details.required-pattern` | left out | CALM | TASK-223 |
+| `options` (decisions) | warned, not drawn | CALM, titles in the second file | TASK-224 |
+| flow document `architecture-url` | not read | CALM | TASK-225 |
+| timeline `predecessor`, `decision-status`, `decision-reason` | left out without a word | CALM | TASK-226 |
+| flows inside the moments of a timeline | not played | CALM | TASK-227 |
+| a changed interface, control or detail in a timeline | no badge | CALM | TASK-228 |
+| decorators; the deployment and control-evaluation standards; evidence | refused | CALM | TASK-229 |
+| the C4 mapping standard 1.1 | not read | CALM standard, looks in the second file | TASK-230 |
+| patterns | refused | to decide | TASK-231 |
+| other metadata keys of nodes, relationships, flows and the architecture | left out | metadata, one key at a time | TASK-232 |
+| the second file as a CALM decorator | no | to decide | TASK-233 |
+| several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
+
+## Safety, for every task
+
+- No address is followed: `$schema`, `definition-url`, `requirement-url`, `config-url`, `adrs`, `architecture-url` and `detailed-architecture` with a web address stay text, or are refused where a file must be read. Local paths only, from the file's own folder, as today.
+- Text from CALM reaches the page as text (`textContent` or the escaped `DATA` block), like any spec text.
+- A page is made to be shared. Whatever reaches it that was left out before (interfaces, control and ADR names) is listed by the build, so the author can read it before sharing.
+
+## Order
+
+1. TASK-216 and TASK-217: cheap, and they protect what is there.
+2. TASK-218, TASK-219, TASK-221, TASK-222: safe text.
+3. TASK-220, once the maintainer has chosen its default.
+4. TASK-226, TASK-224, TASK-227: alternatives and history, which suit a story.
+5. TASK-223, TASK-225, TASK-228, TASK-229, TASK-230, TASK-234.
+6. TASK-231, TASK-232, TASK-233: decisions first.
+
+## Open for the maintainer
+
+- TASK-220: interfaces off by default and switched on in the second file, or port and protocol shown by default with the host opt-in.
+- TASK-222: may an ADR address be a link on a page that is shared, or only its name?
+- TASK-231: keep refusing patterns with a hint to `calm generate`, or draw the structure a pattern fixes.
+- TASK-232: which keys are architecture facts. Candidates: a part's tier (`floors` in the 3D view, now in the second file), owner, technology, criticality.
+- TASK-233: whether the second file may also be written as a CALM decorator.
