@@ -7,7 +7,7 @@ The test inputs are the worked examples in `../examples/`; this folder holds onl
 - `fixtures/calm/` — small CALM files: architectures, one of them with secrets, a flow document, a pattern, a timeline, a decorator, and a pair with its second file.
 - `fixtures/closed-levels.json` — boundaries drawn closed, one inside the other.
 - `calm-validate.mjs` — not a test file: runs FINOS's `calm validate` on every CALM file of the examples, and on a broken copy that must fail. It fetches the tool through npx: `node tests/calm-validate.mjs <report-dir>`.
-- `helpers-*.mjs`, `page_browser.py` — shared by the tests: starting a browser, running Python, writing a CALM timeline.
+- `helpers.mjs`, `helpers-*.mjs`, `page_browser.py` — shared by the tests: the repository's folder, temporary folders that are removed at the end, starting a browser, running Python, writing a CALM timeline.
 - `fixtures/swimlane-triage.json` — a swimlane with four lanes, for the message about a label that touches a card.
 - `change-test.py` — spec-only change to `04-smart-city-agent` (sixth service/proxy, seventh step), rebuilt and verified.
 - `change-test-output/` — what `change-test.py` wrote: the changed spec, its page and the verifier result. Generated; never edit by hand. `step-7.png` is a screenshot of its new step, taken separately.

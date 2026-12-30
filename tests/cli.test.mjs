@@ -75,6 +75,25 @@ test('FEAT-001.2 verify without python exits non-zero and says what to install',
   assert.match(r.stderr, /Pillow|playwright/i);
 });
 
+// A Python without the modules: what a new user has. It gets the same message as no Python, not a traceback.
+test('TASK-239 a python without playwright names what to install, and verify --help still prints the usage', { skip: (process.platform === 'win32' || spawnSync('python3', ['--version']).status !== 0) && 'needs python3 and a shell' }, () => {
+  const dir = tempDir('as-nomod-'), out = join(dir, 'svg');
+    // -S leaves out the installed packages: through a small launcher, because ARCHTELLER_PYTHON is one program.
+  const bare = join(dir, 'bare-python');
+  writeFileSync(bare, `#!/bin/sh\nexec python3 -S -E "$@"\n`, { mode: 0o755 });
+  const env = { ...process.env, ARCHTELLER_PYTHON: bare };
+  for (const args of [['verify', 'spec.json', 'out'], ['export', buildingAccess, out, '--png']]) {
+    const r = run(args, { env });
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /pip install .*playwright/);
+    assert.doesNotMatch(r.stderr, /Traceback/);
+  }
+  assert.equal(svgs(out).length, 4, 'the SVGs are kept');
+  const help = run(['verify', '--help'], { env });
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /^Usage: archteller verify /);
+});
+
 // FEAT-004.3: the export subcommand writes one SVG per step, and --png adds PNGs through Python and Chrome.
 const buildingAccess = join(root, 'examples/03-building-access-policy/spec.json');
 const svgs = (dir) => readdirSync(dir).filter((f) => f.endsWith('.svg')).sort();
