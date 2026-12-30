@@ -14,7 +14,7 @@ export default Plugin.define({
     await ctx.command.transform((editor) => {
       editor.add({
         name: 'archteller',
-        description: 'Build an offline animated diagram told step by step: architecture, process flow, state machine or sequence',
+        description: 'Build an offline animated diagram told step by step: architecture (also from a FINOS CALM file), process flow, state machine or sequence',
         execute: async ({ sessionID, prompt, delivery }) => {
           await ctx.session.prompt({ ...prompt, sessionID, text: instruction(prompt.text), delivery });
         },
