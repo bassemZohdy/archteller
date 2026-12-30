@@ -1,0 +1,547 @@
+{
+  "version": 1,
+  "diagram": "deployment",
+  "title": "A shop in two regions: a normal day, a lost region, and the way back",
+  "pacing": {
+    "speed": 170,
+    "minHop": 0.6,
+    "dwell": 0.8,
+    "tail": 1.8
+  },
+  "kinds": {
+    "out": {
+      "color": "#94a3b8",
+      "icon": "user"
+    },
+    "net": {
+      "color": "#fbbf24"
+    },
+    "svc": {
+      "color": "#2dd4bf"
+    },
+    "data": {
+      "color": "#60a5fa"
+    }
+  },
+  "edgeKinds": {
+    "net": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "sync": {
+      "color": "#c084fc",
+      "width": 2,
+      "dash": "5 4"
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "reply": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "copy": {
+      "color": "#c084fc",
+      "shape": "square",
+      "filled": true
+    },
+    "error": {
+      "color": "#f87171",
+      "shape": "triangle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Request"
+    },
+    {
+      "kind": "reply",
+      "label": "Answer"
+    },
+    {
+      "kind": "copy",
+      "label": "Copied data"
+    },
+    {
+      "kind": "error",
+      "label": "Fails"
+    }
+  ],
+  "groups": [
+    {
+      "id": "north",
+      "title": "North region",
+      "icon": "cloud",
+      "layer": 0
+    },
+    {
+      "id": "north_k",
+      "title": "Cluster",
+      "icon": "gear",
+      "parent": "north",
+      "layer": 0
+    },
+    {
+      "id": "north_n",
+      "title": "Shop",
+      "parent": "north_k",
+      "layer": 0
+    },
+    {
+      "id": "south",
+      "title": "South region",
+      "icon": "cloud",
+      "layer": 0
+    },
+    {
+      "id": "south_k",
+      "title": "Cluster",
+      "icon": "gear",
+      "parent": "south",
+      "layer": 0
+    },
+    {
+      "id": "south_n",
+      "title": "Shop",
+      "parent": "south_k",
+      "layer": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "kind": "out",
+      "title": "Shoppers",
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "dns",
+      "kind": "net",
+      "title": "Traffic switch",
+      "size": [
+        130,
+        44
+      ],
+      "about": "Sends each shopper to one region and asks both every few seconds if they are well.",
+      "watch": "It switches after three missed answers, so a short hiccup moves nobody."
+    },
+    {
+      "id": "door_north",
+      "kind": "net",
+      "title": "Front door",
+      "group": "north_k",
+      "size": [
+        110,
+        44
+      ]
+    },
+    {
+      "id": "web_north",
+      "kind": "svc",
+      "title": "Web shop",
+      "group": "north_n",
+      "size": [
+        130,
+        44
+      ]
+    },
+    {
+      "id": "ord_north",
+      "kind": "svc",
+      "title": "Orders",
+      "group": "north_n",
+      "size": [
+        104,
+        44
+      ]
+    },
+    {
+      "id": "db_north",
+      "kind": "data",
+      "title": "Database",
+      "group": "north",
+      "shape": "database",
+      "size": [
+        110,
+        48
+      ],
+      "about": "Keeps every order. In a normal week this is the one that takes the writes."
+    },
+    {
+      "id": "door_south",
+      "kind": "net",
+      "title": "Front door",
+      "group": "south_k",
+      "size": [
+        110,
+        44
+      ]
+    },
+    {
+      "id": "web_south",
+      "kind": "svc",
+      "title": "Web shop",
+      "group": "south_n",
+      "size": [
+        130,
+        44
+      ]
+    },
+    {
+      "id": "ord_south",
+      "kind": "svc",
+      "title": "Orders",
+      "group": "south_n",
+      "size": [
+        104,
+        44
+      ]
+    },
+    {
+      "id": "db_south",
+      "kind": "data",
+      "title": "Database",
+      "group": "south",
+      "shape": "database",
+      "size": [
+        110,
+        48
+      ],
+      "about": "A copy that follows the north by a few seconds. It can take over the writes.",
+      "watch": "The orders of the last seconds may not have arrived when the north is lost."
+    },
+    {
+      "id": "log",
+      "kind": "data",
+      "title": "Order log",
+      "icon": "clock",
+      "size": [
+        124,
+        44
+      ],
+      "about": "Every change of an order, in the order it happened, kept in a third place far from both regions.",
+      "watch": "A region that was away reads it from the last line it knows."
+    }
+  ],
+  "links": [
+    {
+      "id": "u_dns",
+      "kind": "net",
+      "from": "users",
+      "to": "dns"
+    },
+    {
+      "id": "dns_north",
+      "kind": "net",
+      "from": "dns",
+      "to": "door_north"
+    },
+    {
+      "id": "door_web_north",
+      "kind": "net",
+      "from": "door_north",
+      "to": "web_north"
+    },
+    {
+      "id": "web_ord_north",
+      "kind": "net",
+      "from": "web_north",
+      "to": "ord_north"
+    },
+    {
+      "id": "ord_db_north",
+      "kind": "net",
+      "from": "ord_north",
+      "to": "db_north"
+    },
+    {
+      "id": "dns_south",
+      "kind": "net",
+      "from": "dns",
+      "to": "door_south"
+    },
+    {
+      "id": "door_web_south",
+      "kind": "net",
+      "from": "door_south",
+      "to": "web_south"
+    },
+    {
+      "id": "web_ord_south",
+      "kind": "net",
+      "from": "web_south",
+      "to": "ord_south"
+    },
+    {
+      "id": "ord_db_south",
+      "kind": "net",
+      "from": "ord_south",
+      "to": "db_south"
+    },
+    {
+      "id": "log_north",
+      "kind": "sync",
+      "from": "db_north",
+      "to": "log"
+    },
+    {
+      "id": "log_south",
+      "kind": "sync",
+      "from": "db_south",
+      "to": "log"
+    }
+  ],
+  "stories": [
+    {
+      "id": "normal-day",
+      "title": "A normal day",
+      "about": "One region works, the other keeps up",
+      "steps": [
+        {
+          "title": "The north serves everybody",
+          "caption": "The traffic switch sends every shopper to the north region. The order is written to the database there.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "request",
+              "at": 0.4,
+              "route": [
+                "users",
+                "dns",
+                "door_north",
+                "web_north",
+                "ord_north",
+                "db_north"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "db_north",
+              "text": "order saved",
+              "at": "a.end",
+              "offset": -0.4,
+              "dur": 2,
+              "tone": "ok"
+            }
+          ]
+        },
+        {
+          "title": "The south keeps a copy",
+          "caption": "Every change goes into the order log, and the south reads it within seconds. The programs there run, but they wait.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "copy",
+              "at": 0.4,
+              "route": [
+                "db_north",
+                "log",
+                "db_south"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "db_south",
+              "text": "3 s behind",
+              "at": "a.end",
+              "offset": -0.3,
+              "dur": 2.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "region-lost",
+      "title": "The north is lost",
+      "about": "A power cut takes the whole region away",
+      "steps": [
+        {
+          "title": "Requests get no answer",
+          "caption": "The power fails in the north. The front door does not answer, and the shoppers see an error.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "error",
+              "at": 0.4,
+              "links": [
+                "u_dns",
+                "dns_north"
+              ],
+              "fizzle": true
+            }
+          ],
+          "chips": [
+            {
+              "node": "dns",
+              "text": "no answer 3 times",
+              "at": "a.end",
+              "offset": 0.2,
+              "dur": 2.4,
+              "tone": "warn"
+            }
+          ],
+          "badges": {
+            "door_north": "failed",
+            "web_north": "failed",
+            "ord_north": "failed",
+            "db_north": "failed"
+          }
+        },
+        {
+          "title": "The switch turns south",
+          "caption": "After three missed answers the traffic switch sends everybody to the south. Nobody had to be woken for this.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "request",
+              "at": 0.4,
+              "links": [
+                "u_dns",
+                "dns_south"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "door_south",
+              "text": "all shoppers",
+              "at": "a.end",
+              "offset": -0.3,
+              "dur": 2.2
+            }
+          ],
+          "badges": {
+            "door_north": "failed",
+            "web_north": "failed",
+            "ord_north": "failed",
+            "db_north": "failed"
+          }
+        },
+        {
+          "title": "The copy takes the orders",
+          "caption": "The database in the south becomes the one that is written to, and the shop sells again.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "request",
+              "at": 0.4,
+              "route": [
+                "door_south",
+                "web_south",
+                "ord_south",
+                "db_south"
+              ],
+              "reply": "reply",
+              "roundTrip": true
+            }
+          ],
+          "chips": [
+            {
+              "node": "db_south",
+              "text": "now takes orders",
+              "at": "a.turn",
+              "offset": 0,
+              "dur": 2.4,
+              "tone": "ok"
+            }
+          ],
+          "badges": {
+            "door_north": "failed",
+            "web_north": "failed",
+            "ord_north": "failed",
+            "db_north": "failed",
+            "db_south": "changed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "way-back",
+      "title": "The way back",
+      "about": "The north returns without losing an order",
+      "steps": [
+        {
+          "title": "Catch up first",
+          "caption": "The north has power again, but its data is old. It reads the missing orders from the log before it serves anybody.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "copy",
+              "at": 0.4,
+              "route": [
+                "db_south",
+                "log",
+                "db_north"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "db_north",
+              "text": "2 h of orders",
+              "at": "a.end",
+              "offset": -0.3,
+              "dur": 2.4,
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "title": "A few shoppers, then all",
+          "caption": "One shopper in ten goes north while the team watches. When it holds, the rest follow.",
+          "journeys": [
+            {
+              "id": "a",
+              "kind": "request",
+              "at": 0.4,
+              "route": [
+                "users",
+                "dns",
+                "door_north",
+                "web_north",
+                "ord_north",
+                "db_north"
+              ]
+            },
+            {
+              "id": "b",
+              "kind": "request",
+              "at": "a.start",
+              "offset": 1.2,
+              "route": [
+                "users",
+                "dns",
+                "door_south",
+                "web_south",
+                "ord_south",
+                "db_south"
+              ]
+            }
+          ],
+          "chips": [
+            {
+              "node": "door_north",
+              "text": "1 in 10",
+              "at": "a.start",
+              "offset": 1.2,
+              "dur": 2.4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

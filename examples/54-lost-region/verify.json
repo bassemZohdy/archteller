@@ -1,0 +1,293 @@
+{
+  "label": "example",
+  "browser": "chrome",
+  "spec": "spec.json",
+  "html_kb": 92.9,
+  "steps": 7,
+  "console_errors": [],
+  "external_requests": [],
+  "stories": [
+    {
+      "id": "normal-day",
+      "title": "A normal day",
+      "first": 1,
+      "steps": 2,
+      "durations": [
+        6.95,
+        6.454
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00502
+      },
+      "loop": {
+        "sum_1x_s": 13.4,
+        "measured_8x_to_1x_s": 14.7,
+        "in_45_90": false,
+        "per_step_s": [
+          7.0,
+          6.5
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "region-lost",
+      "title": "The north is lost",
+      "first": 3,
+      "steps": 3,
+      "durations": [
+        6.06,
+        6.542,
+        6.78
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump3": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00925
+      },
+      "loop": {
+        "sum_1x_s": 19.4,
+        "measured_8x_to_1x_s": 19.7,
+        "in_45_90": false,
+        "per_step_s": [
+          6.1,
+          6.5,
+          6.8
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "way-back",
+      "title": "The way back",
+      "first": 6,
+      "steps": 2,
+      "durations": [
+        6.654,
+        7.732
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00582
+      },
+      "loop": {
+        "sum_1x_s": 14.4,
+        "measured_8x_to_1x_s": 14.8,
+        "in_45_90": false,
+        "per_step_s": [
+          6.7,
+          7.7
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    }
+  ],
+  "boundaries": {
+    "groups": 6,
+    "foldable": 6,
+    "folds": [
+      {
+        "group": "north",
+        "expanded_px": 206,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 4,
+        "edges_hidden": 3
+      },
+      {
+        "group": "south",
+        "expanded_px": 206,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 4,
+        "edges_hidden": 3
+      },
+      {
+        "group": "north_k",
+        "expanded_px": 152,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 3,
+        "edges_hidden": 2
+      }
+    ],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 2,
+    "after_11s_playing": false,
+    "at_1280": {
+      "chars": 909,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 41
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 909,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 41
+    }
+  },
+  "exports": {
+    "ok": true,
+    "frames": 13,
+    "problems": [],
+    "gif_frames": []
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.03,
+    "readable_natural": {
+      "chars": 900,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 41
+    },
+    "readable_fit": {
+      "chars": 909,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 41
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 240.7,
+      "controls": {
+        "story": 220.7,
+        "back": 213.2,
+        "pp": 218.5,
+        "next": 214.1,
+        "loop": 219.3,
+        "fit": 215.0,
+        "spread": 215.6,
+        "theme": 217.3,
+        "rate": 227.3
+      },
+      "controls_off_theme": []
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 24.0,
+      "controls": {
+        "story": 57.3,
+        "back": 64.0,
+        "pp": 59.7,
+        "next": 62.4,
+        "loop": 59.1,
+        "fit": 62.5,
+        "spread": 62.2,
+        "theme": 60.2,
+        "rate": 50.7
+      },
+      "controls_off_theme": []
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "01a563dd0db1",
+    "rebuilds": [
+      "01a563dd0db1",
+      "01a563dd0db1"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 0,
+    "bends": 4,
+    "groupPass": 0
+  }
+}

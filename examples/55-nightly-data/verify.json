@@ -1,0 +1,268 @@
+{
+  "label": "example",
+  "browser": "chrome",
+  "spec": "spec.json",
+  "html_kb": 92.0,
+  "steps": 8,
+  "console_errors": [],
+  "external_requests": [],
+  "stories": [
+    {
+      "id": "good-night",
+      "title": "A good night",
+      "first": 1,
+      "steps": 3,
+      "durations": [
+        4.83,
+        6.755,
+        5.99
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump3": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00697
+      },
+      "loop": {
+        "sum_1x_s": 17.6,
+        "measured_8x_to_1x_s": 18.0,
+        "in_45_90": false,
+        "per_step_s": [
+          4.8,
+          6.8,
+          6.0
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "bad-file",
+      "title": "One file is bad",
+      "first": 4,
+      "steps": 3,
+      "durations": [
+        7.335,
+        5.23,
+        10.459
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump3": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00331
+      },
+      "loop": {
+        "sum_1x_s": 23.0,
+        "measured_8x_to_1x_s": 24.5,
+        "in_45_90": false,
+        "per_step_s": [
+          7.3,
+          5.2,
+          10.5
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "load-stops",
+      "title": "The load stops halfway",
+      "first": 7,
+      "steps": 2,
+      "durations": [
+        6.26,
+        8.315
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00508
+      },
+      "loop": {
+        "sum_1x_s": 14.6,
+        "measured_8x_to_1x_s": 14.7,
+        "in_45_90": false,
+        "per_step_s": [
+          6.3,
+          8.3
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    }
+  ],
+  "boundaries": {
+    "groups": 0,
+    "foldable": 0,
+    "folds": [],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 3,
+    "after_11s_playing": false,
+    "at_1280": {
+      "chars": 928,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 928,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    }
+  },
+  "exports": {
+    "ok": true,
+    "frames": 14,
+    "problems": [],
+    "gif_frames": []
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.11,
+    "readable_natural": {
+      "chars": 919,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    },
+    "readable_fit": {
+      "chars": 928,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 243.1,
+      "controls": {
+        "story": 223.6,
+        "back": 213.2,
+        "pp": 218.5,
+        "next": 214.1,
+        "loop": 219.3,
+        "fit": 215.0,
+        "spread": 215.6,
+        "theme": 217.3,
+        "rate": 227.3
+      },
+      "controls_off_theme": []
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 21.2,
+      "controls": {
+        "story": 54.7,
+        "back": 64.0,
+        "pp": 59.7,
+        "next": 62.4,
+        "loop": 59.1,
+        "fit": 62.5,
+        "spread": 62.2,
+        "theme": 60.2,
+        "rate": 50.7
+      },
+      "controls_off_theme": []
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "b33857923a3b",
+    "rebuilds": [
+      "b33857923a3b",
+      "b33857923a3b"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 1,
+    "bends": 6,
+    "groupPass": 0
+  }
+}

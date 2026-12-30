@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-244** — Three examples: `54-lost-region`, a deployment told as stories; `55-nightly-data`, a data pipeline with a bad file and a load that stops; `56-incident-review`, an outage as a timeline.
+
+### Changed
+
+- **TASK-241** — The examples with the 3D view have a recording of it: `animation-3d.gif` in `04`, `14` and `46`, and the `animation.gif` of `48`. The README shows one. `gifs-all.sh` takes folders, to record only those.
+
+### Removed
+
+- **TASK-244** — Four examples that repeated others: `18-oauth-login`, `21-k8s-deployment`, `26-ticketing-model` and `27-command-undo`. Two live on as test fixtures.
+
 ## [0.1.14] - 2026-12-30
 
 ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text beside the picture, or named in a warning.
