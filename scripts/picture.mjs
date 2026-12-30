@@ -4,7 +4,7 @@
 import { die, checkLayout } from './layout-checks.mjs';
 import { BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
-import { layout, groupTitleW, ownGeometry } from './layout.mjs';
+import { layout, total, groupTitleW, ownGeometry } from './layout.mjs';
 import { flowAxis, makeRoom, makeRoomAcross } from './room.mjs';
 import { typeOf } from './types.mjs';
 import { badgesOf } from './badges.mjs';
@@ -21,9 +21,11 @@ export const said = (x) => ({ ...(x.about ? { about: x.about } : {}), ...(x.info
 // The stories that use a link or card (TASK-182.2), for a spec that has stories.
 export const storiesOf = (use, map, id) => (use ? { in: use[map][id] || [] } : {});
 
-export async function pictureOf(spec) {
+// most: the layouts the search for a picture without crossings may spend; when links still cross then, there is no picture (null).
+export async function pictureOf(spec, { most } = {}) {
   const type = typeOf(spec), warnings = [];
-  const geo = await layout(spec);
+  const geo = await layout(spec, { most });
+  if (most && total(geo, spec)) return null;
   const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
   const badgesFor = (n) => badgesOf(spec, n);
   const badgesOn = (n) => badgesFor(n).size > 0;
@@ -94,6 +96,7 @@ export async function pictureOf(spec) {
 // The scale of the picture on a 1280x720 screen; below 1 it opens at natural size and scrolls (build.mjs has the same stage).
 const stageOf = (spec) => (spec.stories ? 676 - storyFooterHeight(spec) : 588);
 const fitOf = ({ spec, view }) => Math.min(1272 / view[2], stageOf(spec) / view[3]);
+const UNTANGLE = 8; // layouts one try may spend on crossings that its labels brought
 const LABEL_TRIES = 60; // layouts tried; the labels after that stay in the panels
 
 // Returns the picture and the spec it was made from. When all the labels the reader made find room, all are drawn. Otherwise they come one
@@ -103,16 +106,19 @@ export async function pictureWithLabels(spec) {
   const auto = spec[CALM]?.autoLabels;
   if (!auto?.size) return { spec, ...await pictureOf(spec) };
   // The layout writes into the spec (ports, the order of the cards), so each try starts from a copy; the mark is a symbol, copied by hand.
-  const drawn = async (labels) => {
+  const drawn = async (labels, how) => {
     const copy = structuredClone({ ...spec, [CALM]: undefined });
     copy.links.forEach((l) => { if (auto.has(l.id) && !labels.has(l.id)) delete l.label; });
     Object.defineProperty(copy, CALM, { value: spec[CALM], enumerable: true });
-    return { spec: copy, ...await pictureOf(copy) };
+    const p = await pictureOf(copy, how);
+    return p && { spec: copy, ...p };
   };
   let made = await drawn(new Set()), kept = new Set();
   const plain = fitOf(made), floor = plain >= 1 ? 1 : plain * 0.9; // a picture that scrolls anyway may grow a little
+  // A label that makes links cross where none do without it is not worth its place, so the search for a way out is short.
+  const how = { most: !ownGeometry(spec) && !total(made.geo, made.spec) ? UNTANGLE : undefined };
   const attempt = async (labels) => {
-    try { const p = await drawn(labels); if (fitOf(p) >= floor) { made = p; kept = labels; return true; } } catch (e) { if (!expected(e)) throw e; }
+    try { const p = await drawn(labels, how); if (p && fitOf(p) >= floor) { made = p; kept = labels; return true; } } catch (e) { if (!expected(e)) throw e; }
     return false;
   };
   if (!await attempt(new Set(auto))) for (const id of [...auto].slice(0, LABEL_TRIES)) await attempt(new Set([...kept, id]));
