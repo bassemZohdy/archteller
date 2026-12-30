@@ -1,5 +1,7 @@
 # FEAT-002 Markdown-only Claude plugin
 
+Built in 1.x under the old name. Since TASK-238 (2026-12-30) the plugin fetches nothing: it runs the ArchTeller that the user installed. What the directory asks today is in `HANDOFF.md`, "Before the new submission".
+
 ## Goal
 
 Ship arch-storyboard so Anthropic's plugin directory accepts it without Verified status: a plugin folder that holds only Markdown, JSON, PNG and text files, with the builder fetched from npm at a pinned version.
