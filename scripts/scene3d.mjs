@@ -6,8 +6,8 @@
 import { chainOf } from './deployment.mjs';
 import { textWidth } from './metrics.mjs';
 
-export const FOOT = 56; // the side of a footprint
-export const CAMERA = [24, 25]; // degrees: how far the stack is turned, and how far the reader looks down on it
+const FOOT = 56; // the side of a footprint
+const CAMERA = [24, 25]; // degrees: how far the stack is turned, and how far the reader looks down on it
 const LANE = 9, STRIP = 17, PAD = 9, TALL = 46; // between two wires, the edge a title is painted on, the free edge of a box, the height of a solid
 const WIDEST = 6; // parts on a floor the build makes by itself
 const WRAP = 124; // a title wider than this goes on two lines

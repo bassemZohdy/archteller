@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM } from '../scripts/calm.mjs';
 import { kindsOf, readMapping } from '../scripts/calm-c4.mjs';
 import { finosSymbols, lookOfType } from '../scripts/finos.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const files = (map) => { const dir = mkdtempSync(join(tmpdir(), 'asb-c4-')); for (const [n, j] of Object.entries(map)) writeFileSync(join(dir, n), JSON.stringify(j)); return dir; };

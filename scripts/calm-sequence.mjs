@@ -4,8 +4,9 @@
 // the overlays by message id. Looks, sizes and the steps come from calm-spec.mjs, as in the layered picture.
 import { textWidth } from './metrics.mjs';
 import { closest } from './unknown-fields.mjs';
-import { CALM, safeName } from './calm.mjs';
-import { pageInfo, draftOf, laidMap, sizedNodes, trafficFor, runsOf, messageIdsOf, fail, ok, obj, text } from './calm-spec.mjs';
+import { safeName } from './calm.mjs';
+import { pageInfo, draftOf, laidMap, sizedNodes, trafficFor, runsOf, messageIdsOf, fail, ok } from './calm-spec.mjs';
+import { CALM, isObj, text } from './values.mjs';
 
 // The edge kinds a sequence uses: a request is a plain line, an answer a dashed green one (as the layered picture draws them).
 const EDGE = { link: { color: '#64748b' }, answer: { color: '#4ade80', dash: '5 4' } };
@@ -26,7 +27,7 @@ const refuseKeys = (e, p, table) => { for (const k of Object.keys(table)) if (Ob
 
 // Every message of the flow, in its order: its id, sequence number, description, whether it is an answer, and the ends of the move.
 // before: the flow id and a hyphen when the page plays several flows (TASK-234), so "t4" of two flows are two messages.
-export function flowMessages(flow, before = '') {
+function flowMessages(flow, before = '') {
   return runsOf(flow.transitions).flatMap((run) => messageIdsOf(run).map(({ id, t, m }) => ({
     id: before + id, own: id, n: t.n, back: !!t.back, desc: t.desc, from: m.from, to: m.to, wire: m.wire,
   })));
@@ -61,8 +62,8 @@ function checkPartRefs(steps, path, participants, parts) {
   };
   steps.forEach((st, i) => {
     const at = `${path}[${i}]`;
-    (Array.isArray(st?.chips) ? st.chips : []).forEach((c, k) => { if (obj(c)) named(c.node, `${at}.chips[${k}].node`, 'a chip'); });
-    if (obj(st?.badges)) Object.keys(st.badges).forEach((id) => named(id, `${at}.badges.${id}`, 'a badge'));
+    (Array.isArray(st?.chips) ? st.chips : []).forEach((c, k) => { if (isObj(c)) named(c.node, `${at}.chips[${k}].node`, 'a chip'); });
+    if (isObj(st?.badges)) Object.keys(st.badges).forEach((id) => named(id, `${at}.badges.${id}`, 'a badge'));
     for (const id of [...(Array.isArray(st?.appear) ? st.appear : []), ...(Array.isArray(st?.ghost) ? st.ghost : [])]) named(id, `${at}.appear`, 'this part');
     (Array.isArray(st?.journeys) ? st.journeys : []).forEach((j, k) => {
       (Array.isArray(j?.route) ? j.route : []).forEach((id, q) => named(id, `${at}.journeys[${k}].route[${q}]`, 'a journey'));
@@ -75,7 +76,7 @@ function nodeOverlays(list, parts) {
   const seen = new Set();
   return list.map((e, i) => {
     const p = `$.nodes[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
     ok(text(e.id), `${p}.id`, 'must be the id of a part of the CALM file', 'name a part by its id');
     refuseKeys(e, p, REFUSED.nodes);
     ok(!seen.has(e.id), `${p}.id`, `"${e.id}" is written twice`, 'keep one entry for each part');
@@ -95,7 +96,7 @@ function linkOverlays(list, known, drawn) {
   const seen = new Set();
   return list.map((e, i) => {
     const p = `$.links[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "...", "label": "..." } with the id of a message, such as "t4"');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "...", "label": "..." } with the id of a message, such as "t4"');
     ok(text(e.id), `${p}.id`, 'must be the id of a message of the flow, such as "t4"', 'name a message by its id');
     refuseKeys(e, p, REFUSED.links);
     if (!known.has(e.id)) {

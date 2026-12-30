@@ -7,12 +7,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readCalm, calmKind, CALM } from '../scripts/calm.mjs';
+import { readCalm, calmKind } from '../scripts/calm.mjs';
 import { specOf } from '../scripts/calm-spec.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { expected, problemOf } from '../scripts/verdict.mjs';
 import { runPython } from './helpers-python.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => join(root, 'tests/fixtures/calm', name);

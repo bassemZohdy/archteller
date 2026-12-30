@@ -58,7 +58,7 @@ function still(data, i, theme, icons) {
   return { w, h: h + b.height, x, y, body, band: b, bandMarkup: `<rect x="${x}" y="${y + h}" width="${w}" height="${b.height}" fill="${vars['--bg']}"/><g transform="translate(${x} ${y + h})">${b.markup}</g>`, h0: h, title: `${data.title}` };
 }
 
-export function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
+function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
   const s = still(data, step, theme, icons);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" width="${s.w}" height="${s.h}" role="img">${s.body}${s.bandMarkup}</svg>\n`;
 }
@@ -158,7 +158,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
 // ---- markdown summary --------------------------------------------------------------------------------------------
 const md = (s) => String(s).replace(/([\\`*_{}\[\]<>#|])/g, '\\$1');
 // The text list of the steps in [a0, a1), numbered from 1 (with stories, TASK-182.4, the title names the story).
-export function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
+function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
   const story = storyOf(data, a0), title = [data.title, story?.title].filter(Boolean).join(' – ');
   const out = [`# ${md(title)}`, '', `![${md(title)}](${files.still})`, ''];
   if (files.animated) out.push(`Animated: [${files.animated}](${files.animated}) (plays as an image; reduced motion shows the still).`, '');

@@ -6,10 +6,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { allocator } from './calm.mjs';
-import { clean, isObj, text } from './calm-info.mjs';
+import { clean } from './calm-info.mjs';
 import { pathProblem } from './calm-files.mjs';
 import { fail, runsOf, stepOf } from './calm-spec.mjs';
 import { DEFAULT_MAPPING, defaultMapping } from './finos.mjs';
+import { isObj, text } from './values.mjs';
 
 const LEVELS = ['software-system', 'container', 'component'];
 const KINDS = ['person', ...LEVELS, 'deployment-node', 'enterprise-boundary', 'hidden'];

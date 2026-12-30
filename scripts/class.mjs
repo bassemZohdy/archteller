@@ -13,7 +13,7 @@ export const RELATIONS = {
   composition: { start: 'diamond-filled', end: 'none' },
   dependency: { start: 'none', end: 'arrow-open', dash: '6 4' },
 };
-export const STEREOTYPES = ['interface', 'abstract', 'enum'];
+const STEREOTYPES = ['interface', 'abstract', 'enum'];
 const flow = (l) => (RELATIONS[l.rel]?.flip ? [l.to, l.from] : [l.from, l.to]);
 
 export const classType = {

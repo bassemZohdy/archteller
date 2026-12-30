@@ -2,9 +2,9 @@
 // copy: the CALM file stays the source, and a later change of it does not reach the copy.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CALM } from './calm.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { bakeSpec } from './export.mjs';
+import { CALM } from './values.mjs';
 
 const NAME = 'spec.json';
 

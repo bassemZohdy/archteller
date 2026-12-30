@@ -3,7 +3,7 @@
 // built is a warning, never a broken link.
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { CALM } from './calm.mjs';
+import { CALM } from './values.mjs';
 
 const inside = (id) => `details/${id}/index.html`;
 

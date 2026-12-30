@@ -4,7 +4,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { calmKind, OTHER_DOCUMENTS, readCalm } from './calm.mjs';
-import { clean, text } from './calm-info.mjs';
+import { clean } from './calm-info.mjs';
+import { text } from './values.mjs';
 
 // The problem with a path a CALM document names (not blank, not an address or a drive, not absolute, no backslash): [problem, fix], or null.
 export function pathProblem(value, what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {

@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSpec } from '../scripts/read-spec.mjs';
-import { CALM, readCalm, calmKind, TIMELINE_FIXES } from '../scripts/calm.mjs';
+import { readCalm, calmKind, TIMELINE_FIXES } from '../scripts/calm.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { tooLargeFix } from '../scripts/stories.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
@@ -16,6 +16,7 @@ import { isRealDate } from '../scripts/calm-timeline.mjs';
 import { launch, skip, url } from './helpers-browser.mjs';
 import { findPython } from './helpers-python.mjs';
 import { part, wire, holds, link, arch, V, timeline, load, refused, warningsOf, tmp } from './helpers-timeline.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'scripts/build.mjs');

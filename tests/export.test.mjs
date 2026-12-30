@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
 
 // Minimal XML well-formedness check: balanced tags, quoted attributes, no stray ampersands.
-export const wellFormed = (xml) => {
+const wellFormed = (xml) => {
   const stack = [];
   const tag = /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+="[^"]*")*)\s*(\/?)>/g;
   const stripped = xml.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');

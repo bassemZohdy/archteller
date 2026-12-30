@@ -5,11 +5,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALM, namedPath } from '../scripts/calm.mjs';
+import { namedPath } from '../scripts/calm.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { unknownFields } from '../scripts/unknown-fields.mjs';
 import { test, assert, parseSpec, tmp, part, wire, holds, interacts, arch, link, V, timeline, second, refused, warningsOf } from './helpers-timeline.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'scripts/build.mjs');

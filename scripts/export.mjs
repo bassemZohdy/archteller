@@ -175,7 +175,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
 
 // Step files above the step count come from an earlier, longer export into the same folder: remove them, and the PNG of the
 // same step (rendered from that SVG). Returns the names removed; nothing else in the folder is touched.
-export function pruneStale(outDir, count) {
+function pruneStale(outDir, count) {
   const stale = readdirSync(outDir).map((f) => /^step-(\d+)\.svg$/.exec(f)).filter((m) => m && Number(m[1]) > count).map((m) => Number(m[1])).sort((a, b) => a - b);
   const removed = [];
   for (const n of stale) for (const name of [`step-${n}.svg`, `step-${n}.png`]) {
@@ -205,7 +205,7 @@ export function storyIndex(data, id) {
 }
 // The parts an export writes: one folder per story (named by its id) with --story naming one of them, or the steps of a
 // diagram with steps in the folder itself. --story on a diagram with steps is refused.
-export function stepGroups(data, story) {
+function stepGroups(data, story) {
   if (!Array.isArray(data.stories)) {
     if (story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
     return [{ dir: '', start: 0, count: data.steps.length }];
@@ -214,7 +214,7 @@ export function stepGroups(data, story) {
   return picks.map((st) => ({ dir: st.id, start: st.start, count: st.count }));
 }
 // Step folders of stories that no longer exist: a folder with step files whose name is no story id. Never deleted.
-export function orphanFolders(outDir, data) {
+function orphanFolders(outDir, data) {
   if (!Array.isArray(data.stories) || !existsSync(outDir)) return [];
   const ids = new Set(data.stories.map((st) => st.id));
   return readdirSync(outDir).filter((f) => !ids.has(f) && statSync(join(outDir, f)).isDirectory()
@@ -243,8 +243,8 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
 import { isMain } from './main.mjs';
 // Options after <spec.json> <out-dir>. An unknown option, a missing value or an unknown theme is refused rather than ignored:
 // a typo must not quietly change the output (--theme purple used to give the light theme).
-export const THEMES = ['light', 'dark'];
-export function parseOptions(rest) {
+const THEMES = ['light', 'dark'];
+function parseOptions(rest) {
   const o = { theme: null, profile: null, animated: false, story: null, spec: false };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];

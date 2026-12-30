@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM, flowIdOf } from '../scripts/calm.mjs';
+import { flowIdOf } from '../scripts/calm.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => join(root, 'tests/fixtures/calm', name);

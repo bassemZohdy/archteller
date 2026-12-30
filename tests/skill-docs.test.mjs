@@ -40,7 +40,6 @@ test('TASK-005 the Claude plugin skill links it too, and the generated copy exis
 });
 
 // TASK-008: both SKILL.md files document the export command.
-const pkg = JSON.parse(read('package.json'));
 
 test('TASK-008 root SKILL.md documents export and stays within 150 lines', () => {
   const skill = read('SKILL.md');

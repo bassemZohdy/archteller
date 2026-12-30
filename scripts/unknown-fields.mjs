@@ -1,12 +1,9 @@
 // Unknown fields (TASK-172): a key the spec format does not define has no effect, so validate warns about it and names the
 // closest field the schema knows. The schema in assets/spec.schema.json is the one list of names; this module only walks it.
 import { readFileSync } from 'node:fs';
-
-// The mark of a spec made from a CALM file (calm.mjs holds the same symbol; it is not imported, since calm.mjs imports this module).
-const CALM = Symbol.for('archteller.calm');
+import { CALM, isObj } from './values.mjs';
 
 const SCHEMA = JSON.parse(readFileSync(new URL('../assets/spec.schema.json', import.meta.url), 'utf8'));
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 // Case, underscores and dashes do not make a different field: fromStep, From and from_step are the same name here.
 const norm = (k) => k.toLowerCase().replace(/[_-]/g, '');
 

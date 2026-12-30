@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { root } from './helpers-browser.mjs';
 
-export const testsDir = join(root, 'tests');
+const testsDir = join(root, 'tests');
 
 // The first interpreter that imports every module wins: ARCHTELLER_PYTHON, then python3, then python.
 // A program that does not exist simply fails the probe and the next one is tried.

@@ -19,10 +19,11 @@ import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
-import { CALM, timelineFix } from './calm.mjs';
+import { timelineFix } from './calm.mjs';
 import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
+import { CALM } from './values.mjs';
 
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
 const argv = process.argv.slice(2), fi = argv.indexOf('--features');

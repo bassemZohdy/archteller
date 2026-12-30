@@ -9,7 +9,8 @@ import { roomForTitles } from './calm-c4.mjs';
 import { flowsBeside, openDetails } from './calm-files.mjs';
 import { lookOfType } from './finos.mjs';
 import { mergeInfo } from './calm-info.mjs';
-import { CALM, allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
+import { allocator, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
+import { CALM, isObj } from './values.mjs';
 
 // The look of each node type is the icon and colour CALM Hub gives it (assets/finos, TASK-230); a store and a document keep a shape of their own,
 // which says what the icon would.
@@ -22,18 +23,16 @@ const WIRE_LOOKS = new Map([
 // Any other type takes the next of these, in the order the file names them. A second file gives it a look of its own under edgeKinds.
 const OTHER_WIRES = [{ color: '#fb7185', dash: '6 3 2 3' }, { color: '#a3e635', dash: '10 3' }, { color: '#22d3ee', dash: '2 3' }, { color: '#fbbf24', dash: '14 4 4 4' }];
 const LEGEND_MAX = 6; // as validate allows
-export const TRAFFIC = { request: { color: '#38bdf8', shape: 'circle', filled: true }, answer: { color: '#4ade80', shape: 'circle', filled: false } };
-export const LABELS = { request: 'Request', answer: 'Answer' };
+const TRAFFIC = { request: { color: '#38bdf8', shape: 'circle', filled: true }, answer: { color: '#4ade80', shape: 'circle', filled: false } };
+const LABELS = { request: 'Request', answer: 'Answer' };
 const CARD_H = 44;
 // More cards than this: the picture draws only the parts its steps play, unless the second file says "all" (TASK-186.3).
 export const LARGE = 24;
 // Parts no step plays stand side by side in one row: up to 8 always fit, refusals start at about 10 (measured on 330 random files, TASK-186.3).
-export const IDLE_MAX = 8;
+const IDLE_MAX = 8;
 
 // TASK-220 and later: what a spec field says when there is something to say.
 const infoOf = (x) => (x.info?.length ? { info: x.info } : {});
-export const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-export const text = (v) => typeof v === 'string' && v.trim().length > 0;
 // The checks every CALM reader makes: a failure names the path, the problem and the fix.
 export const fail = (path, problem, fix) => { throw new Error(`Invalid spec at ${path}: ${problem}. Fix: ${fix}`); };
 export const ok = (c, path, problem, fix) => { if (!c) fail(path, problem, fix); };
@@ -79,7 +78,7 @@ const overviewStep = (arch) => ({ title: 'All parts', caption: `The parts of ${a
 // look: { shape, icon } of the card itself, its own shape and icon first, then its kind's.
 export function sizeOf(n, look) {
   const title = String(n.title ?? ''), sub = arr(n.sub).map(String);
-  const sections = arr(n.sections).filter(obj).map((x) => ({ ...(typeof x.title === 'string' ? { title: x.title } : {}), lines: arr(x.lines).map(String) }));
+  const sections = arr(n.sections).filter(isObj).map((x) => ({ ...(typeof x.title === 'string' ? { title: x.title } : {}), lines: arr(x.lines).map(String) }));
   const node = { title, sub, sections };
   const need = Math.max(textWidth(title, 13), ...sub.map((t) => textWidth(t, 12)), ...sectionLines(node).flat().map((t) => textWidth(t, 12)));
   let w = 130;
@@ -225,20 +224,20 @@ export function flowStory(flow, names) {
 }
 
 // The traffic kinds that the journeys use, the reply of a round trip included, in the order they first appear.
-export function trafficOf(steps) {
+function trafficOf(steps) {
   const kinds = [];
   const add = (k) => { if (typeof k === 'string' && !kinds.includes(k)) kinds.push(k); };
   for (const s of steps) for (const j of arr(s?.journeys)) {
     add(j?.kind);
     add(j?.reply);
-    for (const map of [j?.via, j?.replyVia]) if (obj(map)) for (const v of Object.values(map)) add(v);
+    for (const map of [j?.via, j?.replyVia]) if (isObj(map)) for (const v of Object.values(map)) add(v);
   }
   return kinds;
 }
 
 // The cards a picture draws for: the ends of the moves its steps play, and every card a step names (chips, badges, appear, ghost).
 // The ends of the links a journey names count too. The parts of the author's nodes entries do not.
-export function usedCards(steps, links) {
+function usedCards(steps, links) {
   const ends = new Map(links.map((l) => [l.id, [endOf(l.from), endOf(l.to)]]));
   const used = new Set();
   for (const s of steps) {
@@ -246,8 +245,8 @@ export function usedCards(steps, links) {
       for (const id of arr(j?.route)) used.add(endOf(id));
       for (const id of arr(j?.links)) for (const end of ends.get(id) ?? []) used.add(end);
     }
-    for (const c of arr(s?.chips)) if (obj(c)) used.add(endOf(c.node));
-    for (const id of [...Object.keys(obj(s?.badges) ? s.badges : {}), ...arr(s?.appear), ...arr(s?.ghost)]) used.add(endOf(id));
+    for (const c of arr(s?.chips)) if (isObj(c)) used.add(endOf(c.node));
+    for (const id of [...Object.keys(isObj(s?.badges) ? s.badges : {}), ...arr(s?.appear), ...arr(s?.ghost)]) used.add(endOf(id));
   }
   return used;
 }
@@ -409,14 +408,14 @@ function floorsFrom(cards, written, notes) {
     floorOf.set(tier, i);
   };
   const named = written.map((f, i) => {
-    if (!obj(f)) return null;
+    if (!isObj(f)) return null;
     if (f.tier !== undefined) ok(tiers.has(f.tier), `$.floors[${i}].tier`, `no part has the tier "${f.tier}" in its metadata`, `use one of ${[...tiers.keys()].map((t) => `"${t}"`).join(', ')}`);
     const tier = f.tier ?? (tiers.has(f.title) ? f.title : null);
     if (tier !== null) claim(tier, i, `$.floors[${i}]`, 'the floor');
     return tier;
   });
   return written.map((f, i) => {
-    if (!obj(f)) return f;
+    if (!isObj(f)) return f;
     const { tier, ...rest } = f;
     if (f.nodes === undefined && named[i] !== null) return { title: named[i], ...rest, nodes: tiers.get(named[i]) };
     (Array.isArray(f.nodes) ? f.nodes : []).forEach((id, k) => {

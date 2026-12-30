@@ -4,7 +4,8 @@
 import { chainOf } from './deployment.mjs';
 import { badgeAt } from './badges.mjs';
 import { storyOfLink } from './stories.mjs';
-import { CALM, timelineFix } from './calm.mjs';
+import { timelineFix } from './calm.mjs';
+import { CALM } from './values.mjs';
 
 // Throws a build check failure: the message says what failed, and the fix says what to change.
 export const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };

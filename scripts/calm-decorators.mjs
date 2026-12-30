@@ -4,11 +4,12 @@
 // reach the page like the rest of it. No address is followed, and what a decorator says that no standard names stays in its file.
 // TASK-233: a decorator of type archteller is a second file in another form: target is its calm, data the rest.
 import { dirname, resolve } from 'node:path';
-import { clean, isObj, mergeInfo, text } from './calm-info.mjs';
+import { clean, mergeInfo } from './calm-info.mjs';
 import { calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 import { pathProblem } from './calm-files.mjs';
 import { fail, ok } from './calm-spec.mjs';
 import { closest } from './unknown-fields.mjs';
+import { isObj, text } from './values.mjs';
 
 const DEPLOYMENT = { pending: ['pending', 'idle'], 'in-progress': ['in-progress', 'warn'], completed: ['completed', 'ok'], failed: ['failed', 'warn'], 'rolled-back': ['rolled-back', 'warn'] };
 const WORD = { pending: 'PENDING', 'in-progress': 'IN PROGRESS', completed: 'DEPLOYED', failed: 'FAILED', 'rolled-back': 'ROLLED BACK' };

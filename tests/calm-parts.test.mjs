@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { CALM } from '../scripts/calm.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { runPython } from './helpers-python.mjs';
+import { CALM } from '../scripts/values.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const node = (id, more = {}) => ({ 'unique-id': id, 'node-type': 'service', name: id.toUpperCase(), description: `What ${id} does`, ...more });

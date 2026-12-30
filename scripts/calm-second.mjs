@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
-import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok, obj, text } from './calm-spec.mjs';
+import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok } from './calm-spec.mjs';
 import { pathProblem, flowsBeside, flowNotes, openDetails } from './calm-files.mjs';
 import { decisionStory } from './calm-options.mjs';
 import { INTERFACES } from './calm-info.mjs';
@@ -12,6 +12,7 @@ import { readDecorators, applyDecorators, withBadges } from './calm-decorators.m
 import { readMapping, withLevels, levelsOf } from './calm-c4.mjs';
 import { sequenceSpec } from './calm-sequence.mjs';
 import { closest } from './unknown-fields.mjs';
+import { isObj, text } from './values.mjs';
 
 // The fields a second file may not write: they say what the architecture is, and they stay in the CALM file.
 const REFUSED = {
@@ -107,10 +108,10 @@ export const listOf = (v, path) => {
 
 // Kind names (kinds, edgeKinds, traffic, and the kind of a node or link) follow the id rule: ai:agent is ai-agent.
 const kindsOf = (v, path) => {
-  ok(v === undefined || obj(v), path, 'must be an object', 'map each kind name to its settings');
+  ok(v === undefined || isObj(v), path, 'must be an object', 'map each kind name to its settings');
   const out = new Map();
   for (const [k, entry] of Object.entries(v ?? {})) {
-    ok(obj(entry), `${path}.${k}`, 'must be an object', 'give the kind its settings, such as a color');
+    ok(isObj(entry), `${path}.${k}`, 'must be an object', 'give the kind its settings, such as a color');
     const name = safeName(k);
     out.set(name, { ...(out.get(name) ?? {}), ...entry });
   }
@@ -128,7 +129,7 @@ export function overlaysOf(second, arch, words = ARCH_WORDS) {
   const refuse = (e, p, fields) => { for (const k of Object.keys(fields)) if (Object.hasOwn(e, k)) fail(`${p}.${k}`, fields[k][0], fields[k][1]); };
   const nodes = listOf(second.nodes, '$.nodes').map((e, i) => {
     const p = `$.nodes[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
     ok(text(e.id), `${p}.id`, `must be the id of a part of ${where}`, 'name a part by its id');
     refuse(e, p, table.nodes);
     ok(!seen.has(`n:${e.id}`), `${p}.id`, `"${e.id}" is written twice`, 'keep one entry for each part');
@@ -145,7 +146,7 @@ export function overlaysOf(second, arch, words = ARCH_WORDS) {
   });
   const links = listOf(second.links, '$.links').flatMap((e, i) => {
     const p = `$.links[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a wire');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a wire');
     ok(text(e.id), `${p}.id`, `must be the id of a wire or a relationship of ${where}`, 'name a wire by its id');
     refuse(e, p, table.links);
     if (!arch.aliases.has(e.id)) {
@@ -161,7 +162,7 @@ export function overlaysOf(second, arch, words = ARCH_WORDS) {
   });
   const groups = listOf(second.groups, '$.groups').map((e, i) => {
     const p = `$.groups[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a boundary');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a boundary');
     ok(text(e.id), `${p}.id`, `must be the id of a boundary of ${where}`, 'name a boundary by its id');
     refuse(e, p, table.groups);
     if (!boundaryIds.has(e.id)) {
@@ -197,7 +198,7 @@ function runsFor(numbers, flow, path) {
 function stepsFrom(list, path, flow, ctx, used) {
   return list.map((raw, j) => {
     const p = `${path}[${j}]`;
-    ok(obj(raw), p, 'must be an object', 'write a step object with title, caption and journeys, or with transitions');
+    ok(isObj(raw), p, 'must be an object', 'write a step object with title, caption and journeys, or with transitions');
     if (raw.transitions === undefined) return raw;
     ok(flow !== null, `${p}.transitions`, ctx.noFlow, ctx.noFlowFix);
     ok(raw.journeys === undefined, `${p}.transitions`, 'transitions and journeys are both written in one step', 'keep one of them: transitions take the moves of the flow, journeys write them out');
@@ -222,7 +223,7 @@ function leftOver(flow, used, path, notes) {
 // One story of the second file: a flow (by its id, with its own title, about and steps) or a story of its own (title and steps).
 function storyFrom(e, i, flowById, names, notes) {
   const p = `$.stories[${i}]`;
-  ok(obj(e), p, 'must be an object', 'write { "id": "...", "title": "...", "steps": [...] }, or only { "id": "..." } for a flow');
+  ok(isObj(e), p, 'must be an object', 'write { "id": "...", "title": "...", "steps": [...] }, or only { "id": "..." } for a flow');
   ok(text(e.id), `${p}.id`, 'must be the id of a flow, or a new id for a story of its own', 'name a flow, such as "place-an-order", or give the story an id of its own');
   const { id, steps: own, ...rest } = e;
   const flow = flowById.get(id);
@@ -251,7 +252,7 @@ function decisionFrom(e, i, d, cards) {
   const p = `$.stories[${i}]`, { id, steps: own, ...rest } = e, list = listOf(own, `${p}.steps`);
   ok(list.length <= d.options.length, `${p}.steps`, `"${id}" has ${d.options.length} options, and this lists ${list.length} steps`, 'write one step for each option, in the order of the CALM file');
   list.forEach((st, k) => {
-    ok(obj(st), `${p}.steps[${k}]`, 'must be an object', 'write { "title": "...", "caption": "..." }, or {} to keep the texts of the option');
+    ok(isObj(st), `${p}.steps[${k}]`, 'must be an object', 'write { "title": "...", "caption": "..." }, or {} to keep the texts of the option');
     ok(st.transitions === undefined, `${p}.steps[${k}].transitions`, 'an option has no transitions; its relationships play in order', 'remove transitions, or write journeys');
   });
   return { ...decisionStory(d, cards, list), ...rest };
@@ -260,7 +261,7 @@ function decisionFrom(e, i, d, cards) {
 // The steps and stories the second file gives, or the flows of the CALM file: all of them, or one as plain steps with focus.
 // A story of the second file that is played as plain steps keeps no title, about or group: say so for the ones written.
 function unshownNote(e, notes, keys = ['title', 'about', 'group'], fix = 'write the title at the top of this file, or add a second story') {
-  const written = keys.filter((k) => obj(e) && Object.hasOwn(e, k));
+  const written = keys.filter((k) => isObj(e) && Object.hasOwn(e, k));
   if (!written.length) return;
   const list = written.length === 1 ? written[0] : `${written.slice(0, -1).join(', ')} and ${written[written.length - 1]}`;
   notes.push({ path: '$.stories[0]', problem: `one story is played as the steps of the diagram, so its ${list} ${written.length > 1 ? 'are' : 'is'} not shown`, fix });
@@ -291,7 +292,7 @@ function sequencePlay(second, arch, notes) {
   ok(list.length > 0, '$.stories', 'lists no story', 'name the flows to play, or leave stories out');
   return list.map((e, i) => {
     const p = `$.stories[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "id": "<flow id>", "steps": [...] }');
+    ok(isObj(e), p, 'must be an object', 'write { "id": "<flow id>", "steps": [...] }');
     ok(text(e.id), `${p}.id`, 'must be the id of a flow', `use one of the flow ids: ${ids}`);
     const flow = flows.find((f) => f.id === e.id);
     if (!flow) {
@@ -362,7 +363,7 @@ function specFromC4(second, arch) {
   if (arch.decisions.length) notes.push({ path: '$.c4', problem: `the C4 levels play the flows, so the decisions of the CALM file are not on them: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the picture without c4 to see them' });
   return assemble(arch, {
     // A level has no journey, so it keeps five seconds to be read, as a moment of a timeline does.
-    presentation: { ...Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), pacing: obj(second.pacing) || second.pacing === undefined ? { tail: 5, ...second.pacing } : second.pacing }, notes, fromSecond: true, parts: 'all', legend: second.legend, closed,
+    presentation: { ...Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), pacing: isObj(second.pacing) || second.pacing === undefined ? { tail: 5, ...second.pacing } : second.pacing }, notes, fromSecond: true, parts: 'all', legend: second.legend, closed,
     ...(second.title !== undefined ? { title: second.title } : {}), ...over, steps,
   });
 }

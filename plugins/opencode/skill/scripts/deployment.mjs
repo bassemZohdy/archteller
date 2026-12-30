@@ -2,7 +2,7 @@
 // Reuses groups: a group may name a `parent`, and the layered layout nests the compounds. Three levels at most.
 import { assignLayers, wirePorts } from './relations.mjs';
 
-export const MAX_DEPTH = 3;
+const MAX_DEPTH = 3;
 export const chainOf = (groups, id) => { // the group and its parents, innermost first
   const by = Object.fromEntries(groups.map((g) => [g.id, g])), out = [];
   for (let g = by[id]; g && !out.includes(g.id); g = by[g.parent]) out.push(g.id);

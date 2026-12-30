@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const assets = join(dirname(fileURLToPath(import.meta.url)), '../assets');
-export function decoratorSchema() {
+function decoratorSchema() {
   const spec = JSON.parse(readFileSync(join(assets, 'spec.schema.json'), 'utf8'));
   const { calm, ...properties } = spec.properties;
   const moved = JSON.parse(JSON.stringify({ properties, definitions: spec.definitions }).replaceAll('"#/definitions/', '"#/$defs/').replaceAll('"#/properties/', '"#/allOf/1/properties/data/properties/'));

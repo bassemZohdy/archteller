@@ -16,10 +16,10 @@ import { MORE_LABELS } from './more-badges.mjs';
 import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
 import { checkApart, checkStories, expandStories, storyOfLink, storyWarnings, stepTotal, locate } from './stories.mjs';
-import { CALM, namedPath, calmWarnings } from './calm.mjs';
+import { namedPath, calmWarnings } from './calm.mjs';
 import { textRoom } from './sections.mjs';
+import { CALM, isObj, TONES } from './values.mjs';
 
-const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
@@ -33,7 +33,6 @@ const FINOS_ICONS = new Set(iconNames());
 const SOURCE = /^(https?:\/\/\S+|[^\s#][^\s#]*(#L\d+)?)$/;
 const isUrl = (v) => /^https?:\/\//.test(v);
 // Chip tones the page styles (.chip.t-def ... in style.css); anything else would draw an unstyled chip.
-const TONES = ['def', 'ok', 'warn', 'idle'];
 
 // Optional page features (TASK-184): "3d" and "voice", each once. "3d" needs a diagram the view supports. A language tag
 // (BCP 47 shape only) goes into <html lang>. Both are read here, after the diagram name is known.
@@ -104,30 +103,30 @@ export function validate(authored, opts = {}) {
   const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered;
   // Shapes first, so every later check (and every type hook) can read fields without a raw TypeError.
   const list = (v, p, what) => { ok(v === undefined || Array.isArray(v), p, 'must be an array', `write ${p.replace(/^.*[.]/, '')} as a JSON array`);
-    (v || []).forEach((x, i) => ok(!what || (what === 'object' ? obj(x) : typeof x === what), `${p}[${i}]`, `must be ${what === 'object' ? 'an object' : `a ${what}`}`, `replace it with ${what === 'object' ? 'a JSON object' : `a ${what}`} or delete it`)); };
+    (v || []).forEach((x, i) => ok(!what || (what === 'object' ? isObj(x) : typeof x === what), `${p}[${i}]`, `must be ${what === 'object' ? 'an object' : `a ${what}`}`, `replace it with ${what === 'object' ? 'a JSON object' : `a ${what}`} or delete it`)); };
   const stepNo = (v, p) => ok(v === undefined || (Number.isInteger(v) && v >= 1), p, 'must be a step number', 'use a whole step number from 1 upward or omit it');
   const stepList = (v, p) => { ok(v === undefined || Array.isArray(v), p, 'must be an array of step numbers', 'list step numbers like [1, 2] or omit it'); (v || []).forEach((x, i) => stepNo(x ?? null, `${p}[${i}]`)); };
   for (const key of ['nodes', 'links', 'steps', 'groups', 'frames', 'phases', 'badgeRules', 'checklist']) list(s[key], `$.${key}`, 'object');
   (s.nodes || []).forEach((n, i) => ok(n.sub === undefined || (Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string')), `$.nodes[${i}].sub`, 'must be an array of strings', 'use [] or short single-line strings'));
   list(s.legend, '$.legend');
   for (const key of ['kinds', 'edgeKinds', 'traffic']) {
-    ok(s[key] === undefined || obj(s[key]), `$.${key}`, 'must be an object', 'map each kind name to its settings');
+    ok(s[key] === undefined || isObj(s[key]), `$.${key}`, 'must be an object', 'map each kind name to its settings');
     for (const [k, v] of Object.entries(s[key] || {})) {
       // A kind name becomes an SVG marker id and a CSS variable name in the page.
       ok(/^[A-Za-z0-9_-]+$/.test(k), `$.${key}.${k}`, 'a kind name may only use letters, digits, - and _', 'rename the kind, for example "read-model"');
-      ok(obj(v), `$.${key}.${k}`, 'must be an object', 'give the kind at least a color');
+      ok(isObj(v), `$.${key}.${k}`, 'must be an object', 'give the kind at least a color');
       ok(v.light === undefined || hex(v.light), `$.${key}.${k}.light`, 'must be #rrggbb', 'use a six-digit hex colour or omit it');
     }
   }
   for (const key of ['theme', 'lightTheme']) {
-    ok(s[key] === undefined || obj(s[key]), `$.${key}`, 'must be an object', 'use {bg, panel, card, ink, muted} hex colours or omit it');
+    ok(s[key] === undefined || isObj(s[key]), `$.${key}`, 'must be an object', 'use {bg, panel, card, ink, muted} hex colours or omit it');
     for (const [k, v] of Object.entries(s[key] || {})) ok(hex(v), `$.${key}.${k}`, 'must be #rrggbb', 'use a six-digit hex colour');
   }
-  ok(s.pacing === undefined || obj(s.pacing), '$.pacing', 'must be an object', 'use {speed, minHop, dwell, tail} or omit it');
+  ok(s.pacing === undefined || isObj(s.pacing), '$.pacing', 'must be an object', 'use {speed, minHop, dwell, tail} or omit it');
   (s.steps || []).forEach((st, i) => {
     for (const key of ['journeys', 'chips', 'checkpoints']) list(st[key], `$.steps[${i}].${key}`, 'object');
     for (const key of ['appear', 'ghost']) list(st[key], `$.steps[${i}].${key}`, 'string');
-    ok(st.badges === undefined || obj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
+    ok(st.badges === undefined || isObj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
   });
   const unknown = unknownFields(authored); // read as the author wrote it, before prep and the checks below add generated fields
   T.prep?.(s); // defaults first: a type may derive its links
@@ -160,8 +159,8 @@ export function validate(authored, opts = {}) {
   if (traffic.request && traffic.response) ok(traffic.request.shape !== traffic.response.shape || traffic.request.filled !== traffic.response.filled,
     '$.traffic', 'request and response must differ by shape or fill, not colour alone', 'set response.filled=false or give it a different shape');
   (s.legend || []).forEach((item, i) => {
-    const p = `$.legend[${i}]`, k = typeof item === 'string' ? item : obj(item) ? item.kind : undefined;
-    ok(typeof item === 'string' || (obj(item) && typeof item.label === 'string'), p, 'must be a kind name or {kind, label}', 'name a traffic or edge kind, or use {"kind": "...", "label": "..."}');
+    const p = `$.legend[${i}]`, k = typeof item === 'string' ? item : isObj(item) ? item.kind : undefined;
+    ok(typeof item === 'string' || (isObj(item) && typeof item.label === 'string'), p, 'must be a kind name or {kind, label}', 'name a traffic or edge kind, or use {"kind": "...", "label": "..."}');
     ok(typeof k === 'string' && (Object.hasOwn(traffic, k) || Object.hasOwn(edgeKinds, k)), typeof item === 'string' ? p : `${p}.kind`, `unknown kind "${k}"`, `use a key from traffic or edgeKinds: ${[...Object.keys(traffic), ...Object.keys(edgeKinds)].join(', ')}`);
   });
   const pacing = s.pacing || {};
@@ -193,13 +192,13 @@ export function validate(authored, opts = {}) {
     // The card panel's text (TASK-181): what the part does and what to be careful about.
     for (const key of ['about', 'watch']) ok(n[key] === undefined || (typeof n[key] === 'string' && n[key].trim().length > 0), `${p}.${key}`, 'must be a non-empty string', `write a short sentence for ${key}, or omit it`);
     stepNo(n.from, `${p}.from`); stepNo(n.newAt, `${p}.newAt`); stepList(n.ghost, `${p}.ghost`);
-    ok(n.badges === undefined || obj(n.badges), `${p}.badges`, 'must be an object', 'map step numbers to badge names, like {"2": "changed"}, or omit it');
+    ok(n.badges === undefined || isObj(n.badges), `${p}.badges`, 'must be an object', 'map step numbers to badge names, like {"2": "changed"}, or omit it');
     for (const [k, b] of Object.entries(n.badges || {})) {
       ok(/^[1-9]\d*$/.test(k), `${p}.badges.${k}`, 'the key must be a step number', 'use a step number from 1 upward as the key');
       ok(Object.hasOwn(BADGES, b), `${p}.badges.${k}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
     }
     T.node?.(n, s, p, ok);
-    ok(n.sections === undefined || (Array.isArray(n.sections) && n.sections.every((x) => obj(x) && Array.isArray(x.lines) && x.lines.every((t) => typeof t === 'string') && (x.title === undefined || typeof x.title === 'string'))),
+    ok(n.sections === undefined || (Array.isArray(n.sections) && n.sections.every((x) => isObj(x) && Array.isArray(x.lines) && x.lines.every((t) => typeof t === 'string') && (x.title === undefined || typeof x.title === 'string'))),
       `${p}.sections`, 'must be an array of {title?, lines: [strings]}', 'give each section a lines array of short strings');
     if (n.sections) { n.sub ??= []; if (n.size === undefined && Array.isArray(n.sub)) n.size = autoSize(n); } // size follows the text unless given
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
@@ -302,7 +301,7 @@ export function validate(authored, opts = {}) {
       for (const flag of ['roundTrip', 'fizzle', 'optional']) ok(j[flag] === undefined || typeof j[flag] === 'boolean',
         `${q}.${flag}`, 'must be a boolean', 'use true or false, or omit it');
       for (const map of ['via', 'replyVia']) {
-        ok(j[map] === undefined || obj(j[map]), `${q}.${map}`, 'must be an object', 'map an edgeKind key to a traffic key');
+        ok(j[map] === undefined || isObj(j[map]), `${q}.${map}`, 'must be an object', 'map an edgeKind key to a traffic key');
         for (const [ek, tk] of Object.entries(j[map] || {})) ok(hasKey(edgeKinds, ek) && hasKey(traffic, tk),
           `${q}.${map}.${ek}`, 'unknown edge kind or traffic kind', 'map an edgeKind key to a traffic key');
       }
@@ -341,7 +340,7 @@ export function validate(authored, opts = {}) {
       ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
-    ok(st.linkBadges === undefined || obj(st.linkBadges), `${p}.linkBadges`, 'must be an object', 'map link ids to badge names, or omit it');
+    ok(st.linkBadges === undefined || isObj(st.linkBadges), `${p}.linkBadges`, 'must be an object', 'map link ids to badge names, or omit it');
     for (const [id, b] of Object.entries(st.linkBadges || {})) {
       ok(s.links.some((l) => l.id === id), `${p}.linkBadges.${id}`, 'unknown link', 'use an id from links[]');
       ok(Object.hasOwn(BADGES, b), `${p}.linkBadges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);

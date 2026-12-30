@@ -12,7 +12,7 @@ import { badgeShare } from './more-badges.mjs';
 import { chainOf } from './deployment.mjs';
 import { usedBy, storyFooterHeight } from './stories.mjs';
 import { expected } from './verdict.mjs';
-import { CALM } from './calm.mjs';
+import { CALM } from './values.mjs';
 
 const rnd = (v) => Math.round(v * 10) / 10;
 
