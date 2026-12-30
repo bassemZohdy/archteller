@@ -39,7 +39,7 @@ export function decisionsOf(relations, byRaw, ids, allocId, fail, closestId) {
         return x.ends.map(([a, b], j) => ({ from: ids.part.get(a), to: ids.part.get(b), wire: x.wires[j].id, rel: rid }));
       }) }));
     for (const o of options) for (const m of o.moves) o.parts.add(m.from).add(m.to);
-    return { id: allocId(r.raw), title: r.description && r.description.length <= TITLE ? r.description.replace(/\.$/, '') : `Options: ${r.raw}`, about: r.description, info: r.info, options };
+    return { id: allocId(r.raw), raw: r.raw, title: r.description && r.description.length <= TITLE ? r.description.replace(/\.$/, '') : `Options: ${r.raw}`, about: r.description, info: r.info, options };
   });
 }
 

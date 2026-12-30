@@ -60,7 +60,7 @@ test('TASK-186.2 a flow document, a pattern and a decorator are refused by name,
     assert.equal(calmKind(readJson(fixture(file))), kind, file);
     assert.throws(() => parseSpec(fixture(file)), (e) => {
       assert.equal(e.message.startsWith(`Invalid CALM file ${file} at $: this is ${what[kind]}, not an architecture.`), true, e.message);
-      assert.match(e.message, /Fix: pass the architecture file/);
+      assert.match(e.message, kind === 'pattern' ? /Fix: a pattern is not drawn; make an architecture from it/ : /Fix: pass the architecture file/); // TASK-231
       return true;
     }, file);
   }

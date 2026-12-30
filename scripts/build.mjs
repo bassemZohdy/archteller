@@ -2,8 +2,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { validate, BADGES } from './validate.mjs';
+import { validate, BADGES, USUAL_BADGES } from './validate.mjs';
 import { die } from './layout-checks.mjs';
+import { badgesUsed, moreCss } from './more-badges.mjs';
 import { buildDetails } from './detail-pages.mjs';
 import { pictureWithLabels, said, storiesOf } from './picture.mjs';
 import { textWidth } from './metrics.mjs';
@@ -88,10 +89,12 @@ const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(
 // opens at natural size with two-axis scrolling and the Fit button gives the scaled overview.
 const pageScale = scale;
 const kinds = refs('k', spec.kinds);
+// A page carries the usual badges and those of more-badges.mjs that it draws.
+const drawn = badgesUsed(spec), baked = (map) => Object.fromEntries(Object.entries(map).filter(([k]) => Object.hasOwn(USUAL_BADGES, k) || drawn.has(k)));
 const data = {
   title: spec.title, vars, kinds, edgeKinds: refs('e', spec.edgeKinds), traffic: refs('t', spec.traffic), legend: spec.legend || [], badgeRules: spec.badgeRules || [],
   pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view, scale: pageScale,
-  badgeW, chipW, badgeLabels: BADGES,
+  badgeW: baked(badgeW), chipW, badgeLabels: baked(BADGES),
   groups: (spec.groups || []).map((g) => {
     const r = geo.groups[g.id];
     // members: the cards the boundary holds, its nested groups' cards included; kids: the nested groups themselves —
@@ -145,7 +148,7 @@ const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
 // info-page.js (TASK-220) comes after stories-page.js, only when there is something to show beside the cards' own texts.
 const hasInfo = above || [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
-const featureCode = text('route.js') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '');
+const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '');
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
 const strip = (code) => code.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/[ \t]*\/\/ [^\r\n'"`\/]*(?=\r?$)/gm, '').replace(/^[ \t]+/gm, '');
@@ -154,7 +157,7 @@ const inlined = (f, extra = '') => strip(text(f).replace('/*FEATURES*/', () => e
 const SIZE_LIMIT_KB = { page: 100, '3d': 250, stories: 150 };
 const limitOf = (list, stories) => Math.max(list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page, stories ? SIZE_LIMIT_KB.stories : 0);
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
-const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, ''))
+const html = text('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => text('style.css').replace(/\/\*[\s\S]*?\*\//g, '') + moreCss(drawn))
   .replace('<!--ICONS-->', () => text('../assets/icons.txt'))
   .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode))
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title

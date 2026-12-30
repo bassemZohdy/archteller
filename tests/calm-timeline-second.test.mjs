@@ -162,7 +162,6 @@ test('TASK-197.3 top-level fields a timeline does not draw are refused at their 
   refused(() => parseSpec(at({ stories: [{ id: 'x', title: 'X', steps: [{ title: 's', caption: 'c' }] }] })), /^Invalid spec at \$\.stories: /);
   refused(() => parseSpec(at({ flows: ['f.json'] })), /^Invalid spec at \$\.flows: /);
   refused(() => parseSpec(at({ parts: 'all' })), /^Invalid spec at \$\.parts: /);
-  refused(() => parseSpec(at({ traffic: {} })), /^Invalid spec at \$\.traffic: /);
   refused(() => parseSpec(at({ diagram: 'sequence' })), /^Invalid spec at \$\.diagram: /);
   assert.equal(parseSpec(at({ diagram: 'layered' })).title, 'Timeline');
 });

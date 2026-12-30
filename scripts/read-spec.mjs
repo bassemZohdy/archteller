@@ -5,6 +5,7 @@ import { basename, dirname, resolve } from 'node:path';
 import { calmKind } from './calm.mjs';
 import { specFromCalm } from './calm-spec.mjs';
 import { peekCalm, specFromSecond } from './calm-second.mjs';
+import { isOurs, secondOfDecorator } from './calm-decorators.mjs';
 import { specFromTimeline, specFromSecondTimeline } from './calm-timeline.mjs';
 
 export const stripBom = (text) => text.replace(/^\uFEFF/, '');
@@ -30,6 +31,7 @@ export const parseSpec = (file, text = readSpecText(file), page = {}) => {
   // field (TASK-186.3) is laid over the CALM file it names, which is read from the folder of the second file.
   // A CALM timeline (TASK-197) is read from its own folder: its moments name architectures beside it.
   if (calmKind(json) === 'timeline') return specFromTimeline(json, basename(file), dirname(file));
+  if (isOurs(json)) return secondOfDecorator(json, (second) => secondSpec(second, dirname(file)));
   if (calmKind(json)) return specFromCalm(json, basename(file), { folder: dirname(resolve(file)), ...page });
   return isSecond(json) ? secondSpec(json, dirname(file)) : json;
 };

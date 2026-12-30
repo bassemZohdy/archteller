@@ -246,11 +246,11 @@ test('TASK-196 validate --json, build and fmt take a second file with flows; fmt
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(messy, 'utf8'))), ['version', 'calm', 'flows', 'title']);
 });
 
-test('TASK-196 the schema takes flows after calm: a list of one or more paths', () => {
+test('TASK-196 the schema takes flows after calm: a list of paths, empty only over a timeline (TASK-227; the reader checks that)', () => {
   const schema = readJson(join(root, 'assets/spec.schema.json'));
   const conforms = new Ajv({ allErrors: true }).compile(schema);
   assert.equal(conforms({ version: 1, calm: 'arch.architecture.json', flows: ['a.flow.json'], stories: [{ id: 'a', title: 'A', steps: [{ title: 'S', caption: 'c', transitions: [1] }] }] }), true, JSON.stringify(conforms.errors));
-  assert.equal(conforms({ version: 1, calm: 'arch.architecture.json', flows: [] }), false);
+  assert.equal(conforms({ version: 1, calm: 'arch.architecture.json', flows: [] }), true);
   assert.equal(conforms({ version: 1, calm: 'arch.architecture.json', flows: [1] }), false);
 });
 

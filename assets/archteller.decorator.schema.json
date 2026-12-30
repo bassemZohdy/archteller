@@ -1,0 +1,1138 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/bassemZohdy/archteller/main/assets/archteller.decorator.schema.json",
+ "title": "ArchTeller second file as a CALM decorator",
+ "description": "How ArchTeller draws a CALM architecture or timeline, written as a CALM decorator: the base decorator of CALM with type archteller, one target and the presentation in data. Made from spec.schema.json by scripts/decorator-schema.mjs.",
+ "allOf": [
+  {
+   "$ref": "https://calm.finos.org/release/1.4/meta/decorators.json#/defs/decorator"
+  },
+  {
+   "type": "object",
+   "properties": {
+    "type": {
+     "const": "archteller",
+     "description": "Must be archteller"
+    },
+    "target": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[^:\\\\/][^:\\\\]*$"
+     },
+     "description": "The path, from the folder of this file, of the CALM architecture or timeline to draw"
+    },
+    "data": {
+     "type": "object",
+     "description": "A second file without calm",
+     "not": {
+      "required": [
+       "calm"
+      ]
+     },
+     "properties": {
+      "version": {
+       "const": 1
+      },
+      "flows": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "description": "TASK-196: with calm, the paths, from this file's folder, of CALM flow files (one flow each; at least one). Over a CALM timeline only an empty list is allowed: the flows of its moments are then not played. The flows come after the flows of the architecture, in the order listed, and play like any flow of it. Without calm it has no effect."
+      },
+      "parts": {
+       "enum": [
+        "all",
+        "used"
+       ],
+       "description": "With calm: all draws every part of the CALM file; used draws only the parts a step plays. Left out, a picture of more than 24 parts draws only the parts in use, with a warning."
+      },
+      "interfaces": {
+       "enum": [
+        "ports",
+        "none",
+        "all"
+       ],
+       "description": "TASK-220: with calm, how much of the interfaces of the CALM file the page shows: ports (the default) the protocol and port, none nothing, all the host and the other fields too. Fields that may hold a secret never show."
+      },
+      "decorators": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "description": "TASK-229: with calm, the paths, from this file's folder, of CALM decorator files about that architecture. The status of a deployment is a badge on the parts it applies to, the result of a control evaluation a badge on the control in the panel; any other decorator, and an evidence document, is named in the panel."
+      },
+      "info": {
+       "$ref": "#/$defs/info",
+       "description": "Text about the whole diagram, shown by the page's Details button."
+      },
+      "title": {
+       "type": "string"
+      },
+      "lang": {
+       "type": "string",
+       "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+       "description": "Language tag of the text, such as en, en-GB or ar. The page writes it to its html lang attribute, and the voice feature reads it. Default en."
+      },
+      "features": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "3d",
+         "voice"
+        ]
+       },
+       "description": "Optional page features. voice adds a Voice button that speaks each step with the browser's local voices. 3d adds a three-dimensional diagram of its own, which the page opens in, for layered and deployment diagrams only. Each adds its code to the page only when listed here, or given to build with --features."
+      },
+      "floors": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 8,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "tier": {
+          "type": "string",
+          "description": "TASK-232: with calm, the tier of the metadata this floor stands for; its parts need no nodes here."
+         },
+         "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "description": "The floors of the 3D diagram, the top one first, each with a title and the ids of its parts; every part stands on one floor. Left out, the build makes the floors from the flow. The flat diagram ignores it."
+      },
+      "diagram": {
+       "enum": [
+        "layered",
+        "sequence",
+        "timeline",
+        "entity",
+        "class",
+        "swimlane",
+        "deployment",
+        "tree"
+       ]
+      },
+      "direction": {
+       "enum": [
+        "RIGHT",
+        "DOWN"
+       ]
+      },
+      "theme": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+       }
+      },
+      "lightTheme": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+       }
+      },
+      "pacing": {
+       "type": "object",
+       "properties": {
+        "speed": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "minHop": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "dwell": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "tail": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        }
+       }
+      },
+      "kinds": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+         },
+         "light": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "shape": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "edgeKinds": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "color": {
+          "type": "string"
+         },
+         "light": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+         },
+         "dash": {
+          "type": "string"
+         },
+         "width": {
+          "type": "number"
+         },
+         "start": {
+          "enum": [
+           "arrow",
+           "arrow-open",
+           "triangle",
+           "diamond",
+           "diamond-filled",
+           "one",
+           "many",
+           "zero-one",
+           "zero-many",
+           "none"
+          ]
+         },
+         "end": {
+          "enum": [
+           "arrow",
+           "arrow-open",
+           "triangle",
+           "diamond",
+           "diamond-filled",
+           "one",
+           "many",
+           "zero-one",
+           "zero-many",
+           "none"
+          ]
+         }
+        }
+       }
+      },
+      "traffic": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+         },
+         "light": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "shape": {
+          "type": "string"
+         },
+         "filled": {
+          "type": "boolean"
+         },
+         "trail": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         }
+        }
+       }
+      },
+      "legend": {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string"
+           },
+           "label": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "kind",
+           "label"
+          ]
+         }
+        ]
+       }
+      },
+      "badgeRules": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "kinds": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "badge": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "from",
+         "kinds",
+         "badge"
+        ]
+       }
+      },
+      "checklist": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "step": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "label": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "step",
+         "label"
+        ]
+       }
+      },
+      "groups": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "about": {
+          "type": "string",
+          "minLength": 1,
+          "description": "what this boundary is; the page shows it under its Details button"
+         },
+         "info": {
+          "$ref": "#/$defs/info"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "from": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "layer": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "titleTop": {
+          "type": "boolean"
+         },
+         "spanLayers": {
+          "type": "boolean"
+         },
+         "gapNode": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "gapLayer": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "padBottom": {
+          "type": "number"
+         },
+         "parent": {
+          "type": "string"
+         },
+         "closed": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "description": "Steps in which the boundary is drawn closed."
+         },
+         "hidden": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "description": "Steps in which the boundary is not drawn at all. It wins over from and closed."
+         },
+         "sub": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Lines under the title of the closed box."
+         }
+        }
+       }
+      },
+      "nodes": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "kind": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "sub": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "size": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "layer": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "order": {
+          "type": "number"
+         },
+         "group": {
+          "type": "string"
+         },
+         "ports": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[EWNS]:[\\w-]+$"
+          }
+         },
+         "icon": {
+          "type": "string"
+         },
+         "shape": {
+          "type": "string"
+         },
+         "from": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "ghost": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          }
+         },
+         "newAt": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "badges": {
+          "type": "object"
+         },
+         "gap": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "spread": {
+          "type": "boolean"
+         },
+         "source": {
+          "type": "string",
+          "description": "repository path with optional #L<n>, or a URL"
+         },
+         "about": {
+          "type": "string",
+          "minLength": 1,
+          "description": "what this part does, in a sentence; the card's panel shows it"
+         },
+         "watch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "what to be careful about with this part; the card's panel shows it under Watch for"
+         },
+         "info": {
+          "$ref": "#/$defs/info"
+         },
+         "start": {
+          "type": "number"
+         },
+         "end": {
+          "type": "number"
+         },
+         "row": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "sections": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "lines"
+           ],
+           "properties": {
+            "title": {
+             "type": "string"
+            },
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ],
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "key": {
+             "enum": [
+              "PK",
+              "FK",
+              "UK"
+             ]
+            }
+           }
+          }
+         },
+         "stereotype": {
+          "enum": [
+           "interface",
+           "abstract",
+           "enum"
+          ]
+         },
+         "attributes": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "methods": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "lane": {
+          "type": "string"
+         },
+         "parent": {
+          "type": "string"
+         },
+         "side": {
+          "enum": [
+           "left",
+           "right"
+          ]
+         }
+        }
+       }
+      },
+      "links": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "from": {
+          "type": "string"
+         },
+         "to": {
+          "type": "string"
+         },
+         "kind": {
+          "type": "string"
+         },
+         "label": {
+          "type": "string"
+         },
+         "about": {
+          "type": "string",
+          "minLength": 1,
+          "description": "what this connection is for; the panel of the link, and of the two cards it joins, shows it"
+         },
+         "info": {
+          "$ref": "#/$defs/info"
+         },
+         "from_step": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "ghost": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          }
+         },
+         "hidden": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "description": "Steps in which the link is not drawn at all. It wins over ghost and from_step."
+         },
+         "activate": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ]
+         },
+         "source": {
+          "type": "string"
+         },
+         "card": {
+          "enum": [
+           "1:1",
+           "1:0..1",
+           "1:N",
+           "1:0..N",
+           "0..1:1",
+           "0..1:0..1",
+           "0..1:N",
+           "0..1:0..N",
+           "N:1",
+           "N:0..1",
+           "N:N",
+           "N:0..N",
+           "0..N:1",
+           "0..N:0..1",
+           "0..N:N",
+           "0..N:0..N"
+          ]
+         },
+         "fk": {
+          "type": "string"
+         },
+         "rel": {
+          "enum": [
+           "inherits",
+           "implements",
+           "association",
+           "aggregation",
+           "composition",
+           "dependency"
+          ]
+         }
+        }
+       }
+      },
+      "frames": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id",
+         "kind",
+         "messages"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "kind": {
+          "enum": [
+           "alt",
+           "loop",
+           "opt"
+          ]
+         },
+         "label": {
+          "type": "string"
+         },
+         "messages": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "from_step": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      },
+      "stories": {
+       "type": "array",
+       "description": "Several stories on one diagram, each with its own steps (layered and deployment diagrams only). Use stories instead of steps, never both. The page gets a story menu; a link opens one story (?story=id). Cards with no layer are placed by the build.",
+       "items": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+$",
+          "description": "Letters, digits and hyphens. It goes into links (?story=id) and into export file names; names Windows reserves, such as con, are refused."
+         },
+         "title": {
+          "type": "string",
+          "description": "The name in the story menu and on the caption line."
+         },
+         "group": {
+          "type": "string",
+          "description": "Optional heading in the story menu. Stories of one group stand together in the list."
+         },
+         "about": {
+          "type": "string",
+          "description": "Optional one-line summary of the story."
+         },
+         "info": {
+          "$ref": "#/$defs/info"
+         },
+         "steps": {
+          "$ref": "#/allOf/1/properties/data/properties/steps"
+         }
+        }
+       }
+      },
+      "steps": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "required": [],
+        "properties": {
+         "moment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "TASK-197.3: with calm naming a CALM timeline, the unique-id of the moment this step lays its title and caption over. Only a second file over a timeline reads it; in any other spec it has no effect."
+         },
+         "flow": {
+          "type": "string",
+          "minLength": 1,
+          "description": "TASK-227: beside moment, the unique-id of a flow that plays after that moment; the title and caption are then those of that step."
+         },
+         "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "description": "TASK-186.3: the sequence numbers of the flow's transitions, played in the order written, in place of journeys. Needs calm, or a flow of the same id."
+         },
+         "title": {
+          "type": "string"
+         },
+         "caption": {
+          "type": "string"
+         },
+         "info": {
+          "$ref": "#/$defs/info"
+         },
+         "focus": {
+          "type": "boolean"
+         },
+         "zoom": {
+          "type": "string",
+          "description": "A group id: the camera moves to that boundary during the step."
+         },
+         "checkpoints": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+           "type": "object",
+           "required": [
+            "label",
+            "at"
+           ],
+           "properties": {
+            "label": {
+             "type": "string"
+            },
+            "at": {
+             "type": [
+              "number",
+              "string"
+             ]
+            },
+            "offset": {
+             "type": "number"
+            },
+            "optional": {
+             "type": "boolean"
+            }
+           }
+          }
+         },
+         "journeys": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "kind",
+            "at"
+           ],
+           "anyOf": [
+            {
+             "required": [
+              "links"
+             ]
+            },
+            {
+             "required": [
+              "route"
+             ]
+            }
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "kind": {
+             "type": "string"
+            },
+            "at": {
+             "$ref": "#/$defs/timing"
+            },
+            "offset": {
+             "type": "number"
+            },
+            "links": {
+             "type": "array",
+             "minItems": 1,
+             "items": {
+              "type": "string"
+             }
+            },
+            "route": {
+             "type": "array",
+             "minItems": 2,
+             "items": {
+              "type": "string"
+             }
+            },
+            "roundTrip": {
+             "type": "boolean"
+            },
+            "fizzle": {
+             "type": "boolean"
+            },
+            "optional": {
+             "type": "boolean"
+            },
+            "reply": {
+             "type": "string"
+            },
+            "via": {
+             "type": "object",
+             "additionalProperties": {
+              "type": "string"
+             }
+            },
+            "replyVia": {
+             "type": "object",
+             "additionalProperties": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         },
+         "chips": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "node",
+            "text",
+            "at",
+            "dur"
+           ],
+           "properties": {
+            "node": {
+             "type": "string"
+            },
+            "text": {
+             "type": "string"
+            },
+            "at": {
+             "$ref": "#/$defs/timing"
+            },
+            "offset": {
+             "type": "number"
+            },
+            "tone": {
+             "enum": [
+              "def",
+              "ok",
+              "warn",
+              "idle"
+             ]
+            },
+            "dur": {
+             "type": "number",
+             "exclusiveMinimum": 0
+            }
+           }
+          }
+         },
+         "linkBadges": {
+          "type": "object",
+          "description": "TASK-228: link id to badge name, such as { \"orders-stock\": \"new\" }: a badge on the line of the link in this step."
+         },
+         "badges": {
+          "type": "object"
+         },
+         "appear": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "ghost": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      "unit": {
+       "type": "number",
+       "minimum": 20,
+       "description": "timeline: pixels per time unit"
+      },
+      "axis": {
+       "type": "object",
+       "properties": {
+        "labels": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 30
+      },
+      "lanes": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id",
+         "title"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "from": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      },
+      "phases": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id",
+         "title",
+         "messages"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "messages": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "from_step": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      },
+      "side": {
+       "enum": [
+        "right",
+        "both"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "$defs": {
+  "info": {
+   "type": "array",
+   "description": "More text for the reader, in sections: each has a title and items. An item is a text, or an object with a text and an href (an http or https link) or a badge.",
+   "items": {
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "object",
+         "required": [
+          "text"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "minLength": 1
+          },
+          "href": {
+           "type": "string"
+          },
+          "badge": {
+           "type": "string",
+           "minLength": 1
+          },
+          "tone": {
+           "enum": [
+            "def",
+            "ok",
+            "warn",
+            "idle"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "timing": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "string",
+     "pattern": "^[\\w-]+\\.(start|turn|end)$"
+    }
+   ]
+  }
+ }
+}

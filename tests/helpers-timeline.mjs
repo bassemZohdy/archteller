@@ -30,7 +30,7 @@ export function timeline(versions, { current, title, name = 'Timeline', extra = 
     const path = v.path ?? `v${i + 1}.architecture.json`;
     if (v.json && !files.has(path)) { files.set(path, true); writeFileSync(join(dir, path), JSON.stringify(v.json)); }
     return { 'unique-id': v.id, 'node-type': 'moment', name: v.name, ...(v.description !== undefined ? { description: v.description } : {}),
-      ...(v.validFrom !== undefined ? { 'valid-from': v.validFrom } : {}), details: { 'detailed-architecture': path } };
+      ...(v.validFrom !== undefined ? { 'valid-from': v.validFrom } : {}), ...Object.fromEntries(['predecessor', 'decision-status', 'decision-reason', 'adrs', 'controls', 'interfaces'].filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), details: { 'detailed-architecture': path } };
   });
   const json = { $schema: 'https://calm.finos.org/release/1.2/meta/calm-timeline.json', name, ...(title ? { title } : {}),
     ...(current !== undefined ? { 'current-moment': current } : {}), moments, ...extra };

@@ -24,7 +24,7 @@ export const FIELDS = {
   transition: { 'relationship-unique-id': USED, 'sequence-number': USED, description: USED, direction: USED },
   timeline: { $schema: USED, 'current-moment': USED, moments: as('moment'), metadata: OWNER },
   moment: { 'unique-id': USED, 'node-type': USED, name: USED, description: USED, details: as('moment-details'), interfaces: LEFT, controls: as('controls'), metadata: OWNER,
-    'valid-from': USED, adrs: USED, predecessor: LEFT, 'decision-status': LEFT, 'decision-reason': LEFT },
+    'valid-from': USED, adrs: USED, predecessor: USED, 'decision-status': USED, 'decision-reason': USED },
   'moment-details': { 'detailed-architecture': USED, 'required-pattern': USED },
 };
 // How a warning names the thing a field is on.

@@ -8,6 +8,7 @@ import { layout, groupTitleW, ownGeometry } from './layout.mjs';
 import { flowAxis, makeRoom, makeRoomAcross } from './room.mjs';
 import { typeOf } from './types.mjs';
 import { badgesOf } from './badges.mjs';
+import { badgeShare } from './more-badges.mjs';
 import { chainOf } from './deployment.mjs';
 import { usedBy, storyFooterHeight } from './stories.mjs';
 import { expected } from './verdict.mjs';
@@ -64,6 +65,17 @@ export async function pictureOf(spec) {
   const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to), ...storiesOf(use, 'links', e.id), ...said(e),
     from: e.from_step || 1, ghost: e.ghost || [], ...(e.hidden !== undefined ? { hidden: e.hidden } : {}), pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
     ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
+  // A badge on a link stands where it touches no card, badge or label (TASK-228); one that finds no room is a warning.
+  const marked = new Map();
+  for (const st of spec.steps) for (const [id, b] of Object.entries(st.linkBadges || {})) marked.set(id, Math.max(marked.get(id) ?? 0, badgeW[b]));
+  if (marked.size) {
+    const taken = [...spec.nodes.flatMap((n) => { const r = geo.nodes[n.id], w = Math.max(0, ...[...badgesFor(n)].map((b) => badgeW[b])); return w ? [r, { x: r.x + r.w - w - 6, y: r.y - 12, w, h: 16 }] : [r]; }), ...Object.values(geo.labels)];
+    for (const e of edges) if (marked.has(e.id)) {
+      const share = badgeShare(e.pts, marked.get(e.id), taken);
+      if (share === null) warnings.push({ path: '$.links', problem: `the badge of link "${e.id}" has no room on its line, so it is not drawn`, fix: 'none needed; the caption can say it, or give the link more room' });
+      else e.badgeAt = share;
+    }
+  }
   const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
   const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
   checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor, badgesOn });

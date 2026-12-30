@@ -2,12 +2,13 @@
 // module reads that file, checks what the second file writes and passes it to assemble (calm-spec.mjs). What is laid over is
 // presentation only: the boundary of a part, the ends of a wire and the nesting of boundaries stay in the CALM file.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
 import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok, obj, text } from './calm-spec.mjs';
 import { pathProblem, flowsBeside, flowNotes, openDetails } from './calm-files.mjs';
 import { decisionStory } from './calm-options.mjs';
 import { INTERFACES } from './calm-info.mjs';
+import { readDecorators, applyDecorators, withBadges } from './calm-decorators.mjs';
 import { sequenceSpec } from './calm-sequence.mjs';
 import { closest } from './unknown-fields.mjs';
 
@@ -20,7 +21,7 @@ const REFUSED = {
   groups: { parent: ['the nesting of boundaries comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file'] },
 };
 // Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
-export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title', 'interfaces']);
+export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title', 'interfaces', 'decorators']);
 
 // The path of the CALM file, from the folder of the second file (pathProblem's rules). report(path, problem, fix) throws: fail by default.
 export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file', example = 'shop.architecture.json', report = fail) {
@@ -366,21 +367,22 @@ export function specFromSecond(second, folder) {
   // Without a list of its own, the flow documents beside the architecture that name it play too (TASK-225).
   const full = resolve(folder, calm), opts = readOptions(second), arch = readArch(calm, full, flowFiles, { ...opts, beside: second.flows === undefined });
   arch.notes.push(...flowNotes(flowFiles, folder, full));
+  const badges = applyDecorators(arch, readDecorators(second.decorators, folder, { calmPath, readFileAt }), [full, ...flowFiles.map((x) => resolve(folder, x.file)), ...arch.beside.map((f) => resolve(dirname(full), f))]);
   arch.pages = openDetails(arch, full, [], opts);
   ok(second.diagram === undefined || second.diagram === 'layered' || second.diagram === 'sequence', '$.diagram', 'must be "layered" or "sequence", or left out',
     'write "layered" for the architecture picture, "sequence" for a sequence diagram of one flow, or remove diagram');
   ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
-  if (second.diagram === 'sequence') return specFromSequence(second, arch);
+  if (second.diagram === 'sequence') return withBadges(specFromSequence(second, arch), badges);
   ok(second.parts === undefined || second.parts === 'all' || second.parts === 'used', '$.parts', 'must be "all" or "used"',
     'write "all" to draw every part, "used" to draw only the parts the steps play, or leave it out');
   const notes = [];
   const over = overlaysOf(second, arch);
   const play = playOf(second, arch, notes);
   const presentation = Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k)));
-  return assemble(arch, {
+  return withBadges(assemble(arch, {
     presentation, notes, fromSecond: true, parts: second.parts, legend: second.legend,
     ...(second.title !== undefined ? { title: second.title } : {}),
     nodes: over.nodes, links: over.links, groups: over.groups, kinds: over.kinds, edgeKinds: over.edgeKinds, traffic: over.traffic,
     ...play,
-  });
+  }), badges);
 }

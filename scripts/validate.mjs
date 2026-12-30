@@ -11,6 +11,7 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
+import { MORE_LABELS } from './more-badges.mjs';
 import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
 import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
@@ -21,7 +22,8 @@ const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
-export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE' };
+export const USUAL_BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE' };
+export const BADGES = { ...USUAL_BADGES, ...MORE_LABELS }; // the others are in more-badges.mjs, for the pages that use them
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
@@ -337,6 +339,11 @@ export function validate(authored, opts = {}) {
       ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
+    ok(st.linkBadges === undefined || obj(st.linkBadges), `${p}.linkBadges`, 'must be an object', 'map link ids to badge names, or omit it');
+    for (const [id, b] of Object.entries(st.linkBadges || {})) {
+      ok(s.links.some((l) => l.id === id), `${p}.linkBadges.${id}`, 'unknown link', 'use an id from links[]');
+      ok(Object.hasOwn(BADGES, b), `${p}.linkBadges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
+    }
     for (const [id, b] of Object.entries(st.badges || {})) {
       ok(ids.has(id), `${p}.badges.${id}`, 'unknown node', 'use an id from nodes[]');
       ok(present(id), `${p}.badges.${id}`, ...absent(id));

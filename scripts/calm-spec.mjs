@@ -53,11 +53,18 @@ const laidMap = (base, overlay) => {
 };
 const endOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref);
 
+// TASK-231: a pattern is never drawn; CALM's own tool makes an architecture from it, or checks one against it.
+const OTHER_FIX = {
+  flow: () => 'pass the architecture file, the one with nodes and relationships; to play this flow, list its file under flows in a second file next to the architecture',
+  decorator: () => 'pass the architecture file, the one with nodes and relationships; to show what this decorator says, list its file under decorators in a second file next to the architecture',
+  pattern: (file) => `a pattern is not drawn; make an architecture from it with "npx @finos/calm-cli generate -p ${file} -o my.architecture.json" (calm generate -p <pattern>) and pass that, or check an architecture you have with "npx @finos/calm-cli validate -p ${file} -a my.architecture.json" (calm validate -p <pattern> -a <architecture>)`,
+};
+
 // The file as a spec, or the error for a CALM document that is not an architecture.
 // at: { folder: where the file is, interfaces, overview: a file without a flow gets one step, for a detail page, chain: the pages above }.
 export function specFromCalm(json, file, { folder, chain = [], overview = false, interfaces } = {}) {
   const kind = calmKind(json);
-  if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: pass the architecture file, the one with nodes and relationships${kind === 'flow' ? '; to play this flow, list its file under flows in a second file next to the architecture' : ''}`);
+  if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: ${OTHER_FIX[kind]?.(file) ?? 'pass the architecture file, the one with nodes and relationships'}`);
   if (folder === undefined) return specOf(readCalm(json, file));
   const full = resolve(folder, file), found = [], flowFiles = flowsBeside(json, full, found), arch = readCalm(json, file, flowFiles, { interfaces });
   arch.notes.push(...found);

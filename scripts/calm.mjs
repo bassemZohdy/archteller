@@ -115,7 +115,7 @@ export function readCalm(json, file, flowFiles = [], opts = {}) {
   for (const x of flowFiles) notes.push(...schemaNotes(x.json, x.file), ...leftOutNotes(x.json, 'flow-document', x.file));
   const decisions = decisionsOf(relations, new Map(relations.map((r) => [r.raw, r])), ids, flowList.alloc, fail, closest);
   const info = [...adrsOf(json.adrs), ...controlsOf(json.controls)];
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info,
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info, relations: new Set(relations.map((r) => r.raw)), rawIds: new Map([...ids.part].map(([raw, id]) => [id, raw])),
     decisions, details: details.map(({ raw, ...d }) => ({ ...d, id: ids.part.get(raw) })) };
 }
 
@@ -328,7 +328,7 @@ function flowsOf(entries, relations, { ids, archFile, noteIn }) {
       const label = CONTAINMENT.includes(r.type) ? { container: ids.part.get(r.container), members: r.members.map((m) => ids.part.get(m)) } : { relId: t.rel };
       return { n: t.n, back: t.back, desc: t.desc, path: t.path, rel: t.rel, moves, label };
     });
-    return { id: allocFlow(flowIdOf(f['unique-id'])), name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own,
+    return { id: allocFlow(flowIdOf(f['unique-id'])), raw: f['unique-id'], name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own,
       info: mergeInfo(controlsOf(f.controls), text(f['requirement-url']) ? [{ title: 'Requirement', items: [clean(f['requirement-url'])] }] : []) };
   });
   return Object.assign(list, { alloc: (raw) => allocFlow(flowIdOf(raw)) }); // for the stories that follow the flows

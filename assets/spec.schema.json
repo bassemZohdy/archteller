@@ -15,9 +15,8 @@
     },
     "flows": {
       "type": "array",
-      "minItems": 1,
       "items": { "type": "string", "minLength": 1 },
-      "description": "TASK-196: with calm, the paths, from this file's folder, of CALM flow files (one flow each). The flows come after the flows of the architecture, in the order listed, and play like any flow of it. Without calm it has no effect."
+      "description": "TASK-196: with calm, the paths, from this file's folder, of CALM flow files (one flow each; at least one). Over a CALM timeline only an empty list is allowed: the flows of its moments are then not played. The flows come after the flows of the architecture, in the order listed, and play like any flow of it. Without calm it has no effect."
     },
     "parts": {
       "enum": ["all", "used"],
@@ -26,6 +25,12 @@
     "interfaces": {
       "enum": ["ports", "none", "all"],
       "description": "TASK-220: with calm, how much of the interfaces of the CALM file the page shows: ports (the default) the protocol and port, none nothing, all the host and the other fields too. Fields that may hold a secret never show."
+    },
+    "decorators": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "TASK-229: with calm, the paths, from this file's folder, of CALM decorator files about that architecture. The status of a deployment is a badge on the parts it applies to, the result of a control evaluation a badge on the control in the panel; any other decorator, and an evidence document, is named in the panel."
     },
     "info": {
       "$ref": "#/definitions/info",
@@ -688,6 +693,7 @@
             "minLength": 1,
             "description": "TASK-197.3: with calm naming a CALM timeline, the unique-id of the moment this step lays its title and caption over. Only a second file over a timeline reads it; in any other spec it has no effect."
           },
+          "flow": { "type": "string", "minLength": 1, "description": "TASK-227: beside moment, the unique-id of a flow that plays after that moment; the title and caption are then those of that step." },
           "transitions": {
             "type": "array",
             "minItems": 1,
@@ -835,6 +841,7 @@
               }
             }
           },
+          "linkBadges": { "type": "object", "description": "TASK-228: link id to badge name, such as { \"orders-stock\": \"new\" }: a badge on the line of the link in this step." },
           "badges": {
             "type": "object"
           },

@@ -426,11 +426,11 @@ test('TASK-197.2 a timeline with no wire in any moment is refused at $.moments',
   refused(() => load([V('v1', arch([part('a')], [])), V('v2', arch([part('a')], []))]), /^Invalid CALM file calm\.timeline\.json at \$\.moments: no relationship connects parts/);
 });
 
-test('TASK-197.2 a damaged architecture names its own file, the path in it, and the fix; a flow of it is never read', () => {
+test('TASK-197.2 a damaged architecture names its own file, the path in it, and the fix; so does a broken flow, which plays since TASK-227', () => {
   const bad = V('v2', { name: 'x', nodes: [part('a'), part('b')], relationships: [link('a', 'zz')], flows: [{ broken: true }] }, { path: 'broken.architecture.json' });
   refused(() => load([FIXTURES.arrival[0], bad]), /^Invalid CALM file broken\.architecture\.json at \$\.relationships\[0\]\.relationship-type\.connects\.destination\.node: unknown part "zz"/);
   const flowy = V('v2', { name: 'x', nodes: [part('a'), part('b')], relationships: [link('a', 'b')], flows: [{ 'unique-id': 'f', name: 'f', transitions: [{ 'relationship-unique-id': 'nope', 'sequence-number': 1 }] }] });
-  assert.doesNotThrow(() => load([FIXTURES.arrival[0], flowy]), 'a broken flow that is never played stops nothing');
+  refused(() => load([FIXTURES.arrival[0], flowy]), /^Invalid CALM file v2\.architecture\.json at \$\.flows\[0\]\.transitions\[0\]\.relationship-unique-id: unknown relationship "nope"/);
 });
 
 test('TASK-197.2 a moment that is a timeline, a flow or a pattern is refused by name, with the fix to build the timeline file itself', () => {
