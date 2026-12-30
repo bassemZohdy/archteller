@@ -91,7 +91,7 @@ test('TASK-186.1 a written layer that is not a whole number of 0 or more is stil
   for (const [bad, shown] of [['1', '"1"'], [-1, '-1'], [1.5, '1.5']]) {
     const s = plain();
     s.nodes[1].layer = bad;
-    assert.throws(() => validate(s), (e) => e.message === 'Invalid spec at $.nodes[1].layer: must be a non-negative integer. Fix: set the layout intent layer (column) as 0, 1, 2, ...', `layer ${shown}`);
+    assert.throws(() => validate(s), (e) => e.message === 'Invalid spec at $.nodes[1].layer: must be a whole number from 0 to 1000. Fix: set the layout intent layer (column) as 0, 1, 2, ...', `layer ${shown}`);
   }
 });
 

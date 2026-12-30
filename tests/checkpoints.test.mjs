@@ -12,6 +12,8 @@ const fails = (s) => { try { validate(s); return null; } catch (e) { return e.me
 test('a bad checkpoint fails with its path and a fix', () => {
   let s = spec(); s.steps[0].checkpoints[1].at = 'nope.start';
   assert.match(fails(s), /Invalid spec at \$\.steps\[0\]\.checkpoints\[1\]\.at: bad timing reference "nope\.start"\. Fix:/);
+  delete s.steps[0].checkpoints[1].at;
+  assert.match(fails(s), /checkpoints\[1\]\.at: has no time\. Fix: use seconds/);
   s = spec(); s.steps[0].checkpoints[0].label = '';
   assert.match(fails(s), /checkpoints\[0\]\.label/);
   s = spec(); s.steps[0].checkpoints = Array.from({ length: 7 }, (_, i) => ({ label: 'c' + i, at: i }));

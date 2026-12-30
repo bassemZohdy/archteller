@@ -62,6 +62,13 @@ test('TASK-223 a second file passes its interfaces on to the page inside a part'
   assert.equal(readFileSync(join(dir, 'out/details/b/index.html'), 'utf8').includes('port 81'), false);
 });
 
+test('TASK-239 a detailed architecture that is no path at all is a warning too, not a crash', () => {
+  for (const value of [{}, 7, null, ' ']) {
+    const dir = files({ 'a.json': outer(value) }), said = notesOf(parseSpec(join(dir, 'a.json')));
+    assert.ok(said.some((p) => /^the detailed architecture of "B" is not opened: must be a non-blank text/.test(p)), `${JSON.stringify(value)}: ${JSON.stringify(said)}`);
+  }
+});
+
 test('TASK-223 what cannot be opened is a warning that says why, and the picture is built without the link', () => {
   const cases = { 'https://hub.example/b.json': /is an address or a drive/, 'none.json': /"none\.json" does not exist/, 'bad.json': /is not valid JSON/, 'a.json': /is this architecture/,
     'flow.json': /is a CALM flow document/, 'plain.json': /no relationship that connects parts/, 'wrong.json': /unknown part "nope".*at \$\.relationships\[0\]/ };

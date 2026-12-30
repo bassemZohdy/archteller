@@ -182,3 +182,12 @@ test('spec text that contains a template placeholder stays text: the page still 
   assert.equal(data.steps[0].caption, s.steps[0].caption);
   assert.equal(html.split('window.__storyboard =').length, 2, 'the runtime is in the page once');
 });
+
+test('TASK-239 a huge size, gap or column is refused, not built until the memory is gone, and nothing starts before zero', () => {
+  const read = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
+  const bad = (name, change, re) => { const s = read(name); change(s); assert.throws(() => validate(s), re); };
+  bad('01-monolith-to-services', (s) => { s.nodes[0].size[1] = 1e9; }, /nodes\[0\]\.size: must be \[width, height\], each above 0 and at most 4000/);
+  bad('01-monolith-to-services', (s) => { s.nodes[0].gap = 1e9; }, /nodes\[0\]\.gap: must be a positive number of at most 4000/);
+  bad('01-monolith-to-services', (s) => { s.nodes[0].layer = 1e9; }, /nodes\[0\]\.layer: must be a whole number from 0 to 1000/);
+  bad('01-monolith-to-services', (s) => { s.steps[0].journeys[0].at = -1; }, /journeys\[0\]\.at: bad timing reference "-1"/);
+});

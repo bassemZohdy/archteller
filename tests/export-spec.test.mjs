@@ -61,3 +61,10 @@ test('TASK-237 --spec on a spec is refused before anything is written', () => {
   assert.match(r.stderr, /--spec is for a CALM file/);
   assert.ok(!existsSync(out));
 });
+
+test('TASK-239 a failed export leaves no copy of the spec', () => {
+  const out = join(tmp(), 'new'), r = exp('examples/47-calm-sequence/spec.json', out, '--spec', '--story', 'nobody');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /unknown story "nobody"/);
+  assert.ok(!existsSync(join(out, 'spec.json')));
+});

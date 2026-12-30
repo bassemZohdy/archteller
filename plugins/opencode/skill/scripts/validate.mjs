@@ -203,10 +203,10 @@ export function validate(authored, opts = {}) {
     if (n.sections) { n.sub ??= []; if (n.size === undefined && Array.isArray(n.sub)) n.size = autoSize(n); } // size follows the text unless given
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
-    ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
-    ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
+    ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0 && (v <= 4000 || s.diagram === 'timeline')), `${p}.size`, 'must be [width, height], each above 0 and at most 4000', 'give a [w,h] size hint in pixels');
+    ok(Number.isInteger(n.layer) && n.layer >= 0 && n.layer <= 1000, `${p}.layer`, 'must be a whole number from 0 to 1000', 'set the layout intent layer (column) as 0, 1, 2, ...');
     ok(n.order === undefined || Number.isFinite(n.order), `${p}.order`, 'must be a number', 'use a number that sorts the card within its layer, or omit it');
-    ok(n.gap === undefined || (Number.isFinite(n.gap) && n.gap > 0), `${p}.gap`, 'must be a positive number', 'use a row gap in pixels, or omit it');
+    ok(n.gap === undefined || (Number.isFinite(n.gap) && n.gap > 0 && n.gap <= 4000), `${p}.gap`, 'must be a positive number of at most 4000', 'use a row gap in pixels, or omit it');
     ok(n.ports === undefined || Array.isArray(n.ports), `${p}.ports`, 'must be an array of "SIDE:name" strings', 'list ports like ["W:in", "E:out"] or omit them');
     n.ports ??= []; // ports are optional: a layered spec that names none gets bundled wires at build time
     ok(n.ports.every((v) => typeof v === 'string' && /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
@@ -312,7 +312,7 @@ export function validate(authored, opts = {}) {
       }
       j.hops = resolveJourney(j, q, i + 1, present);
       const m = typeof j.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(j.at);
-      ok(Number.isFinite(j.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${j.at}"`,
+      ok((Number.isFinite(j.at) && j.at >= 0) || (m && jids.has(m[1])), `${q}.at`, j.at === undefined ? 'has no time' : `bad timing reference "${j.at}"`,
         'use seconds or an earlier journey id plus .start/.turn/.end');
       jids.add(j.id);
       ok(j.offset === undefined || Number.isFinite(j.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
@@ -326,7 +326,7 @@ export function validate(authored, opts = {}) {
       ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
       ok(Number.isFinite(c.dur) && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
-      ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
+      ok((Number.isFinite(c.at) && c.at >= 0) || (m && jids.has(m[1])), `${q}.at`, c.at === undefined ? 'has no time' : `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     ok(st.focus === undefined || typeof st.focus === 'boolean', `${p}.focus`, 'must be true or false', 'use focus: true to dim what no journey of the step touches, or omit it');
     // Checkpoints: named, seekable moments in a step (the page shows them under the scrub bar and highlights the one playing).
@@ -337,7 +337,7 @@ export function validate(authored, opts = {}) {
       ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
       ok(c.optional === undefined || typeof c.optional === 'boolean', `${q}.optional`, 'must be true or false', 'use optional: true for a moment that happens only sometimes, or omit it');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
-      ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
+      ok((Number.isFinite(c.at) && c.at >= 0) || (m && jids.has(m[1])), `${q}.at`, c.at === undefined ? 'has no time' : `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
     ok(st.linkBadges === undefined || isObj(st.linkBadges), `${p}.linkBadges`, 'must be an object', 'map link ids to badge names, or omit it');

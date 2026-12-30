@@ -45,7 +45,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
 | `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
 | `size` | `[width, height]` **hint only** (still no position) |
-| `layer` | non-negative integer: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card (TASK-186.1). A layer you write is kept |
+| `layer` | whole number from 0 to 1000: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card (TASK-186.1). A layer you write is kept |
 | `order` | model order within a layer; lower first |
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
