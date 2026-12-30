@@ -89,7 +89,6 @@ const ROUTES = [
   ['Request: Orders → Payments (yes) → Ledger', 'Ledger: <img src=x> now'],
   [],
 ];
-const plain = (r) => r.replace(/ → /g, ' to ');
 
 
 const PY = `

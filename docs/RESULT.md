@@ -55,8 +55,8 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1992 (1998 in 0.1.13) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8780 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1991 (1998 in 0.1.13) |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8787 |
 | `SKILL.md` | ≤ 150 lines | 63 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (27, 40, 46, 49, 50, 52, 53); the stories of 44, 45, 47 and 51 are short on purpose |
@@ -91,7 +91,7 @@ The default comparison remains focused on diagram parts. Use `diff --full --json
 
 - A rebuild that changes the HTML now clears the prior verification verdict. Tests also compare each committed page against a fresh build so keyboard tests cannot silently exercise older code.
 - Browser checks exercised keyboard focus, folded groups, step descriptions, pause, restart and the offline page. The accessibility assertions inspect the DOM and keyboard behavior. A manual screen-reader session remains separate.
-- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. See TASK-091 in the repository backlog. No transitive major versions were forced.
+- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. TASK-091 has since brought it to zero (see the changelog). No transitive major versions were forced.
 
 ## History
 

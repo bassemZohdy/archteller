@@ -270,7 +270,6 @@ test('TASK-182.1 validate CLI: the summary counts the steps of every story', () 
 });
 
 // TASK-182.1 boundaries: placement gives a boundary rows of its own, so no card outside it is drawn in its box.
-const LETTERS = { a: 'x', b: 'x', c: 'x', d: 'x', e: 'x', f: 'x', g: 'x', h: 'x', o: 'x', p: 'x' };
 // cards: id -> group id or null; groups: [{id, title, parent?}]; layers: id -> written layer; links: [from, to] pairs.
 const boxed = ({ cards, groups = [], layers = {}, links, stories }) => ({
   version: 1, title: 'Boxes', kinds: { svc: { color: '#38bdf8' } }, edgeKinds: { wire: { color: '#64748b' } },
@@ -287,7 +286,6 @@ const boxesHold = (spec) => {
   for (const g of data.groups) for (const n of data.nodes) if (!g.members.includes(n.id)) assert.ok(!hit(n, g), `card ${n.id} is inside the box of ${g.id}`);
   return data;
 };
-const pick = (ids, ...more) => ids.concat(more);
 
 test('TASK-182.1 boundaries: one boundary around two cards; the cards outside it keep out of its rows', () => {
   boxesHold(boxed({ cards: { a: 'G', b: 'G', c: null, d: null }, groups: [{ id: 'G', title: 'Group' }],

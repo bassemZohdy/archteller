@@ -91,7 +91,7 @@ test('TASK-182.4 --story writes only that story, into its own folder', () => {
 });
 
 test('TASK-182.4 a shorter story removes only its own leftover step files; other files and folders stay', () => {
-  const { dir, file, out } = exportTo(fourStories());
+  const { file, out } = exportTo(fourStories());
   const fails = join(out, 'fails');
   writeFileSync(join(fails, 'step-9.svg'), '<svg/>');
   writeFileSync(join(fails, 'step-9.png'), 'png');

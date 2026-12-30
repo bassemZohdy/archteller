@@ -2,7 +2,7 @@
 
 - Status: accepted, 2026-12-30, by the maintainer
 - Narrows: the rule in `HANDOFF.md` to never copy a FINOS file into this repository
-- Task: TASK-230 in `TODO.md`; plan in [`docs/plans/TASK-216-calm-coverage.md`](../plans/TASK-216-calm-coverage.md)
+- Task: TASK-230, built 2026-12-30; plan in [`docs/plans/TASK-216-calm-coverage.md`](../plans/TASK-216-calm-coverage.md)
 
 ## Context
 
@@ -16,7 +16,7 @@ These files are copied, as data, into one folder of their own, `assets/finos/`:
 - FINOS's Apache-2.0 `LICENSE` and its `NOTICE` ("This product includes software developed at the Fintech Open Source Foundation (https://www.finos.org/)"), next to them;
 - a `SOURCE.md` that names, for each file, the repository, the path, the tag or commit it came from and its version, and every change we made (Apache-2.0 asks that a changed file says so).
 
-The npm packages and the plugin copies carry the folder with its `LICENSE` and `NOTICE`, and `README.md` names it. The rule in `HANDOFF.md` becomes: never copy a FINOS file, except into `assets/finos/` by this ADR.
+Both npm packages carry the folder with its `LICENSE` and `NOTICE`, and `README.md` names it. The Claude plugin holds only Markdown and draws nothing itself, so it does not carry the folder. The rule in `HANDOFF.md` becomes: never copy a FINOS file, except into `assets/finos/` by this ADR.
 
 ## Consequences
 

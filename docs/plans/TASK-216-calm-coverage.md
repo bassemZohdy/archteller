@@ -1,6 +1,6 @@
 # TASK-216: full coverage of CALM 1.4
 
-Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; built the same day (TASK-216 to TASK-235, see `[Unreleased]` in the changelog). The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks are in `TODO.md` and are taken one at a time.
+Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; built the same day (TASK-216 to TASK-235, see `[Unreleased]` in the changelog). The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks were taken one at a time; what each one brought is in the changelog.
 
 ## The schema
 
@@ -36,7 +36,7 @@ ArchTeller is MIT; FINOS's repositories are Apache-2.0 (the `shared` package of 
 
 Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM's metadata, ADR 0001), **second file** (presentation, laid over the CALM file).
 
-| CALM feature | Today | Way | Task |
+| CALM feature | Before this plan | Way | Task |
 |---|---|---|---|
 | node `unique-id`, `name`, `node-type`, `description` | drawn | CALM | done |
 | `composed-of`, `deployed-in` | drawn as boundaries | CALM | done |

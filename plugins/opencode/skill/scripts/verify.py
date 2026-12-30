@@ -11,7 +11,7 @@ controls_playing, pause, visible (each as on a page with steps), loop (report on
 gate (failed as "stories") holds when each step draws exactly the links the story uses, dims the cards it does not use, and the
 menu, the step buttons and the list agree with DATA.stories. Pages with steps keep their fields as they were.
 """
-import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 import numpy as np
@@ -171,7 +171,6 @@ def follow_check(pg, durs=()):
             break
     out['followed_to'] = moved
     out['follows'] = bool(moved)
-    top = pg.evaluate("() => document.getElementById('stage').scrollTop")
     pg.mouse.move(640, 360)
     pg.mouse.wheel(0, 300)
     pg.wait_for_timeout(400)

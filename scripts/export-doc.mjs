@@ -111,7 +111,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
   });
 
   // packets and chips, laid over the frames on the step's own clock
-  const nodes = new Map(data.nodes.map((n) => [n.id, n])), edges = new Map(data.edges.map((e) => [e.id, e]));
+  const nodes = new Map(data.nodes.map((n) => [n.id, n]));
   const over = [];
   let pk = 0, ck = 0;
   lines.forEach((tl, i) => {
@@ -119,7 +119,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
     const closed = shownFolds(data.groups || [], a0 + i + 1, new Set((data.groups || []).filter((g) => (g.closed || []).includes(a0 + i + 1)).map((g) => g.id))), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
     for (const hop of tl.hops) {
       const base = drawn.get(hop.edge); if (!base) continue;
-      const ed = edges.get(hop.edge), pts = hop.dir === 1 ? base : [...base].reverse(), traffic = data.traffic[hop.kind];
+      const pts = hop.dir === 1 ? base : [...base].reverse(), traffic = data.traffic[hop.kind];
       const t0 = start[i] + hop.start, t1 = t0 + hop.dur, top = hop.optional ? .6 : 1, name = `p${pk++}`;
       const end = hop.fizzle ? 72 : 100;
       const a = pct(t0), a2 = pct(t0 + .04), b = pct(t1), b2 = pct(t1 + .06);

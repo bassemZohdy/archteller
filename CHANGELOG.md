@@ -42,6 +42,7 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 
 ### Internal
 
+- **TASK-236** — Clean-up after the CALM work: unused variables and imports left the scripts and the tests, and the README, the handoff, the plan, the references and the test guide say what is true now. The steps of a release are in `HANDOFF.md` only.
 - **TASK-216** — CI runs FINOS's `calm validate` on every CALM file under `examples/`.
 
 ## [0.1.13] - 2026-12-29

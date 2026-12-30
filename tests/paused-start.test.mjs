@@ -3,7 +3,6 @@
 // target. The clock stays at 0 and Play runs the step from 0 without replaying the opening. An explicit t in the URL keeps
 // that exact frame, fades and zoom included.
 import test from 'node:test';
-import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
