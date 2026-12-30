@@ -3,15 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const build = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-chip-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-chip-'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec));
   return spawnSync(process.execPath, [BUILD, file, join(dir, 'out')], { encoding: 'utf8' });
 };

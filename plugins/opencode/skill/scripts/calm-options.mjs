@@ -1,7 +1,7 @@
 // TASK-224: a decision of a CALM architecture (a relationship of type options) as a story: one step for each option, in which its wires play,
 // and the parts that belong only to the other options are ghosted. calm.mjs reads the decisions; calm-spec.mjs and calm-second.mjs play them.
 import { journeysOf } from './calm-spec.mjs';
-import { flat, isObj, text } from './calm-info.mjs';
+import { flat, isObj, text } from './values.mjs';
 
 // The options of one decision, checked: { path, desc, nodes: raw ids, rels: raw ids, info }. endOf refuses a part that does not exist.
 // A list of plain texts (older files) says nothing that can be drawn: null, with a note.

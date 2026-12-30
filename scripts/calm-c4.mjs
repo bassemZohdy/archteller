@@ -6,10 +6,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { allocator } from './calm.mjs';
-import { clean, isObj, text } from './calm-info.mjs';
+import { clean } from './calm-info.mjs';
 import { pathProblem } from './calm-files.mjs';
 import { fail, runsOf, stepOf } from './calm-spec.mjs';
 import { DEFAULT_MAPPING, defaultMapping } from './finos.mjs';
+import { isObj, text } from './values.mjs';
 
 const LEVELS = ['software-system', 'container', 'component'];
 const KINDS = ['person', ...LEVELS, 'deployment-node', 'enterprise-boundary', 'hidden'];
@@ -50,7 +51,7 @@ function merged(list, bad) {
     if (!isObj(map)) bad(m.name, '$.node-types', 'must be an object', 'map each node type to a C4 kind');
     for (const [type, v] of Object.entries(map)) {
       const kind = isObj(v) ? v.kind : v, external = isObj(v) && v.external === true;
-      if (!KINDS.includes(kind)) bad(m.name, `$.node-types.${type}`, `unknown C4 kind "${clean(String(kind))}"`, `use one of ${KINDS.join(', ')}`);
+      if (!KINDS.includes(kind)) bad(m.name, `$.node-types.${type}`, kind === undefined ? 'names no C4 kind' : `unknown C4 kind "${clean(String(kind))}"`, `use one of ${KINDS.join(', ')}`);
       if (external && !Object.hasOwn(LABEL, kind)) bad(m.name, `$.node-types.${type}`, `a ${kind} cannot be external`, `use external only with ${Object.keys(LABEL).join(', ')}`);
       types.set(type, { kind, external });
     }

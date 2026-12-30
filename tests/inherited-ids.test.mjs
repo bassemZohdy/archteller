@@ -3,13 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 
 // Two cards with inherited names, one ordinary card that the first step marks as changed.
@@ -61,7 +59,7 @@ with sync_playwright() as p:
 `;
 
 test('TASK-189 a card named constructor or toString takes no badge of another card', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-ids-'));
+  const dir = tempDir('asb-ids-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec()));
   execFileSync(process.execPath, [BUILD, join(dir, 'spec.json'), dir]);
   const out = runPython(t, { modules: ['playwright'], source: PY, args: [join(dir, 'index.html')] });

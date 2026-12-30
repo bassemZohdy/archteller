@@ -5,9 +5,10 @@
 //                         as an ordinary Markdown image; prefers-reduced-motion and viewers that ignore CSS animation get
 //                         the still (the finished picture, with its caption)
 // Every piece of text is drawn inside the viewBox, wrapped to the picture's width, so nothing is clipped in a document.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bakeSpec, esc, read, renderStep, storyIndex, storyOf, symbols } from './export.mjs';
+import { makeDir } from './main.mjs';
 import { textWidth } from './metrics.mjs';
 import { stepTimeline } from './timing.mjs';
 import { drawnPaths, hiddenIds, shownFolds } from './closed.mjs';
@@ -58,7 +59,7 @@ function still(data, i, theme, icons) {
   return { w, h: h + b.height, x, y, body, band: b, bandMarkup: `<rect x="${x}" y="${y + h}" width="${w}" height="${b.height}" fill="${vars['--bg']}"/><g transform="translate(${x} ${y + h})">${b.markup}</g>`, h0: h, title: `${data.title}` };
 }
 
-export function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
+function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
   const s = still(data, step, theme, icons);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" width="${s.w}" height="${s.h}" role="img">${s.body}${s.bandMarkup}</svg>\n`;
 }
@@ -158,7 +159,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
 // ---- markdown summary --------------------------------------------------------------------------------------------
 const md = (s) => String(s).replace(/([\\`*_{}\[\]<>#|])/g, '\\$1');
 // The text list of the steps in [a0, a1), numbered from 1 (with stories, TASK-182.4, the title names the story).
-export function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
+function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
   const story = storyOf(data, a0), title = [data.title, story?.title].filter(Boolean).join(' – ');
   const out = [`# ${md(title)}`, '', `![${md(title)}](${files.still})`, ''];
   if (files.animated) out.push(`Animated: [${files.animated}](${files.animated}) (plays as an image; reduced motion shows the still).`, '');
@@ -180,7 +181,7 @@ export function exportDocument(specPath, outDir, { theme = 'light', animated = f
   if (k === null && story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
   const range = k === null ? [0, data.steps.length] : [data.stories[k].start, data.stories[k].start + data.stories[k].count];
   const dest = k !== null && story !== null ? join(outDir, data.stories[k].id) : outDir;
-  mkdirSync(dest, { recursive: true });
+  makeDir(dest);
   const files = { still: 'diagram.svg', ...(animated ? { animated: 'diagram-animated.svg' } : {}) };
   writeFileSync(join(dest, files.still), renderStill(data, theme, icons, range[1] - 1));
   if (animated) writeFileSync(join(dest, files.animated), renderAnimated(data, theme, icons, range));

@@ -3,12 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const read = (f) => readFileSync(join(root, f), 'utf8');
 const lines = (src) => src.split(/\r?\n/);
@@ -16,7 +14,7 @@ const INLINED = ['shapes.mjs', 'markers.mjs', 'closed.mjs', 'runtime.js', 'route
 const FEATURES = [...read('scripts/build.mjs').match(/const FEATURE_FILES = \{([^}]*)\}/)[1].matchAll(/'([^']+\.(?:js|mjs))'/g)].map((m) => m[1]);
 const example = (name) => JSON.parse(read(`examples/${name}/spec.json`));
 const buildPage = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-strip-'));
+  const dir = tempDir('asb-strip-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec));
   execFileSync(process.execPath, [BUILD, join(dir, 'spec.json'), dir]);
   return readFileSync(join(dir, 'index.html'), 'utf8');

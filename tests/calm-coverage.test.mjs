@@ -3,14 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import Ajv from 'ajv/dist/2020.js';
 import { FIELDS, leftOutNotes } from '../scripts/calm-fields.mjs';
 import { RELEASES } from '../scripts/calm-info.mjs';
 import { calmKind } from '../scripts/calm.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const pack = join(root, 'node_modules/@finos/calm-schema');
 const schema = Object.fromEntries(readdirSync(join(pack, 'schema')).map((f) => [f, readJson(join(pack, 'schema', f))]));

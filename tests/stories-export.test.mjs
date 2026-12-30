@@ -6,14 +6,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
 import { findPython, runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
 const BUILD = join(root, 'scripts/build.mjs');
 const GIF = join(root, 'scripts/gif.py');
@@ -55,7 +53,7 @@ const fourStories = () => ({
   ],
 });
 const writeSpec = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-182-4-'));
+  const dir = tempDir('asb-182-4-');
   const file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec));
   return { dir, file };
@@ -125,7 +123,7 @@ test('TASK-182.4 an unknown story, a missing value and --story on steps are usag
   assert.equal(existsSync(missing.out), false);
 
   const steps = join(root, 'examples/01-monolith-to-services/spec.json');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-182-4-steps-'));
+  const dir = tempDir('asb-182-4-steps-');
   const out = join(dir, 'out');
   const onSteps = run([exporter, steps, out, '--story', 'normal']);
   assert.equal(onSteps.status, 2);
@@ -231,7 +229,7 @@ with sync_playwright() as p:
 
 test('TASK-182.4 the steps and document exports of three examples are byte-identical to the export before this change', () => {
   const ex = (name) => join(root, 'examples', name, 'spec.json');
-  const out = mkdtempSync(join(tmpdir(), 'asb-182-4-bytes-'));
+  const out = tempDir('asb-182-4-bytes-');
   const exp = (name, args, sub) => {
     const dest = join(out, sub);
     assert.equal(run([exporter, ex(name), dest, ...args]).status, 0);

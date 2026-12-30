@@ -2,14 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { MARKERS, MARKER_NAMES } from '../scripts/markers.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const names = Object.keys(MARKERS);
 const sheet = () => {
   const nodes = [], links = [], edgeKinds = {};
@@ -36,7 +34,7 @@ test('the validator names an unknown marker with the choices', () => {
   assert.throws(() => validate(s), /\$\.edgeKinds\.arrow\.end: unknown marker "star"\. Fix: use one of arrow/);
 });
 test('the page and the SVG export both define a marker for every end', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-mk-')); writeFileSync(join(dir, 's.json'), JSON.stringify(sheet()));
+  const dir = tempDir('asb-mk-'); writeFileSync(join(dir, 's.json'), JSON.stringify(sheet()));
   execFileSync('node', [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir]);
   const html = readFileSync(join(dir, 'index.html'), 'utf8');
   assert.match(html, /markerMarkup\(`m-\$\{k\}-\$\{which\}`/, 'the page draws markers from the shared table');
@@ -47,7 +45,7 @@ test('the page and the SVG export both define a marker for every end', () => {
   assert.ok(svg.includes('orient="auto-start-reverse"'));
 });
 test('the default end is the arrow, so a spec without end or start looks as before', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-mk-'));
+  const dir = tempDir('asb-mk-');
   execFileSync('node', [join(root, 'scripts/export.mjs'), join(root, 'examples/01-monolith-to-services/spec.json'), dir]);
   const svg = readFileSync(join(dir, 'step-1.svg'), 'utf8');
   assert.match(svg, /marker-end="url\(#m-front-end\)"/); assert.doesNotMatch(svg, /marker-start/);

@@ -4,12 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 /** Runs `npm pack --dry-run --json` in `cwd` and returns the packed file paths. */
@@ -47,7 +45,7 @@ test('TASK-179 npm pack leaves Python bytecode out of both packages', (t) => {
     { name: 'opencode-archteller', pkgPath: join(root, 'plugins', 'opencode', 'package.json'), shipped: join('skill', 'scripts') },
   ];
   for (const c of cases) {
-    const dir = mkdtempSync(join(tmpdir(), 'pack-task179-'));
+    const dir = tempDir('pack-task179-');
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     copyFileSync(c.pkgPath, join(dir, 'package.json'));
     const cache = join(dir, c.shipped, '__pycache__');

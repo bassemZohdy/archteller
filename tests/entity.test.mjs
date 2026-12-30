@@ -2,17 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = () => JSON.parse(readFileSync(join(root, 'examples/11-shop-data-model/spec.json'), 'utf8'));
 const bad = (change, pattern) => { const s = spec(); change(s); assert.throws(() => validate(s), pattern); };
-const built = (s) => { const dir = mkdtempSync(join(tmpdir(), 'asb-er-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+const built = (s) => { const dir = tempDir('asb-er-'); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
   execFileSync('node', [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir]); return bakedData(readFileSync(join(dir, 'index.html'), 'utf8')); };
 
 test('fields become a ruled block under the entity name and the box follows the text', () => {

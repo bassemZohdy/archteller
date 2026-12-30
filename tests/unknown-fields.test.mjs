@@ -2,15 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { closest } from '../scripts/unknown-fields.mjs';
 import { TEMPLATES } from '../scripts/types.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'bin/archteller.mjs');
 const spec = (n = '01-monolith-to-services') => JSON.parse(readFileSync(join(root, 'examples', n, 'spec.json'), 'utf8'));
 const unknown = (s) => validate(s).filter((w) => /^unknown field/.test(w.problem));
@@ -139,7 +137,7 @@ test('a spec edited after one validation is read again on the next', () => {
 });
 test('validate --strict exits 1 and names the misspelled field; without --strict it passes', () => {
   const s = spec(); typo(s.links[0], 'form_step', 'from_step');
-  const dir = mkdtempSync(join(tmpdir(), 'unknown-fields-'));
+  const dir = tempDir('unknown-fields-');
   const file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(s));
   const strict = spawnSync(process.execPath, [bin, 'validate', file, '--strict'], { encoding: 'utf8' });
@@ -151,7 +149,7 @@ test('validate --strict exits 1 and names the misspelled field; without --strict
   assert.match(plain.stdout, /form_step/);
 });
 test('the starter spec of every diagram type validates with no warning', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'starter-'));
+  const dir = tempDir('starter-');
   for (const name of Object.keys(TEMPLATES)) {
     const file = join(dir, `${name}.json`);
     const made = spawnSync(process.execPath, [bin, 'init', name, file], { encoding: 'utf8' });

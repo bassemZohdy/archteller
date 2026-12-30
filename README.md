@@ -38,6 +38,8 @@ Every page has step dots, Back/Play/Next, a speed control, a loop switch, a capt
 
 ## Quick start
 
+In a clone of this repository, with Node 22 or later (without a clone: [Use it from npm](#use-it-from-npm)):
+
 ```bash
 npm install                                   # elkjs is used at build time only; it is not in the page
 node scripts/validate.mjs examples/01-monolith-to-services/spec.json
@@ -57,7 +59,13 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards with the icons and colours of FINOS's CALM Hub, its containers boundaries, and each of its flows and decisions a story; the build places everything. A file without a flow or decision is refused, because there is nothing to play; flow documents beside the file that name it are found and played. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own). Descriptions label the wires. Ports, controls, decision records, owners and other documented facts stand in panels beside the picture, and the detailed architecture of a part opens as a page of its own. Hosts stay hidden unless you ask for them, and the build lists what reaches the page. FINOS's [`calm` skill](https://calm.finos.org/) writes CALM files; ArchTeller draws them. Details: [`references/calm.md`](references/calm.md).
+Its parts become cards with the icons and colours of FINOS's CALM Hub, its containers boundaries, and each of its flows and decisions a story; the build places everything. A file without a flow or decision is refused, because there is nothing to play; flow documents beside the file that name it are found and played.
+
+For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own).
+
+Descriptions label the wires. Ports, controls, decision records, owners and other documented facts stand in panels beside the picture, and the detailed architecture of a part opens as a page of its own. Hosts stay hidden unless you ask for them, and the build lists what reaches the page.
+
+FINOS's [`calm` skill](https://calm.finos.org/) writes CALM files; ArchTeller draws them. Details: [`references/calm.md`](references/calm.md).
 
 Three more settings of the second file: `"diagram": "sequence"` draws the flows as sequence diagrams, `"c4": true` draws the architecture as C4 levels, and `"decorators"` lists CALM decorators whose deployment status or control results the page shows. [`51-calm-clinic`](examples/51-calm-clinic) shows most of what a CALM file can say.
 
@@ -77,10 +85,10 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
 | [`examples/05-refund-process-flow`](examples/05-refund-process-flow) | A process flow with decisions and labelled branches: manual review gains an automatic path | 8 nodes, 4 steps |
 | [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
-| [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 6 nodes, 3 steps |
+| [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 5 nodes, 3 steps |
 | [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
 | [`examples/40-chat-agent`](examples/40-chat-agent) | Two scenarios in one OpenShift cluster: a cluster box around two namespace boxes, named checkpoints (Model → Tools if needed → Save → Reply), an optional parallel trace and dimmed unused paths | 9 nodes, 8 links, 2 steps |
-| [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a self-loop, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
+| [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a self-loop, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 12 links, 3 steps |
 | [`examples/41-agent-c4-levels`](examples/41-agent-c4-levels) | A support agent on three C4 levels: a closed system box opens into containers, then a zoom into the orchestrator shows its loop | 12 nodes, 4 steps |
 | [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
 | [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
@@ -100,7 +108,7 @@ Each example shows something no other does, and together they use nearly every f
 |---|---|---|
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, two phases, a self-message, and activation bars: a failed email is retried | 4 participants, 10 messages, 3 steps |
-| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
+| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages, 3 steps |
 | [`examples/47-calm-sequence`](examples/47-calm-sequence) | Two **CALM flows** drawn as sequences on one page; each flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 15 messages, 7 steps |
 
 ### Timeline
@@ -123,7 +131,7 @@ Each example shows something no other does, and together they use nearly every f
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
-| [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 5 classes, 3 steps |
+| [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 6 classes, 3 steps |
 | [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with an interface, an enum and a cycle of associations whose return links loop round the outside | 8 classes, 3 steps |
 
 ### Swimlane
@@ -138,7 +146,7 @@ Each example shows something no other does, and together they use nearly every f
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes | 6 boxes, 7 components, 3 steps |
-| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components |
+| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components, 3 steps |
 
 ### Tree and mind map
 
@@ -146,7 +154,7 @@ Each example shows something no other does, and together they use nearly every f
 |---|---|---|
 | [`examples/15-product-areas`](examples/15-product-areas) | A tree: a product breaks into three areas, their features and then details, one level per step | 16 topics, 3 steps |
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
-| [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
+| [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep: an org chart | 14 roles, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one. For the 3D view open `48-cloud-move`, `04-smart-city-agent`, `14-deployment-regions` or `46-calm-history`; for CALM, `45`, `46`, `47` and `51` to `53`.
 
@@ -182,6 +190,7 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | Home, End | first, last step (of the chosen story) |
 | Space | play or pause |
 | `r` | the route of the step in words |
+| `d` | what the page says about the whole system (a page that has it, such as one from a CALM file) |
 | `l` | loop on or off |
 | `v` | voice on or off (a page with the `voice` feature) |
 | `3` | 3D or flat diagram (a page with the `3d` feature) |
@@ -208,6 +217,7 @@ A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a s
 | `?card=ID` | opens a card's panel, at the first step that uses the card or at the one `step` and `story` name |
 | `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
 | `?theme=light`, `?theme=dark` | fixes the theme |
+| `?loop=0` | plays once, without the loop |
 | `?fit` | opens the scaled overview of a large picture |
 | `?spread` | opens with the parts spread apart |
 | `?view=2d` | opens the flat diagram of a page that has the 3D one |
@@ -249,7 +259,7 @@ npx archteller@0.1.13 verify spec.json out/ --shots shots/   # optional: Python 
 npx archteller@0.1.13 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--spec] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
-For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCHTELLER_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
+For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. The other commands exit 0 on success, 1 on a problem in the spec or a failed gate, and 2 on wrong usage or a missing tool. `verify` and `export --png` use `python3` (or the interpreter named in `ARCHTELLER_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
 
 ## Upgrade from arch-storyboard
 
@@ -285,7 +295,7 @@ Use `--json` with either mode to read `different` and `changes` in CI. Invalid i
 /plugin install archteller --marketplace bassemZohdy/archteller
 ```
 
-The plugin lives in `skills/archteller/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx archteller@0.1.13` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 22 or later; the HTML it builds works offline.
+The plugin lives in `skills/archteller/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` and the reference docs. It runs the ArchTeller you installed and never downloads one, so install that once, with Node 22 or later: `npm install --global archteller`, or `npm install --save-dev archteller` in a project. [Its README](skills/archteller/README.md) says what it runs, and names the optional tools.
 
 ## Provider packages
 

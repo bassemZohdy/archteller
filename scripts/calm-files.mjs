@@ -4,7 +4,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { calmKind, OTHER_DOCUMENTS, readCalm } from './calm.mjs';
-import { clean, text } from './calm-info.mjs';
+import { clean } from './calm-info.mjs';
+import { text } from './values.mjs';
 
 // The problem with a path a CALM document names (not blank, not an address or a drive, not absolute, no backslash): [problem, fix], or null.
 export function pathProblem(value, what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
@@ -55,10 +56,11 @@ const DEPTH = 4; // pages below the first one
 export function openDetails(arch, full, chain, opts) {
   const pages = [];
   for (const d of arch.details) {
-    const path = resolve(dirname(full), d.value), up = [...chain, full];
+    const up = [...chain, full];
     const skip = (why, fix) => arch.notes.push({ path: d.path, problem: `the detailed architecture of "${d.name}" is not opened: ${why} (in ${arch.file})`, fix });
     const bad = pathProblem(d.value);
     if (bad) { skip(clean(bad[0]), 'none needed; to open it from the card, save the file beside this one and write its path'); continue; }
+    const path = resolve(dirname(full), d.value);
     if (up.includes(path)) { skip(`"${d.value}" is ${path === full ? 'this architecture' : 'a page above this one'}`, 'name an architecture of the inside of the part'); continue; }
     if (up.length > DEPTH) { skip(`it is more than ${DEPTH} pages below the first one`, 'none needed; build that architecture on its own'); continue; }
     if (!isFile(path)) { skip(`the file "${d.value}" does not exist`, 'write its path from the folder of the architecture'); continue; }

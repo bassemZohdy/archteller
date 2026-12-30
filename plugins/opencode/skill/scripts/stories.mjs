@@ -3,12 +3,12 @@
 // of every story into one list, with the range of each story, which the rest of the code reads. Nothing here changes a step
 // the author wrote; the copies it makes are the ones validate and build read.
 import { carryFailed } from './badges.mjs';
+import { CALM, isObj } from './values.mjs';
 
 const TYPES = ['layered', 'deployment', 'sequence'];
 const ID = /^[A-Za-z0-9-]+$/;
 // Names Windows will not create as files, so a story id can name its export folder on every system.
 export const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
-const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 // Fields that count the steps of the whole diagram: with stories each story starts at step 1, so they have no meaning.
 const NODE_FIX = { from: 'remove it; a card is drawn in every story from step 1, and a step\'s appear list brings it in later',
@@ -21,7 +21,7 @@ const TOP_FIX = { badgeRules: 'remove it, and set the badges in the steps', chec
 const HARMLESS = {
   from: (v) => v === 1, from_step: (v) => v === 1,
   ghost: (v) => Array.isArray(v) && v.length === 0, hidden: (v) => Array.isArray(v) && v.length === 0, closed: (v) => Array.isArray(v) && v.length === 0,
-  badges: (v) => obj(v) && Object.keys(v).length === 0, badgeRules: (v) => Array.isArray(v) && v.length === 0, checklist: (v) => Array.isArray(v) && v.length === 0,
+  badges: (v) => isObj(v) && Object.keys(v).length === 0, badgeRules: (v) => Array.isArray(v) && v.length === 0, checklist: (v) => Array.isArray(v) && v.length === 0,
 };
 const refusedValue = (k, v) => v !== undefined && !HARMLESS[k]?.(v);
 
@@ -52,7 +52,7 @@ export function checkStories(s, ok) {
   const seen = new Set(); let prev, closed = new Set();
   s.stories.forEach((st, i) => {
     const p = `$.stories[${i}]`;
-    ok(obj(st), p, 'must be an object', 'write { "id", "title", "steps" }');
+    ok(isObj(st), p, 'must be an object', 'write { "id", "title", "steps" }');
     ok(typeof st.id === 'string' && ID.test(st.id), `${p}.id`, 'must be letters, digits and hyphens', 'use an id like "a-task-fails"');
     ok(!RESERVED.test(st.id), `${p}.id`, `"${st.id}" is a name Windows reserves for files`, 'choose another id, such as "run-con"');
     ok(!seen.has(st.id), `${p}.id`, `duplicate story id "${st.id}"`, 'give each story its own id');
@@ -65,7 +65,7 @@ export function checkStories(s, ok) {
       prev = st.group;
     }
     ok(Array.isArray(st.steps) && st.steps.length > 0, `${p}.steps`, 'must be a non-empty array of steps', 'add at least one step to the story');
-    st.steps.forEach((x, j) => ok(obj(x), `${p}.steps[${j}]`, 'must be an object', 'write a step object with title, caption and journeys'));
+    st.steps.forEach((x, j) => ok(isObj(x), `${p}.steps[${j}]`, 'must be an object', 'write a step object with title, caption and journeys'));
   });
   const refused = [
     ...(s.nodes || []).flatMap((n, i) => Object.keys(NODE_FIX).filter((k) => refusedValue(k, n?.[k])).map((k) => [`$.nodes[${i}].${k}`, k, NODE_FIX[k]])),
@@ -104,11 +104,11 @@ const pairsOf = (st, linkOf) => {
 // Writes into the author's cards: a second run gives the same numbers, so validate and build can both call it.
 // `stories` is the list the links are read from: the author's stories, or (TASK-186.1) the plain steps as one story.
 export function placeCards(s, stories) {
-  const nodes = (Array.isArray(s.nodes) ? s.nodes : []).filter((n) => obj(n) && typeof n.id === 'string');
+  const nodes = (Array.isArray(s.nodes) ? s.nodes : []).filter((n) => isObj(n) && typeof n.id === 'string');
   if (!nodes.some((n) => n.layer === undefined) || !Array.isArray(stories)) return;
   const ids = nodes.map((n) => n.id), known = new Set(ids);
   const fixed = new Map(nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
-  const groups = new Map((Array.isArray(s.groups) ? s.groups : []).filter((g) => obj(g) && typeof g.id === 'string').map((g) => [g.id, g]));
+  const groups = new Map((Array.isArray(s.groups) ? s.groups : []).filter((g) => isObj(g) && typeof g.id === 'string').map((g) => [g.id, g]));
   const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
   // The boundaries a card sits in, outermost first; an unknown id is left out (validation names it).
   const chains = new Map(ids.map((id) => {
@@ -119,7 +119,7 @@ export function placeCards(s, stories) {
   // The lowest written layer inside each boundary: its block may not start below it.
   const pinned = new Map();
   for (const [id, row] of fixed) for (const g of chains.get(id)) pinned.set(g, Math.min(pinned.get(g) ?? row, row));
-  const linkOf = new Map((Array.isArray(s.links) ? s.links : []).filter(obj).map((l) => [l.id, l]));
+  const linkOf = new Map((Array.isArray(s.links) ? s.links : []).filter(isObj).map((l) => [l.id, l]));
   const perStory = stories.map((st) => pairsOf(st, linkOf)), n = perStory.length;
   const storyOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => (stories[x].id < stories[y].id ? -1 : stories[x].id > stories[y].id ? 1 : 0));
   const read = (order) => {
@@ -182,7 +182,7 @@ export function placeCards(s, stories) {
 // The layer work of expandStories (TASK-186.1): a boundary with neither layer nor spanLayers spans layers by itself, so it needs
 // only its id and title, and the cards that have no layer are placed from the given stories.
 const placeAll = (s, stories) => {
-  for (const g of Array.isArray(s.groups) ? s.groups : []) if (obj(g) && g.spanLayers === undefined && g.layer === undefined) g.spanLayers = true;
+  for (const g of Array.isArray(s.groups) ? s.groups : []) if (isObj(g) && g.spanLayers === undefined && g.layer === undefined) g.spanLayers = true;
   placeCards(s, stories);
 };
 
@@ -227,7 +227,7 @@ export function usedBy(s) {
 }
 
 // The story that alone needs the most links, for the message when a picture is too large: { id, links } or null.
-export function storyAlone(s) {
+function storyAlone(s) {
   const stories = s.stories || [], users = new Map();
   stories.forEach((st, i) => { for (const x of s.steps.slice(st.start, st.start + st.count)) for (const j of x.journeys || []) for (const [id] of j.hops || []) users.set(id, new Set([...(users.get(id) || []), i])); });
   const alone = stories.map((st, i) => ({ id: st.id, links: [...users.values()].filter((set) => set.size === 1 && set.has(i)).length }));
@@ -238,7 +238,7 @@ export function storyAlone(s) {
 // The fix the build gives when a picture with stories is too large: name the story to drop or split.
 export function tooLargeFix(s) {
   // A picture from a CALM file (TASK-186.3): the second file decides which parts are drawn, or it holds fewer stories or transitions.
-  const mark = s[Symbol.for('archteller.calm')];
+  const mark = s[CALM];
   if (mark?.timeline) return 'use fewer moments in the timeline file, or build the architecture of one version alone (references/calm.md)';
   if (mark?.unusedDrawn) return 'set "parts": "used" in a second file (references/calm.md), so that the parts no step plays are left out';
   if (mark) return 'use fewer stories, or fewer transitions in a second file';

@@ -3,20 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM, flowIdOf } from '../scripts/calm.mjs';
+import { flowIdOf } from '../scripts/calm.mjs';
 import { runPython } from './helpers-python.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => join(root, 'tests/fixtures/calm', name);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-seq-'));
+const tmp = () => tempDir('asb-seq-');
 
 // The shop of the pair fixture: two flows, and "Place an order" has ten transitions (1 to 10; 5 and 8 are answers).
 const PAIR = readJson(fixture('pair/shop.architecture.json'));

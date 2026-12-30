@@ -4,15 +4,12 @@
 // that exact frame, fades and zoom included.
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-paused-'));
+  const dir = tempDir('asb-paused-');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), spec, dir]);
   return join(dir, 'index.html');
 };

@@ -1,7 +1,7 @@
 // Static export: one standalone SVG per step, drawn from the geometry the build baked into the page.
 // Usage: node scripts/export.mjs spec.json out-dir   -> out-dir/step-1.svg ... step-N.svg
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,7 @@ import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre, groupS
 import { finosSymbols } from './finos.mjs';
 import { moreCss, pointAt } from './more-badges.mjs';
 import { badgeAt } from './badges.mjs';
+import { isMain, makeDir } from './main.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // The page and the exports are LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources
@@ -175,7 +176,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
 
 // Step files above the step count come from an earlier, longer export into the same folder: remove them, and the PNG of the
 // same step (rendered from that SVG). Returns the names removed; nothing else in the folder is touched.
-export function pruneStale(outDir, count) {
+function pruneStale(outDir, count) {
   const stale = readdirSync(outDir).map((f) => /^step-(\d+)\.svg$/.exec(f)).filter((m) => m && Number(m[1]) > count).map((m) => Number(m[1])).sort((a, b) => a - b);
   const removed = [];
   for (const n of stale) for (const name of [`step-${n}.svg`, `step-${n}.png`]) {
@@ -188,11 +189,12 @@ export function pruneStale(outDir, count) {
 // The baked data of a spec: the build runs into a temporary folder, which is removed again.
 export function bakeSpec(specPath) {
   const tmp = mkdtempSync(join(tmpdir(), 'archteller-export-'));
+  const clean = () => rmSync(tmp, { recursive: true, force: true });
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
-    if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }
+    if (built.status !== 0) { process.stderr.write(built.stderr); clean(); process.exit(built.status || 1); } // exit skips finally
     return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { clean(); }
 }
 
 // The story a step (0-based) belongs to in a diagram with stories (TASK-182.4), or null for a diagram with steps.
@@ -205,7 +207,7 @@ export function storyIndex(data, id) {
 }
 // The parts an export writes: one folder per story (named by its id) with --story naming one of them, or the steps of a
 // diagram with steps in the folder itself. --story on a diagram with steps is refused.
-export function stepGroups(data, story) {
+function stepGroups(data, story) {
   if (!Array.isArray(data.stories)) {
     if (story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
     return [{ dir: '', start: 0, count: data.steps.length }];
@@ -214,7 +216,7 @@ export function stepGroups(data, story) {
   return picks.map((st) => ({ dir: st.id, start: st.start, count: st.count }));
 }
 // Step folders of stories that no longer exist: a folder with step files whose name is no story id. Never deleted.
-export function orphanFolders(outDir, data) {
+function orphanFolders(outDir, data) {
   if (!Array.isArray(data.stories) || !existsSync(outDir)) return [];
   const ids = new Set(data.stories.map((st) => st.id));
   return readdirSync(outDir).filter((f) => !ids.has(f) && statSync(join(outDir, f)).isDirectory()
@@ -229,7 +231,7 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
   const files = [], removed = [];
   for (const g of groups) {
     const dest = join(outDir, g.dir);
-    mkdirSync(dest, { recursive: true });
+    makeDir(dest);
     for (let j = 0; j < g.count; j++) {
       const file = join(dest, `step-${j + 1}.svg`);
       writeFileSync(file, renderStep(data, g.start + j + 1, icons, theme));
@@ -240,11 +242,10 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
   return { files, removed, orphans: story === null ? orphanFolders(outDir, data) : [] };
 }
 
-import { isMain } from './main.mjs';
 // Options after <spec.json> <out-dir>. An unknown option, a missing value or an unknown theme is refused rather than ignored:
 // a typo must not quietly change the output (--theme purple used to give the light theme).
-export const THEMES = ['light', 'dark'];
-export function parseOptions(rest) {
+const THEMES = ['light', 'dark'];
+function parseOptions(rest) {
   const o = { theme: null, profile: null, animated: false, story: null, spec: false };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
@@ -266,34 +267,28 @@ export function parseOptions(rest) {
   return o;
 }
 
-if (isMain(import.meta.url)) {
-  const [spec, out, ...rest] = process.argv.slice(2);
-  const usage = (e) => { process.stderr.write(`${e.message}\n`); process.exit(2); };
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>] [--spec]'));
-  let o;
-  try { o = parseOptions(rest); } catch (e) { usage(e); }
-  // --spec writes first, so that nothing is written when it is refused. After this module has finished loading: export-spec imports from here.
-  const specFirst = o.spec ? import('./export-spec.mjs').then(({ exportSpec }) => {
-    let r;
-    try { r = exportSpec(spec, out); } catch (e) { usage(e); }
-    console.log(`${spec} -> ${r.file} (a copy: later changes of the CALM file do not reach it)`);
-    for (const n of r.notes) console.log(`note: ${n}`);
-  }) : Promise.resolve();
-  specFirst.then(() => {
-    if (o.profile) {
-      import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
-        let files;
-        try { files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story }); } catch (e) { usage(e); }
-        // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
-        console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
-      });
-    } else {
-      let r;
-      try { r = exportSteps(spec, out, o.theme || 'dark', o.story); } catch (e) { usage(e); }
-      const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
-      console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
-      if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
-      if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
-    }
-  });
+// A function, not code at the top level: export-doc.mjs and export-spec.mjs import from this module, so it has to finish loading first.
+async function main([spec, out, ...rest]) {
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) throw new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>] [--spec]');
+  const o = parseOptions(rest);
+  // Refused here, before anything is written; written last, so that a failed export leaves no copy.
+  const copy = o.spec ? (await import('./export-spec.mjs')).specCopy(spec, out) : null;
+  if (o.profile) {
+    const { exportDocument } = await import('./export-doc.mjs');
+    const files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story });
+    // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
+    console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
+  } else {
+    const r = exportSteps(spec, out, o.theme || 'dark', o.story);
+    const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
+    console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
+    if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
+    if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
+  }
+  if (!copy) return;
+  writeFileSync(copy.file, copy.text);
+  console.log(`${spec} -> ${copy.file} (a copy: later changes of the CALM file do not reach it)`);
+  for (const n of copy.notes) console.log(`note: ${n}`);
 }
+
+if (isMain(import.meta.url)) main(process.argv.slice(2)).catch((e) => { process.stderr.write(`${e.message}\n`); process.exit(2); });

@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-30)
 
 - Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236), `export --spec` (TASK-237) and a Claude plugin that installs nothing (TASK-238). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release waits for the maintainer.
+- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236), `export --spec` (TASK-237), a Claude plugin that installs nothing (TASK-238) and a second clean-up of code and documents (TASK-239). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release is planned as 0.1.14 in `TODO.md` (TASK-240) and waits for the maintainer.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -25,6 +25,9 @@ Where the project stands and what you need to know to pick it up. Finished work 
 | `calm-c4.mjs`, `finos.mjs` | C4 levels; FINOS's mapping, icons and colours |
 | `export-spec.mjs` | `export --spec`: the spec made from a CALM file, as a copy to edit |
 | `calm-fields.mjs` | every field of the CALM schema, used or left out |
+| `values.mjs` | small tests and lists that many scripts share; it imports nothing |
+
+Why it works as it does is in the plans under `docs/plans/`: [TASK-186](docs/plans/TASK-186-calm.md) (architectures), [TASK-195](docs/plans/TASK-195-calm-sequence.md) (sequences), [TASK-196](docs/plans/TASK-196-calm-flow-files.md) (flow files), [TASK-197](docs/plans/TASK-197-calm-timeline.md) (timelines) and [TASK-216](docs/plans/TASK-216-calm-coverage.md) (full coverage).
 
 ## Claude plugin directory
 
@@ -53,12 +56,13 @@ The open tasks are in [`TODO.md`](TODO.md). ArchTeller is submitted as a new plu
 ## Working rules
 
 - Fix shared code (`scripts/`, `references/`, `assets/`, `SKILL.md`), never generated HTML. After any such edit run `node scripts/package-plugins.mjs` and commit the regenerated `plugins/opencode/skill/`, `skills/archteller/` and `directory/claude/archteller/` copies; CI and `tests/plugin-folder.test.mjs` fail on drift.
-- After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`, one by one; its arguments are folders to skip, so it can be split into runs side by side: 34 examples took five and a half minutes on Linux with four at once). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale. Then run `node scripts/gallery.mjs`: it reads the loop times from the `verify.json` files, which a rebuild empties.
+- After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`, one by one; its arguments are folders to skip, so it can be split into runs side by side: 41 examples take about seven minutes on Linux with four at once). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale. Then run `node scripts/gallery.mjs`: it reads the loop times from the `verify.json` files, which a rebuild empties.
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
-- A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
+- A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug. A number that sets how much is drawn needs an upper limit too: a card 1,000,000,000 px high ran the build out of memory (TASK-239).
+- Every command exits 0 on success, 1 on a problem in the input or a failed gate, and 2 on wrong usage or a missing tool (`diff`: 1 means differences, 2 an error).
 - A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
 - What a folded or closed boundary hides, and where its wires and labels go, lives in `scripts/closed.mjs` only: the page, the step SVGs, the animated SVG and `scripts/timing.mjs` all read it.
-- Code that not every page needs has its own file (`scripts/voice.js`, `view3d.js`, `stories-page.js`, `spread.js`), and so has `route.js`, which every page gets. The build inlines them into the closure of `runtime.js` at its `/*FEATURES*/` marker; they attach through the `HOOK` object, documented there. The 2000-line limit counts the ten engine files (`docs/RESULT.md`), not these. They stand at 1991, so move something out before you add to them.
+- Code that not every page needs has its own file (`scripts/voice.js`, `view3d.js`, `stories-page.js`, `spread.js`), and so has `route.js`, which every page gets. The build inlines them into the closure of `runtime.js` at its `/*FEATURES*/` marker; they attach through the `HOOK` object, documented there. The 2000-line limit counts the ten engine files (`docs/RESULT.md`), not these. They stand at 1995, so move something out before you add to them.
 - A spec with `stories` becomes one flat list of steps before anything reads it (`scripts/stories.mjs`), and `DATA.stories` holds the range of each story. Code that reads `steps` needs to know about stories only when it counts for a reader.
 - A layered spec with plain `steps` is placed the same way, as one story (`placeAll` and `placeCards` in `scripts/stories.mjs`, TASK-186.1). `expandStories` runs before the shape checks of `validate.mjs`, so placement must never throw on a damaged spec: it reads only what it can read, and writes only the `layer` and `spanLayers` that are missing. Deployment diagrams place their cards in `prep` and are not changed.
 - A CALM file becomes a spec before anything else reads it: `scripts/read-spec.mjs` hands it to `scripts/calm.mjs`, which first says what the architecture is and then makes the spec; a second file is laid over in between. The spec carries a mark (a symbol key) with the file name, so messages name parts by id. A timeline is read one architecture at a time and the results are merged by the ids as written (`scripts/calm-timeline.mjs`); never merge the raw files, and give out diagram ids only after the merge. Never copy a FINOS file, except into `assets/finos/` by `docs/adr/0002-copy-finos-c4-mapping-and-icons.md` (its `SOURCE.md` names each source and change); examples use generic names only.
@@ -82,6 +86,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 - Without Python, Playwright and a browser the browser tests skip themselves; CI's `test` jobs run that way, and its `verify` job covers the real page.
 - `verify.py --browser firefox|webkit` runs the gates in Playwright's own build of that engine (`python -m playwright install firefox webkit`); write to a folder outside `examples/`, whose `verify.json` files are Chrome's. CI's `browsers` job does this on every push, with WebKit on macOS, where native controls look as in Safari.
 - `verify.py` and `gif.py` look for `CHROME_PATH`, then an installed Chrome or Chromium (PATH, the macOS app, the Windows install folders; `scripts/browser.py`), then Playwright's own Chromium.
+- A test takes the repository's folder and its temporary folders from `tests/helpers.mjs` (`root`, `tempDir`); those folders are removed when the test file ends.
 - A page test written in Python starts its browser with `launch` from `tests/page_browser.py` and runs through `runPython` in `tests/helpers-python.mjs`; do not add another Chrome lookup.
 - The Node browser tests in `tests/keys.test.mjs` need the `playwright` npm package resolvable (it is not a dev dependency).
 - `npm install --no-save playwright` makes it resolvable; `npm ci` removes it again.
@@ -89,13 +94,13 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 
 ## Releasing
 
-1. Bump the version in `package.json`, `plugins/opencode/package.json`, the plugin manifests (`skills/archteller/.claude-plugin/plugin.json`, `plugins/claude/.claude-plugin/plugin.json`) and every `npx archteller@<version>` pin.
+1. Bump the version in `package.json` (and the lock file, with `npm install --package-lock-only`), `tests/pack.test.mjs`, `plugins/opencode/package.json`, the plugin manifests (`skills/archteller/.claude-plugin/plugin.json`, `plugins/claude/.claude-plugin/plugin.json`) and every `npx archteller@<version>` pin (README and `plugins/README.md`).
 2. Move `[Unreleased]` in `CHANGELOG.md` under the new version and date.
 3. Run `node scripts/package-plugins.mjs`, then `npm test`.
 4. When the look of the pages changed since the last release, renew the pictures: `sh scripts/gifs-all.sh` for every `animation.gif` (about 10 minutes and 15 MB), `python3 scripts/verify.py examples/NN-name/spec.json examples/NN-name --shots examples/NN-name/screenshots` for the screenshots, and measure `docs/RESULT.md` again.
 5. Open a pull request, wait for green CI and merge it. **Merging a new version to `main` starts its release:** the workflow tests, tags the commit, stages both packages on npm with provenance and writes the GitHub release as a draft. It fails when the version has no dated section in `CHANGELOG.md`. Do not push the tag by hand.
 6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages. If one is rejected there, delete the draft release too.
-7. Nothing: a scheduled check finds both packages on npm and publishes the draft as the latest release. It is set to run every hour, but GitHub starts it far less often (once in the first 12 hours, 2026-12-28), so this can take many hours; the packages can be installed before that. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the scheduled check after 60 days without activity in the repository; turn it on again on the workflow's page.
+7. Nothing to do: a scheduled check finds both packages on npm and publishes the draft as the latest release. It is set to run every hour, but GitHub starts it far less often (once in the first 12 hours, 2026-12-28), so this can take many hours; the packages can be installed before that. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the scheduled check after 60 days without activity in the repository; turn it on again on the workflow's page.
 
 To repeat a step, use the same Run workflow: a version already on npm or staged is skipped, and the release gets its notes updated. It takes the workflow from `main` and the packages from the tag, so a fix of the workflow needs no new tag; npm's provenance then names the commit of `main`.
 

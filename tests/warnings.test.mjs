@@ -2,14 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The finished spec, as every command reads it (a spec with calm is laid over its CALM file).
 const spec = (n = '01-monolith-to-services') => parseSpec(join(root, 'examples', n, 'spec.json'));
 
@@ -34,7 +32,7 @@ test('a sequence that is too tall warns, a long but short-enough one does not', 
 });
 test('build prints the warnings and build --json carries them without failing', () => {
   const s = spec(); s.edgeKinds.extra = { color: '#112233' };
-  const dir = mkdtempSync(join(tmpdir(), 'asb-w-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+  const dir = tempDir('asb-w-'); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
   const run = (...a) => spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir, ...a], { encoding: 'utf8' });
   const text = run(); assert.equal(text.status, 0); assert.match(text.stdout, /Warning at \$\.edgeKinds\.extra/);
   const j = JSON.parse(run('--json').stdout); assert.equal(j.ok, true); assert.equal(j.warnings[0].path, '$.edgeKinds.extra');
@@ -51,24 +49,20 @@ test('two links running the same way between one pair warn as overwired; sequenc
 });
 
 test('a caption over 220 characters warns with its step path', async () => {
-  const { validate: v } = await import('../scripts/validate.mjs');
-  const { readFileSync: r } = await import('node:fs');
-  const s = JSON.parse(r(new URL('../examples/01-monolith-to-services/spec.json', import.meta.url), 'utf8'));
+  const s = JSON.parse(readFileSync(new URL('../examples/01-monolith-to-services/spec.json', import.meta.url), 'utf8'));
   s.steps[0].caption = 'x'.repeat(221);
-  const w = v(s).find((x) => x.path === '$.steps[0].caption');
+  const w = validate(s).find((x) => x.path === '$.steps[0].caption');
   assert.ok(w && /221 characters/.test(w.problem));
 });
 
 test('type warnings: an empty lane, a wrapper-only group and a tree that is too deep', async () => {
-  const { validate: v } = await import('../scripts/validate.mjs');
-  const { readFileSync: r } = await import('node:fs');
-  const load = (d) => JSON.parse(r(new URL(`../examples/${d}/spec.json`, import.meta.url), 'utf8'));
+  const load = (d) => JSON.parse(readFileSync(new URL(`../examples/${d}/spec.json`, import.meta.url), 'utf8'));
   const sw = load('13-support-handoff'); sw.lanes.push({ id: 'ghost', title: 'Nobody' });
-  assert.ok(v(sw).some((w) => w.path === '$.lanes[3]' && /no steps/.test(w.problem)));
+  assert.ok(validate(sw).some((w) => w.path === '$.lanes[3]' && /no steps/.test(w.problem)));
   const dp = load('14-deployment-regions'); dp.groups.push({ id: 'outer', title: 'Outer' }); dp.groups[0].parent = 'outer';
-  assert.ok(v(dp).some((w) => /only wraps one other group/.test(w.problem)));
+  assert.ok(validate(dp).some((w) => /only wraps one other group/.test(w.problem)));
   const tr = load('15-product-areas'); tr.nodes.push({ id: 'd4', kind: 'detail', title: 'Deep', parent: 'cards', size: [130, 34], from: 3 }, { id: 'd5', kind: 'detail', title: 'Deeper', parent: 'd4', size: [130, 34], from: 3 });
-  assert.ok(v(tr).some((w) => /levels deep/.test(w.problem)));
+  assert.ok(validate(tr).some((w) => /levels deep/.test(w.problem)));
 });
 
 test('TASK-105 a self-loop drawn without ports warns and names the two-N-port fix; with ports it is quiet', () => {

@@ -3,10 +3,9 @@
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TEMPLATES } from './types.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-import { TEMPLATES } from './types.mjs';
-export { TEMPLATES };
 const CALM_ARCHITECTURE = 'shop.architecture.json';
 const [name, out] = process.argv.slice(2);
 // A name starting with "-" is a flag (--help, --force), never a file name.

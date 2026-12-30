@@ -4,17 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const example01 = () => JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8'));
 // Builds a page from a spec object with the voice feature, and returns the path of its index.html.
 const voicePage = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-184-voice-'));
+  const dir = tempDir('asb-184-voice-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify({ ...spec, features: ['voice'] }));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
   return join(dir, 'index.html');

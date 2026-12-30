@@ -3,10 +3,10 @@
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 
-export const TITLE_H = 16, LINE_H = 15, GAP = 9;
+const TITLE_H = 16, LINE_H = 15, GAP = 9;
 export const sectionLines = (n) => (n.sections || []).map((s) => [...(s.title ? [s.title] : []), ...(s.lines || [])]);
 export const contentHeight = (n) => TITLE_H + LINE_H * (n.sub || []).length + sectionLines(n).reduce((a, ls) => a + GAP + LINE_H * ls.length, 0);
-export const allTexts = (n) => [n.title, ...(n.sub || []), ...sectionLines(n).flat()];
+const allTexts = (n) => [n.title, ...(n.sub || []), ...sectionLines(n).flat()];
 
 // The width a card's text may use: the card less its side padding, the icon (20 px) unless the shape is a centred one, and the
 // shape's own padding and fit. validate and the CALM reader both measure with it.

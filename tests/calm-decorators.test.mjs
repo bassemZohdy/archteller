@@ -2,20 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM } from '../scripts/calm.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { decoratorSchemaText } from '../scripts/decorator-schema.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const files = (map) => { const dir = mkdtempSync(join(tmpdir(), 'asb-deco-')); for (const [n, j] of Object.entries(map)) writeFileSync(join(dir, n), JSON.stringify(j)); return dir; };
+const files = (map) => { const dir = tempDir('asb-deco-'); for (const [n, j] of Object.entries(map)) writeFileSync(join(dir, n), JSON.stringify(j)); return dir; };
 const node = (id, more = {}) => ({ 'unique-id': id, 'node-type': 'service', name: id.toUpperCase(), description: '', ...more });
 const wire = (id, a, b, more = {}) => ({ 'unique-id': id, 'relationship-type': { connects: { source: { node: a }, destination: { node: b } } }, ...more });
 const arch = () => ({ nodes: [node('a'), node('b', { controls: { tls: { description: 'Encrypts traffic', requirements: [] } } })], relationships: [wire('ab', 'a', 'b')],

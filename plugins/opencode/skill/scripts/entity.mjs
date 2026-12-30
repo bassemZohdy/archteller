@@ -4,9 +4,9 @@ import { autoSize } from './sections.mjs';
 import { assignLayers, deriveKind, dropUnusedBases, wirePorts } from './relations.mjs';
 
 const END = { '1': 'one', '0..1': 'zero-one', N: 'many', '0..N': 'zero-many' };
-export const CARDS = Object.keys(END).flatMap((a) => Object.keys(END).map((b) => `${a}:${b}`));
+const CARDS = Object.keys(END).flatMap((a) => Object.keys(END).map((b) => `${a}:${b}`));
 export const KEYS = ['PK', 'FK', 'UK'];
-export const fieldLine = (f) => `${f.key ? f.key + ' ' : ''}${f.name}${f.type ? ' : ' + f.type : ''}`;
+const fieldLine = (f) => `${f.key ? f.key + ' ' : ''}${f.name}${f.type ? ' : ' + f.type : ''}`;
 
 export const entity = {
   noun: 'entity', wired: true, flat: true, flow: true, orphans: true, layerGap: 70, budget: { nodes: 24, links: 40 },

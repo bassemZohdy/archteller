@@ -37,13 +37,21 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 - A sequence diagram from a CALM file with several flows and no `stories` draws all of them; it was refused before.
 - **TASK-231**, **TASK-235** — The docs send the reader to FINOS's own tools to write a CALM file and to check it against a pattern; a pattern passed to ArchTeller is refused with both commands.
 
+- **TASK-239** — Limits that protect a build: a card's `size` and `gap` are at most 4000, its `layer` is a whole number from 0 to 1000, and no journey, chip or checkpoint starts before second 0. A much larger number ran the build out of memory; the message now names the field.
+- **TASK-239** — `validate` with wrong arguments exits 2, like every other command, so 1 always means a problem in the file. `types` refuses arguments it does not know.
+
 ### Fixed
 
+- **TASK-239** — `verify` and `export --png` say what to install when Python lacks a module, in place of a Python error.
+- **TASK-239** — A folder given as the spec, or a file as the output folder, gets a message with the fix. Missing arguments show the usage of that command only.
+- **TASK-239** — A refused `export` left a folder behind in the system's temporary folder, and a failed `export --spec` left its copy of the spec.
+- **TASK-239** — A `detailed-architecture` that is not a text stopped the build; it is a warning now.
 - A warning about a CALM file could name the wrong part: the place in the file was read as a place in the picture.
 - An exported SVG with a wire or card that is both ghosted and dimmed was not valid XML.
 
 ### Internal
 
+- **TASK-239** — Five rounds of clean-up and five of documentation, each reviewed. Small helpers that many scripts repeated are in `scripts/values.mjs`; the tests share `tests/helpers.mjs` and leave no temporary files (a full run left about 22,600). The dev dependencies have no known advisory again, and CI may only read the repository. The README, the skill, the references and the plugin texts are checked against the code, and a test holds the sizes in the README's tables of examples.
 - **TASK-236** — Clean-up after the CALM work: unused variables and imports left the scripts and the tests, and the README, the handoff, the plan, the references and the test guide say what is true now. The steps of a release are in `HANDOFF.md` only. The contact sheets of the examples (96 images) and the November 2026 history in `docs/RESULT.md` and `docs/plans/PROJECT.md` are gone; `verify --shots` still writes a contact sheet.
 - **TASK-216** — CI runs FINOS's `calm validate` on every CALM file under `examples/`.
 

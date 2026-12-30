@@ -2,18 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
 import { autoSize, contentHeight } from '../scripts/sections.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = () => JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8'));
 const withSections = () => { const s = base(); Object.assign(s.nodes[1], { sub: [], size: [170, 120], sections: [{ lines: ['id PK', 'email'] }, { title: 'METHODS', lines: ['save()'] }] }); return s; };
-const build = (s) => { const dir = mkdtempSync(join(tmpdir(), 'asb-sec-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+const build = (s) => { const dir = tempDir('asb-sec-'); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
   execFileSync('node', [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir]); return bakedData(readFileSync(join(dir, 'index.html'), 'utf8')); };
 
 test('a sectioned node bakes its lines in order with one rule per section, all inside the box', () => {

@@ -3,17 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './helpers-browser.mjs';
 import { runPython } from './helpers-python.mjs';
+import { tempDir } from './helpers.mjs';
 
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
 const typeOf = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8')).diagram ?? 'layered';
 const names = readdirSync(join(root, 'examples')).filter((d) => /^\d\d-/.test(d));
 const pageOf = (name, flags = []) => {
-  const out = mkdtempSync(join(tmpdir(), 'asb-213-'));
+  const out = tempDir('asb-213-');
   const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out, ...flags], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   return join(out, 'index.html');

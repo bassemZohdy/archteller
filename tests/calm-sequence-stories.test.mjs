@@ -2,21 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { layout } from '../scripts/layout.mjs';
 import { expandStories } from '../scripts/stories.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { launch, skip, url } from './helpers-browser.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const garage = join(root, 'examples/47-calm-sequence');
 const shop = JSON.parse(readFileSync(join(root, 'examples/45-calm-shop/shop.architecture.json'), 'utf8'));
-const put = (second, arch = shop) => { const dir = mkdtempSync(join(tmpdir(), 'asb-seqs-')); writeFileSync(join(dir, 'a.json'), JSON.stringify(arch)); writeFileSync(join(dir, 'spec.json'), JSON.stringify({ version: 1, calm: 'a.json', diagram: 'sequence', ...second })); return dir; };
+const put = (second, arch = shop) => { const dir = tempDir('asb-seqs-'); writeFileSync(join(dir, 'a.json'), JSON.stringify(arch)); writeFileSync(join(dir, 'spec.json'), JSON.stringify({ version: 1, calm: 'a.json', diagram: 'sequence', ...second })); return dir; };
 const load = (second, arch) => parseSpec(join(put(second, arch), 'spec.json'));
 
 test('TASK-234 without stories every flow plays, each message with an id of its own, over the shared participants', () => {
@@ -68,7 +66,7 @@ test('TASK-234 a story too tall for the stage is named', () => {
 });
 
 test('TASK-234 the page shows the messages of the chosen story only, and has no view of all wires', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-seqs-'));
+  const dir = tempDir('asb-seqs-');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(garage, 'spec.json'), dir], { stdio: 'pipe' });
   const data = bakedData(readFileSync(join(dir, 'index.html'), 'utf8'));
   assert.equal(data.apart, true);

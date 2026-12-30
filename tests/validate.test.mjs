@@ -1,13 +1,11 @@
 // TASK-006: semantic validation, by evidence only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const docPath = join(root, 'docs/plans/TASK-006-semantic-rules.md');
 const validatorSource = ['validate.mjs', 'journeys.mjs'].map((file) => readFileSync(join(root, 'scripts', file), 'utf8')).join('\n');
 
@@ -193,7 +191,7 @@ test('all text-fit failures are listed together', () => {
 
 // TASK-192: validate, types and a sequence build load no layout engine. A copy with no node_modules proves it.
 test('TASK-192 validate, types and a sequence build run in a copy without node_modules', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-task192-'));
+  const dir = tempDir('asb-task192-');
   try {
     for (const p of ['package.json', 'scripts', 'assets']) cpSync(join(root, p), join(dir, p), { recursive: true });
     mkdirSync(join(dir, 'seq'));

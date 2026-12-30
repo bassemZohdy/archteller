@@ -1,6 +1,6 @@
 // Two-sided mind map: the first-level branches alternate right and left of the root. Each side is laid out as an
 // ordinary left-to-right tree by the layered layout; the left side is mirrored and joined to the root.
-export const sideOf = (spec) => { // node id -> 'right' | 'left' for every node but the root
+const sideOf = (spec) => { // node id -> 'right' | 'left' for every node but the root
   const kids = {}, side = {}, root = spec.nodes.find((n) => n.parent === undefined);
   for (const n of spec.nodes) (kids[n.parent] ||= []).push(n);
   (kids[root.id] || []).forEach((n, i) => { side[n.id] = n.side ?? (i % 2 ? 'left' : 'right'); });

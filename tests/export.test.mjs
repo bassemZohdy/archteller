@@ -2,19 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { stepTotal } from '../scripts/stories.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
 
 // Minimal XML well-formedness check: balanced tags, quoted attributes, no stray ampersands.
-export const wellFormed = (xml) => {
+const wellFormed = (xml) => {
   const stack = [];
   const tag = /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+="[^"]*")*)\s*(\/?)>/g;
   const stripped = xml.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
@@ -36,7 +34,7 @@ const svgsUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d)
   : d.name.endsWith('.svg') ? [d.name] : []));
 const exportExample = (name, ...extra) => {
   const spec = join(root, `examples/${name}/spec.json`);
-  const out = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'svg');
+  const out = join(tempDir('as-export-'), 'svg');
   const r = spawnSync(process.execPath, [exporter, spec, out, ...extra], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   // A diagram with stories writes one folder per story (TASK-182.4): the files are listed with their folder.
@@ -73,8 +71,8 @@ test('FEAT-004.1 the smart city example grows from the first step to the last', 
 });
 
 test('FEAT-004.1 a bad spec exits non-zero and writes no SVG', () => {
-  const out = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'svg');
-  const bad = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'bad.json');
+  const out = join(tempDir('as-export-'), 'svg');
+  const bad = join(tempDir('as-export-'), 'bad.json');
   spawnSync(process.execPath, ['-e', `require('fs').writeFileSync(${JSON.stringify(bad)}, '{}')`]);
   const r = spawnSync(process.execPath, [exporter, bad, out], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
@@ -94,7 +92,7 @@ test('FEAT-004.1 badges carry the page styling: centred text on a filled pill', 
 
 // FEAT-004.2: text renders without the page CSS, and the geometry equals the page's.
 const bakedFor = (name) => {
-  const tmp = mkdtempSync(join(tmpdir(), 'as-baked-'));
+  const tmp = tempDir('as-baked-');
   const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(root, `examples/${name}/spec.json`), tmp], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
@@ -232,18 +230,18 @@ const cli = (...args) => spawnSync(process.execPath, [exporter, ...args], { enco
 const four = join(root, 'examples/03-building-access-policy/spec.json');
 test('export rejects an unknown option, an unknown or missing theme and --animated without the document profile, exit 2', () => {
   for (const args of [['--bogus'], ['--theme', 'purple'], ['--theme'], ['--animated']]) {
-    const r = cli(four, mkdtempSync(join(tmpdir(), 'as-export-')), ...args);
+    const r = cli(four, tempDir('as-export-'), ...args);
     assert.equal(r.status, 2, args.join(' '));
     assert.match(r.stderr, /^export: .*Fix: /m, args.join(' '));
   }
 });
 test('a shorter export removes the step SVGs an earlier longer export left, and their PNGs; other files stay', () => {
-  const out = mkdtempSync(join(tmpdir(), 'as-export-'));
+  const out = tempDir('as-export-');
   assert.equal(cli(four, out).status, 0);
   writeFileSync(join(out, 'step-4.png'), 'old'); writeFileSync(join(out, 'step-2.png'), 'kept'); writeFileSync(join(out, 'step-5.png'), 'orphan');
   writeFileSync(join(out, 'notes.txt'), 'mine');
   const s = JSON.parse(readFileSync(four, 'utf8')); s.steps = s.steps.slice(0, 2); s.checklist = [];
-  const short = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'short.json'); writeFileSync(short, JSON.stringify(s));
+  const short = join(tempDir('as-export-'), 'short.json'); writeFileSync(short, JSON.stringify(s));
   const r = cli(short, out);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(readdirSync(out).filter((f) => /^step-\d+\.svg$/.test(f)).sort(), ['step-1.svg', 'step-2.svg']);
@@ -254,7 +252,7 @@ test('a shorter export removes the step SVGs an earlier longer export left, and 
   assert.match(r.stdout, /removed step-3\.svg, step-4\.svg, step-4\.png/);
 });
 test('the document profile names its files without their folder', () => {
-  const r = cli(four, mkdtempSync(join(tmpdir(), 'as-export-')), '--profile', 'document');
+  const r = cli(four, tempDir('as-export-'), '--profile', 'document');
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, / -> diagram\.svg, summary\.md in /);
 });

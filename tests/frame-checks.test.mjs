@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './helpers-browser.mjs';
+import { tempDir } from './helpers.mjs';
 
 const py = process.env.ARCHTELLER_PYTHON || 'python3';
 const skip = spawnSync(py, ['-c', 'import playwright, PIL']).status !== 0 && 'python playwright not installed';
@@ -20,7 +20,7 @@ const run = (t, ...args) => {
 };
 
 test('the real exports of the nested-boundary example pass, and broken frames are reported', { skip }, (t) => {
-  const out = mkdtempSync(join(tmpdir(), 'asb-fr-'));
+  const out = tempDir('asb-fr-');
   execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(ex, 'spec.json'), out]);
   execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(ex, 'spec.json'), join(out, 'doc'), '--profile', 'document', '--animated']);
   const step = readFileSync(join(out, 'step-1.svg'), 'utf8');

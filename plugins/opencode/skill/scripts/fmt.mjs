@@ -14,7 +14,7 @@ const sorted = (o, list) => Object.fromEntries(Object.entries(o).sort(([a], [b])
 
 export function format(text) {
   const input = JSON.parse(text);
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a spec object');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('it holds no JSON object. Fix: pass a spec file');
   const spec = sorted(input, ORDER);
   for (const key of ['lanes', 'groups', 'nodes', 'links', 'frames', 'phases']) if (Array.isArray(spec[key])) spec[key] = spec[key].map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sorted(x, FIRST) : x));
   if (Array.isArray(spec.stories)) spec.stories = spec.stories.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sorted(x, STORY_FIRST) : x));
@@ -29,7 +29,7 @@ if (isMain(import.meta.url)) {
   try { raw = readSpecText(file); } catch (e) { console.error(e.message); process.exit(1); }
   // A CALM file (TASK-186.2) is someone else's document: fmt would rewrite it, so it is refused before it is read as a spec.
   if (isCalmText(raw)) { console.error(`${file} is a CALM file, and fmt would rewrite someone else's document. Fix: keep the CALM file as its author wrote it; fmt formats ArchTeller specs only`); process.exit(1); }
-  try { out = format(stripBom(raw)); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
+  try { out = format(stripBom(raw)); } catch (e) { console.error(e instanceof SyntaxError ? `Invalid JSON in ${file}: ${e.message}. Fix: make the file valid JSON` : `Cannot format ${file}: ${e.message}`); process.exit(1); }
   if (flag === '--check') { if (raw.replace(/\r\n/g, '\n') !== out) { console.error(`${file} is not formatted. Fix: run archteller fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
   else { writeFileSync(file, out); console.log(`Formatted ${file}`); }
 }

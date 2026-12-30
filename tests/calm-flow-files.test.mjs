@@ -3,19 +3,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM, flowIdOf } from '../scripts/calm.mjs';
+import { flowIdOf } from '../scripts/calm.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => join(root, 'tests/fixtures/calm', name);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-flow-files-'));
+const tmp = () => tempDir('asb-flow-files-');
 // Writes a file (JSON, or raw text) in the folder and returns its name, as the second file writes it.
 function put(dir, name, json, raw) {
   mkdirSync(dirname(join(dir, name)), { recursive: true });

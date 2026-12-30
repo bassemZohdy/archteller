@@ -4,17 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as room from '../scripts/room.mjs';
 import { bakedData, exportSteps } from '../scripts/export.mjs';
 import { textWidth } from '../scripts/metrics.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-title-${name}-`));
+const tmp = (name) => tempDir(`asb-title-${name}-`);
 
 // A title row from x 100 to the fold caret at 300, the band of 12 px from top 0; a wire is the pts of an edge.
 const row = (x = 100, hi = 300) => ({ x, hi, top: 0, bottom: 12 });

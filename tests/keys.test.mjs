@@ -1,12 +1,14 @@
 // FEAT-061: keyboard shortcuts (Home, End, l, t) in the built page. Needs Playwright and Chrome; skipped without them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { createRequire } from 'node:module';
 import { launch } from './helpers-browser.mjs';
+import { root, tempDir } from './helpers.mjs';
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* skipped below */ }
 test('Home and End jump to the first and last step; l toggles the loop; t toggles the theme', { skip: !chromium && 'playwright not installed' }, async () => {
   const browser = await launch();
@@ -209,10 +211,7 @@ test('Play restarts a completed, non-looping story and a frozen timestamp stays 
 });
 
 test('overlapping chips reuse the first free row when the shorter chip ends', { skip: !chromium && 'playwright not installed' }, async () => {
-  const { execFileSync } = await import('node:child_process');
-  const { mkdtempSync, writeFileSync, readFileSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-chip-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-chip-'), file = join(dir, 'spec.json');
   const s = JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8'));
   s.steps[0].chips = [
     { node: 'web', text: 'Brief', at: 0, dur: 1 },

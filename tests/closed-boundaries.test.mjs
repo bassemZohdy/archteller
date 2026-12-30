@@ -2,22 +2,21 @@
 // closed box in place of its members, and the page opens, closes and zooms the boxes the way the spec says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { compareSpecs } from '../scripts/diff.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { stepTimeline } from '../scripts/timing.mjs';
 import { renderAnimated } from '../scripts/export-doc.mjs';
 import { boxesOf, cutToBox, FOLD_H, foldedIn, foldWire, hiddenIds, hiddenEdge, labelCentre, stripY } from '../scripts/closed.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = join(root, 'tests/fixtures/closed-levels.json');
 const load = () => JSON.parse(readFileSync(fixture, 'utf8'));
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-closed-'));
+const tmp = () => tempDir('asb-closed-');
 const buildSpec = (spec, name = 'spec.json') => {
   const dir = tmp(), file = join(dir, name);
   writeFileSync(file, JSON.stringify(spec));
@@ -333,7 +332,6 @@ test('nested closed boundaries: the outermost closed one hides the cards, the in
 });
 
 test('diff --full reports a changed zoom, and the groups it did not report before', async () => {
-  const { compareSpecs } = await import('../scripts/diff.mjs');
   const a = load(), b = load();
   b.steps[0].zoom = 'ctr';
   b.groups[0].closed = [1, 2];

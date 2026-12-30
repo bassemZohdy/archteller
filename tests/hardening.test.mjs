@@ -3,15 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { validate } from '../scripts/validate.mjs';
 import { launch, skip as browserSkip } from './helpers-browser.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (name = '05-refund-process-flow') => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 const fails = (mutate, path, name) => {
   const s = spec(name); mutate(s);
@@ -21,7 +19,7 @@ const fails = (mutate, path, name) => {
 test('FIX-085 spec text cannot close the inline script: "<" is baked as \\u003c and reads back unchanged', () => {
   const s = spec(), caption = 'a </script><img src=x onerror=alert(1)> <!-- b';
   s.steps[0].caption = caption; s.title = 'Refunds $& <b>';
-  const dir = mkdtempSync(join(tmpdir(), 'asb-esc-'));
+  const dir = tempDir('asb-esc-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
   const html = readFileSync(join(dir, 'index.html'), 'utf8');
@@ -79,7 +77,7 @@ test('FIX-086 wrong shapes fail with a path instead of a TypeError', () => {
 
 test('FIX-086 a group without a title still builds and exports', () => {
   const s = spec('04-smart-city-agent'); delete s.groups[0].title;
-  const dir = mkdtempSync(join(tmpdir(), 'asb-grp-'));
+  const dir = tempDir('asb-grp-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
   const r = spawnSync(process.execPath, [join(root, 'scripts/export.mjs'), join(dir, 'spec.json'), join(dir, 'svg')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
@@ -93,7 +91,7 @@ test('FIX-087 a committed verify.json names no absolute path', () => {
 });
 
 test('FIX-087 a rebuild with unchanged layout counts leaves verify.json byte-identical', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-vj-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-vj-'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec()));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
   const vj = join(dir, 'verify.json'), layout = JSON.parse(readFileSync(vj, 'utf8')).layout;
@@ -104,7 +102,7 @@ test('FIX-087 a rebuild with unchanged layout counts leaves verify.json byte-ide
 });
 
 test('FIX-088 a script started through a symlinked install still runs (it used to print nothing and exit 0)', (t) => {
-  const link = join(mkdtempSync(join(tmpdir(), 'asb-link-')), 'skill');
+  const link = join(tempDir('asb-link-'), 'skill');
   try { symlinkSync(root, link, 'dir'); } catch { return t.skip('cannot create a symlink here'); }
   const good = join(root, 'examples/01-monolith-to-services/spec.json'), bad = join(dirname(link), 'bad.json');
   writeFileSync(bad, '{"version": 2}');
@@ -118,7 +116,7 @@ test('FIX-088 a script started through a symlinked install still runs (it used t
 });
 
 test('a changed page invalidates the old verification even when layout counts are unchanged', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-vj-')), file = join(dir, 'spec.json'), report = join(dir, 'verify.json');
+  const dir = tempDir('asb-vj-'), file = join(dir, 'spec.json'), report = join(dir, 'verify.json');
   const s = spec();
   function build() {
     writeFileSync(file, JSON.stringify(s));
@@ -174,11 +172,20 @@ test('the browser helper falls back from a CHROME_PATH that does not start', { s
 test('spec text that contains a template placeholder stays text: the page still holds its data and one runtime', () => {
   const s = spec(), all = '/*THEME*/ /*CSS*/ <!--ICONS--> /*DATA*/ /*JS*/ /*TITLE*/';
   s.title = `T ${all}`; s.steps[0].caption = `C ${all}`;
-  const dir = mkdtempSync(join(tmpdir(), 'asb-ph-'));
+  const dir = tempDir('asb-ph-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
   const html = readFileSync(join(dir, 'index.html'), 'utf8'), data = bakedData(html);
   assert.equal(data.title, s.title);
   assert.equal(data.steps[0].caption, s.steps[0].caption);
   assert.equal(html.split('window.__storyboard =').length, 2, 'the runtime is in the page once');
+});
+
+test('TASK-239 a huge size, gap or column is refused, not built until the memory is gone, and nothing starts before zero', () => {
+  const read = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
+  const bad = (name, change, re) => { const s = read(name); change(s); assert.throws(() => validate(s), re); };
+  bad('01-monolith-to-services', (s) => { s.nodes[0].size[1] = 1e9; }, /nodes\[0\]\.size: must be \[width, height\], each above 0 and at most 4000/);
+  bad('01-monolith-to-services', (s) => { s.nodes[0].gap = 1e9; }, /nodes\[0\]\.gap: must be a positive number of at most 4000/);
+  bad('01-monolith-to-services', (s) => { s.nodes[0].layer = 1e9; }, /nodes\[0\]\.layer: must be a whole number from 0 to 1000/);
+  bad('01-monolith-to-services', (s) => { s.steps[0].journeys[0].at = -1; }, /journeys\[0\]\.at: bad timing reference "-1"/);
 });

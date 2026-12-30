@@ -1,21 +1,19 @@
 // TASK-223 to TASK-225: the inside of a part as a page of its own, decisions as stories, and flow documents found beside an architecture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { CALM } from '../scripts/calm.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { runPython } from './helpers-python.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const node = (id, more = {}) => ({ 'unique-id': id, 'node-type': 'service', name: id.toUpperCase(), description: `What ${id} does`, ...more });
 const wire = (id, from, to, more = {}) => ({ 'unique-id': id, 'relationship-type': { connects: { source: { node: from }, destination: { node: to } } }, ...more });
 const flow = (id, rels, more = {}) => ({ 'unique-id': id, name: `Flow ${id}`, description: '', transitions: rels.map((r, i) => ({ 'relationship-unique-id': r, 'sequence-number': i + 1, description: `Uses ${r}` })), ...more });
-const files = (all) => { const dir = mkdtempSync(join(tmpdir(), 'asb-parts-')); for (const [name, json] of Object.entries(all)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), typeof json === 'string' ? json : JSON.stringify(json)); } return dir; };
+const files = (all) => { const dir = tempDir('asb-parts-'); for (const [name, json] of Object.entries(all)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), typeof json === 'string' ? json : JSON.stringify(json)); } return dir; };
 const build = (dir, file, ...args) => spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, file), join(dir, 'out'), ...args], { encoding: 'utf8' });
 const notesOf = (spec) => validate(spec).map((w) => w.problem);
 
@@ -60,6 +58,13 @@ test('TASK-223 a second file passes its interfaces on to the page inside a part'
   const dir = files({ 'a.json': outer('b.json'), 'b.json': inner, 'spec.json': { version: 1, calm: 'a.json', interfaces: 'none' } });
   assert.equal(build(dir, 'spec.json').status, 0);
   assert.equal(readFileSync(join(dir, 'out/details/b/index.html'), 'utf8').includes('port 81'), false);
+});
+
+test('TASK-239 a detailed architecture that is no path at all is a warning too, not a crash', () => {
+  for (const value of [{}, 7, null, ' ']) {
+    const dir = files({ 'a.json': outer(value) }), said = notesOf(parseSpec(join(dir, 'a.json')));
+    assert.ok(said.some((p) => /^the detailed architecture of "B" is not opened: must be a non-blank text/.test(p)), `${JSON.stringify(value)}: ${JSON.stringify(said)}`);
+  }
 });
 
 test('TASK-223 what cannot be opened is a warning that says why, and the picture is built without the link', () => {

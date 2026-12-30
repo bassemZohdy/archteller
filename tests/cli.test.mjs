@@ -2,12 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'bin/archteller.mjs');
 const cityAgent = join(root, 'examples/04-smart-city-agent/spec.json');
 const run = (args, opts = {}) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', ...opts });
@@ -19,7 +17,7 @@ test('FEAT-001.1 validate prints OK for the smart city example', () => {
 });
 
 test('FEAT-001.1 build writes out/index.html', () => {
-  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'out');
+  const out = join(tempDir('as-cli-'), 'out');
   const r = run(['build', cityAgent, out]);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(out, 'index.html')), 'index.html missing');
@@ -27,7 +25,7 @@ test('FEAT-001.1 build writes out/index.html', () => {
 });
 
 test('FEAT-001.1 a bad spec exits non-zero and names the path', () => {
-  const bad = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'bad.json');
+  const bad = join(tempDir('as-cli-'), 'bad.json');
   writeFileSync(bad, '{}');
   const r = run(['validate', bad]);
   assert.notEqual(r.status, 0);
@@ -70,11 +68,30 @@ test('FEAT-001.2 verify passes its arguments to scripts/verify.py', { skip: !pyt
 });
 
 test('FEAT-001.2 verify without python exits non-zero and says what to install', () => {
-  const empty = mkdtempSync(join(tmpdir(), 'as-nopy-'));
+  const empty = tempDir('as-nopy-');
   const r = run(['verify', 'spec.json', 'out'], { env: { PATH: empty, Path: empty, SystemRoot: process.env.SystemRoot } });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /python3/i);
   assert.match(r.stderr, /Pillow|playwright/i);
+});
+
+// A Python without the modules: what a new user has. It gets the same message as no Python, not a traceback.
+test('TASK-239 a python without playwright names what to install, and verify --help still prints the usage', { skip: (process.platform === 'win32' || spawnSync('python3', ['--version']).status !== 0) && 'needs python3 and a shell' }, () => {
+  const dir = tempDir('as-nomod-'), out = join(dir, 'svg');
+    // -S leaves out the installed packages: through a small launcher, because ARCHTELLER_PYTHON is one program.
+  const bare = join(dir, 'bare-python');
+  writeFileSync(bare, `#!/bin/sh\nexec python3 -S -E "$@"\n`, { mode: 0o755 });
+  const env = { ...process.env, ARCHTELLER_PYTHON: bare };
+  for (const args of [['verify', 'spec.json', 'out'], ['export', buildingAccess, out, '--png']]) {
+    const r = run(args, { env });
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /pip install .*playwright/);
+    assert.doesNotMatch(r.stderr, /Traceback/);
+  }
+  assert.equal(svgs(out).length, 4, 'the SVGs are kept');
+  const help = run(['verify', '--help'], { env });
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /^Usage: archteller verify /);
 });
 
 // FEAT-004.3: the export subcommand writes one SVG per step, and --png adds PNGs through Python and Chrome.
@@ -87,7 +104,7 @@ test('FEAT-004.3 --help lists export', () => {
 });
 
 test('FEAT-004.3 export writes one SVG per step', () => {
-  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
+  const out = join(tempDir('as-cli-'), 'svg');
   const r = run(['export', buildingAccess, out]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(svgs(out), ['step-1.svg', 'step-2.svg', 'step-3.svg', 'step-4.svg']);
@@ -100,8 +117,8 @@ test('FEAT-004.3 export without arguments exits non-zero with usage', () => {
 });
 
 test('FEAT-004.3 export --png without python exits non-zero naming what to install, keeping the SVGs', () => {
-  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
-  const empty = mkdtempSync(join(tmpdir(), 'as-nopy-'));
+  const out = join(tempDir('as-cli-'), 'svg');
+  const empty = tempDir('as-nopy-');
   const r = run(['export', buildingAccess, out, '--png'], { env: { PATH: empty, Path: empty, SystemRoot: process.env.SystemRoot } });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /python3/i);
@@ -110,7 +127,7 @@ test('FEAT-004.3 export --png without python exits non-zero naming what to insta
 });
 
 test('FEAT-004.3 export --png writes one PNG per step', { skip: !pythonHasDeps() && 'python deps missing' }, (t) => {
-  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
+  const out = join(tempDir('as-cli-'), 'svg');
   const r = run(['export', buildingAccess, out, '--png']);
   if (r.status === 3) return t.skip('no Chrome available');
   assert.equal(r.status, 0, r.stderr);
@@ -130,7 +147,7 @@ test('incomplete or mistyped flags cannot silently bypass validation or select a
 
 // CLI input: a UTF-8 byte-order mark reads like any file, a missing or invalid spec names the file and the fix, and an
 // expected error prints its message only (no source line, no stack); --json still prints a verdict.
-const tmp = (name) => join(mkdtempSync(join(tmpdir(), 'as-cli-')), name);
+const tmp = (name) => join(tempDir('as-cli-'), name);
 const stackLine = /\n\s+at /;
 test('a UTF-8 byte-order mark is stripped by validate, build, fmt and diff', () => {
   const bom = tmp('bom.json');
@@ -192,7 +209,7 @@ test('export --profile document --png is refused up front with exit 2, and write
 const helpCommands = ['validate', 'init', 'diff', 'fmt', 'types', 'build', 'export'];
 for (const name of helpCommands) {
   test(`TASK-180 ${name} --help and -h print its usage on stdout, exit 0, write nothing`, () => {
-    const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+    const cwd = tempDir('as-help-');
     for (const args of [[name, '--help'], [name, 'x', '-h'], [name, 'x', 'y', '--help']]) {
       const r = run(args, { cwd });
       assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`);
@@ -203,7 +220,7 @@ for (const name of helpCommands) {
   });
 }
 test('TASK-180 export --png --profile document --help prints export usage and is not refused', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  const cwd = tempDir('as-help-');
   const r = run(['export', cityAgent, 'out', '--png', '--profile', 'document', '--help'], { cwd });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^Usage: archteller export /);
@@ -211,7 +228,7 @@ test('TASK-180 export --png --profile document --help prints export usage and is
   assert.deepEqual(readdirSync(cwd), []);
 });
 test('TASK-180 init c4 --help and init c4 -h do not write a file named after the flag', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  const cwd = tempDir('as-help-');
   for (const flag of ['--help', '-h']) {
     const r = run(['init', 'c4', flag], { cwd });
     assert.equal(r.status, 0, r.stderr);
@@ -220,7 +237,7 @@ test('TASK-180 init c4 --help and init c4 -h do not write a file named after the
   assert.deepEqual(readdirSync(cwd), []);
 });
 test('TASK-180 init c4 --force through the CLI exits 2 and writes nothing', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  const cwd = tempDir('as-help-');
   const r = run(['init', 'c4', '--force'], { cwd });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Usage: archteller init/);
@@ -230,4 +247,23 @@ test('TASK-180 verify -h goes to the script parser like --help', { skip: !python
   const r = run(['verify', '-h']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /--shots/);
+});
+
+test('TASK-239 wrong usage exits 2 and shows the usage of that command alone', () => {
+  for (const args of [['validate', '--nope'], ['validate', cityAgent, '--nope'], ['build', cityAgent], ['types', 'extra'], ['fmt', cityAgent, '--nope'], ['init', 'nothing', 'x.json']]) {
+    const r = run(args);
+    assert.equal(r.status, 2, `${args.join(' ')}: ${r.stderr}`);
+    assert.match(r.stderr, new RegExp(`Usage: archteller ${args[0]}( |\\n)`), args.join(' '));
+    assert.doesNotMatch(r.stderr, /<command>/, args.join(' '));
+  }
+});
+test('TASK-239 a folder in place of a spec, and a file in place of the output folder, are named with a fix', () => {
+  const dir = tempDir('as-dir-'), file = join(dir, 'taken');
+  writeFileSync(file, '');
+  assert.match(run(['validate', dir]).stderr, /^Cannot read .*: it is a folder\. Fix: /);
+  for (const args of [['build', cityAgent, file], ['export', cityAgent, file], ['export', cityAgent, file, '--profile', 'document'], ['build', cityAgent, join(file, 'out')]]) {
+    const r = run(args);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /^Cannot write to the folder .*: .+\. Fix: [^\n]*\n$/, args.join(' '));
+  }
 });

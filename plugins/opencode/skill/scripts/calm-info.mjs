@@ -2,10 +2,8 @@
 // ADRs, the documented metadata keys and the schema version. Each reader returns sections ({ title, items }) for the spec's info field.
 // No address is followed here or in the page: every one is text, but for http and https ADRs, which are links the reader opens.
 import { textWidth } from './metrics.mjs';
+import { flat, isObj, text } from './values.mjs';
 
-export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-export const text = (v) => typeof v === 'string' && v.trim().length > 0;
-export const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const section = (title, items) => (items.length ? [{ title, items }] : []);
 // Sections of several sources as one list: those with the same title become one, and an item is written once.

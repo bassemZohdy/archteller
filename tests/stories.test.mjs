@@ -3,21 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Ajv from 'ajv';
 import { validate } from '../scripts/validate.mjs';
 import { expandStories, placeCards, storyFooterHeight } from '../scripts/stories.mjs';
 import { format } from '../scripts/fmt.mjs';
 import { compareSpecs } from '../scripts/diff.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const SCHEMA = JSON.parse(readFileSync(join(root, 'assets/spec.schema.json'), 'utf8'));
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-182-${name}-`));
+const tmp = (name) => tempDir(`asb-182-${name}-`);
 const build = (spec, flags = []) => {
   const dir = tmp('build'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec));

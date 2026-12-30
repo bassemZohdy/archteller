@@ -4,16 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { bakedData } from '../scripts/export.mjs';
 import { findPython, runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = (specObject) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-mode-'));
+  const dir = tempDir('asb-mode-');
   const file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(specObject));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
@@ -146,7 +144,7 @@ test('a small example keeps the fit default and the button toggles; step control
 test('scripts/verify.py covers the large picture: mode, follow, determinism', (t) => {
   const python = findPython(['playwright']);
   if (!python) return t.skip('python deps missing');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-vfy-'));
+  const dir = tempDir('asb-vfy-');
   const spec = join(root, 'tests/fixtures/large-diagram.json');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), spec, dir], { stdio: 'pipe' });
   const r = spawnSync(python, [join(root, 'scripts/verify.py'), spec, dir], { encoding: 'utf8' });

@@ -2,7 +2,7 @@
 // compared with the moment it follows, an alternative that was not taken comes before the one that was, and a moment that is only proposed or
 // was rejected is never shown as something that happened. The checks are those the CALM 1.4 schema describes and cannot make.
 import { closest } from './unknown-fields.mjs';
-import { flat, text } from './calm-info.mjs';
+import { flat, text } from './values.mjs';
 
 const STATUS = ['proposed', 'chosen', 'rejected'];
 const stop = (d) => (/[.!?]$/.test(d) ? d : `${d}.`);

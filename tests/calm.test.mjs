@@ -2,22 +2,21 @@
 // diagram's own ids; specOf makes the spec (sizes, looks, steps or stories). Every command reads a CALM file through parseSpec.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readCalm, calmKind, CALM } from '../scripts/calm.mjs';
+import { readCalm, calmKind } from '../scripts/calm.mjs';
 import { specOf } from '../scripts/calm-spec.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { expected, problemOf } from '../scripts/verdict.mjs';
 import { runPython } from './helpers-python.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => join(root, 'tests/fixtures/calm', name);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-calm-'));
+const tmp = () => tempDir('asb-calm-');
 const writeArch = (json, name = 'arch.architecture.json') => { const file = join(tmp(), name); writeFileSync(file, JSON.stringify(json)); return file; };
 const buildPage = (file) => {
   const dir = tmp();

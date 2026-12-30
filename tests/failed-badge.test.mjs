@@ -4,14 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { validate, BADGES } from '../scripts/validate.mjs';
 import { expandStories } from '../scripts/stories.mjs';
 import { bakedData, renderStep, symbols } from '../scripts/export.mjs';
 import { buildSpec, launch, skip, url } from './helpers-browser.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Steps without stories need a layer on every card: a, b, c, d sit in columns 0 to 3.
 const node = (id, extra = {}) => ({ id, kind: 'svc', title: id.toUpperCase(), sub: [], size: [120, 44], layer: 'abcd'.indexOf(id), ...extra });
 const step = (title, extra = {}, route = ['a', 'b']) => ({ title, caption: `${title} runs.`, journeys: [{ id: 'j', kind: 'req', at: 0.2, route }], ...extra });

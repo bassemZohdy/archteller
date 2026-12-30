@@ -44,8 +44,8 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `kind` | key from `kinds`; supplies colour and default icon |
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
 | `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
-| `size` | `[width, height]` **hint only** (still no position) |
-| `layer` | non-negative integer: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card (TASK-186.1). A layer you write is kept |
+| `size` | `[width, height]` **hint only** (still no position); each at most 4000 |
+| `layer` | whole number from 0 to 1000: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card. A layer you write is kept |
 | `order` | model order within a layer; lower first |
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
@@ -58,7 +58,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
 | `badges` | `{stepNumber: "new"}`: `new`, `changed`, `unchanged`, `ghost`, `failed`, `gone`, `proposed`, `rejected`, `pending`, `in-progress`, `completed` or `rolled-back` |
-| `gap` | per-node `spacing.individual` hint in ELK |
+| `gap` | per-node `spacing.individual` hint in ELK, in pixels; at most 4000 |
 | `spread` | ELK `DISTRIBUTED` port alignment on a tall box |
 
 Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the card width minus padding and icon; total line height must fit `size[1]`. Shorten text or widen the card; never lower the font size.
@@ -70,7 +70,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 ```
 
 - `spanLayers: true` — ELK cannot keep a compound in several partitions, so the build computes the box from member cards with padding. Do **not** add `layer`.
-- Otherwise give `layer`; ELK creates the compound box. In a layered diagram, give neither: the build sets `spanLayers` and places the boundary by its cards, as it does for stories (TASK-186.1).
+- Otherwise give `layer`; ELK creates the compound box. In a layered diagram, give neither: the build sets `spanLayers` and places the boundary by its cards, as it does for stories.
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
 - `hidden: [steps]` lists the steps in which the box is not drawn at all. Its cards stay. A boundary that a step hides cannot be `closed` or `zoom`ed to in that step, and the check says so.
@@ -92,7 +92,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 
 `from`/`to` are `nodeId.portName` (use `api.in` or `api.W:in` for a port declared as `W:in`. Each port name must be unique on its node); a node that lists no ports also accepts the plain node id. `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
 
-`hidden: [steps]` lists the steps in which the link is not drawn at all (TASK-197). It wins over `ghost` and `from_step`: a hidden link is neither drawn nor dimmed in those steps, and no journey may travel it there. Use it when a wire ends; `ghost` only dims it.
+`hidden: [steps]` lists the steps in which the link is not drawn at all. It wins over `ghost` and `from_step`: a hidden link is neither drawn nor dimmed in those steps, and no journey may travel it there. Use it when a wire ends; `ghost` only dims it.
 
 Ports are optional on a layered spec. When no node lists a port, the build draws **bundled wires**: the links leaving one card (or arriving at one) share a trunk that splits near the ends, so a fan-out or fan-in reads as one wire instead of several parallel ones. Hand-author ports for a precise attachment side or order; a spec with any port keeps one port per link end instead, and links that cross at a card are untangled by swapping those ports (the same applies once every link names a port).
 
@@ -135,7 +135,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `journeys[].route` is an ordered list of **node ids**; the build resolves consecutive pairs to links and bakes `[linkId, direction]` hops. Every pair must have a visible link in that step. The resolver prefers the direction of travel and can traverse a reverse link when needed. If several visible links match in that direction, the first wins and validation warns. Use `links` to make the choice explicit.
 - Both forms require the link and both endpoints to be present. A dimmed link or node counts as present. Step-level `appear` and `ghost` affect nodes only. A hidden link needs its own `from_step` or `ghost` adjustment.
 - `kind` is the outbound traffic key; `reply` is the return traffic key when `roundTrip` is true. `via`/`replyVia` map an **edge kind** to a traffic key per hop (this is how proxy/hub traffic differs from front-door traffic). All keys must exist.
-- `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). A journey may reference only an earlier journey in the same step. Chips can reference any journey in their step.
+- `at` is seconds from the start of the step (0 or more), or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). A journey may reference only an earlier journey in the same step. Chips can reference any journey in their step.
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
 - `badges` on a step override node badges for that step. `"failed"` (a red badge and outline) stays on the card in the steps that follow, until the end of the story or until a step gives the card another badge.
@@ -198,7 +198,7 @@ See `examples/44-shop-stories`, or start with `init stories spec.json`.
 Complete specs with their built pages and step screenshots are in the repository's `examples/` folder. Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
-- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them. Or leave `layer` out of every card and boundary: the build places them from the journeys of the steps, the same as with stories (TASK-186.1).
+- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them. Or leave `layer` out of every card and boundary: the build places them from the journeys of the steps, the same as with stories.
 - **Reverse traffic**: do **not** add a reverse link. A journey's reply or `roundTrip` travels the same links backwards; links are drawn once in the caller's direction.
 - **Step introduction**: nodes that exist from the start use `from:1`. A node added at step N uses `from:N` plus `newAt:N`; before that it may be `ghost:[N-1]`. Hide its link with `from_step:N`.
 - **Badge precedence**: `newAt` → ghost → step-level `badges` → node-level `badges` → `badgeRules`. Use `badgeRules` for "everything of this kind stays UNCHANGED from step N"; use step badges for one-off CHANGED.

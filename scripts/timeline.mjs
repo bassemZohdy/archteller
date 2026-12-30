@@ -2,7 +2,7 @@
 import { textWidth } from './metrics.mjs';
 import { badgesOf } from './badges.mjs';
 
-export const UNIT = 44, BAR_H = 36, ROW_GAP = 36, AXIS_H = 24, AXIS_GAP = 10;
+const UNIT = 44, BAR_H = 36, ROW_GAP = 36, AXIS_H = 24, AXIS_GAP = 10;
 export const unitOf = (spec) => spec.unit || UNIT;
 export const barSize = (n, spec) => [Math.max(20, Math.round((n.end - n.start) * unitOf(spec))), BAR_H];
 

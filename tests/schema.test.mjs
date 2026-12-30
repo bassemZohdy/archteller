@@ -1,12 +1,11 @@
 // FEAT-037: assets/spec.schema.json lists the fields the validator accepts; every example follows it.
 import test from 'node:test';
-import Ajv from 'ajv';
 import assert from 'node:assert/strict';
+import Ajv from 'ajv';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const schema = JSON.parse(readFileSync(join(root, 'assets/spec.schema.json'), 'utf8'));
 const conforms = new Ajv({ allErrors: true }).compile(schema);
 const specs = readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory())

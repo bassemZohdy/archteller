@@ -3,18 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { expandStories } from '../scripts/stories.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const VALIDATE = join(root, 'scripts/validate.mjs');
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-186-1-${name}-`));
+const tmp = (name) => tempDir(`asb-186-1-${name}-`);
 
 const card = (id, extra = {}) => ({ id, kind: 'svc', title: id.toUpperCase(), sub: [], size: [120, 44], ...extra });
 const link = (from, to) => ({ id: `${from}_${to}`, from, to, kind: 'wire' });
@@ -91,7 +89,7 @@ test('TASK-186.1 a written layer that is not a whole number of 0 or more is stil
   for (const [bad, shown] of [['1', '"1"'], [-1, '-1'], [1.5, '1.5']]) {
     const s = plain();
     s.nodes[1].layer = bad;
-    assert.throws(() => validate(s), (e) => e.message === 'Invalid spec at $.nodes[1].layer: must be a non-negative integer. Fix: set the layout intent layer (column) as 0, 1, 2, ...', `layer ${shown}`);
+    assert.throws(() => validate(s), (e) => e.message === 'Invalid spec at $.nodes[1].layer: must be a whole number from 0 to 1000. Fix: set the layout intent layer (column) as 0, 1, 2, ...', `layer ${shown}`);
   }
 });
 

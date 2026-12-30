@@ -2,6 +2,7 @@
 // the schema; tests/calm-coverage.test.mjs compares this table with @finos/calm-schema and fails when a release adds a field.
 //   USED: read (drawn, shown as text, or a name of the document or of something in it)   OWNER: metadata, which belongs to the owner of the file (ADR 0001)
 //   LEFT: known and left out; one warning names the field and the places it is in   a string: the entry that describes the value
+import { isObj } from './values.mjs';
 const USED = 'used', OWNER = 'owner', LEFT = 'left out';
 const as = (def) => ({ def });
 export const FIELDS = {
@@ -31,7 +32,6 @@ export const FIELDS = {
 const NAMES = { architecture: 'the architecture', 'flow-document': 'the flow file', timeline: 'the timeline', details: 'the details of a part', 'moment-details': 'the details of a moment', node: 'a part',
   interface: 'an interface', relationship: 'a relationship', connection: 'an end of a connects', decision: 'an option', control: 'a control', 'control-detail': 'a requirement of a control', flow: 'a flow', moment: 'a moment' };
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const PLACES = 3; // places a warning lists; the rest is a count
 
 // The notes of a document: one for each field that is in it and left out, at its first place. Reads own keys only and follows nothing.

@@ -5,13 +5,14 @@
 // TASK-197.3: a second file that names the timeline in calm lays its titles, colours, texts, steps (by moment), pacing and legend over the
 // picture (specFromSecondTimeline). The marks of the picture stay here: the second file cannot write them.
 import { basename, dirname, resolve } from 'node:path';
-import { CALM, titleOf, idOf, allocator, flat, kindOf, safeName } from './calm.mjs';
+import { titleOf, idOf, allocator, kindOf, safeName } from './calm.mjs';
 import { orderMoments, captionOfMoment, isReal } from './calm-moments.mjs';
-import { assemble, runsOf, stepOf, obj, text, fail, ok } from './calm-spec.mjs';
+import { assemble, runsOf, stepOf, fail, ok } from './calm-spec.mjs';
 import { calmPath, readArch, overlaysOf, listOf, readOptions, OWN } from './calm-second.mjs';
 import { closest } from './unknown-fields.mjs';
 import { schemaNotes, adrsOf, controlsOf, patternOf, mergeInfo } from './calm-info.mjs';
 import { leftOutNotes } from './calm-fields.mjs';
+import { CALM, flat, isObj, text } from './values.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // The seconds a step keeps after its last event (pacing.tail), so that each step can be read as it plays.
@@ -36,7 +37,7 @@ const dedupe = (notes) => {
 
 // A moment with no architecture: a pattern in its place is named, since a pattern is not an architecture.
 function noArchitecture(m, archAt, report) {
-  const keys = [...Object.keys(m), ...(obj(m.details) ? Object.keys(m.details) : [])];
+  const keys = [...Object.keys(m), ...(isObj(m.details) ? Object.keys(m.details) : [])];
   if (keys.some((k) => /pattern/i.test(k))) report(archAt, 'is missing, and the moment names a pattern: a pattern is not an architecture',
     'write the architecture of this moment as detailed-architecture, the path of a complete CALM architecture file');
   report(archAt, 'is missing', 'write the path of the complete CALM architecture of this moment as detailed-architecture');
@@ -59,13 +60,13 @@ function momentsOf(json, folder, report, notes) {
   const ids = new Set();
   return json.moments.map((m, i) => {
     const at = `$.moments[${i}]`;
-    if (!obj(m)) report(at, 'must be an object', 'write a moment with unique-id, name and details');
+    if (!isObj(m)) report(at, 'must be an object', 'write a moment with unique-id, name and details');
     if (!text(m['unique-id'])) report(`${at}.unique-id`, 'must be a non-empty string', 'give the moment a unique-id');
     if (ids.has(m['unique-id'])) report(`${at}.unique-id`, `duplicate unique-id "${m['unique-id']}"`, 'give each moment its own unique-id');
     ids.add(m['unique-id']);
     if (!text(m.name)) report(`${at}.name`, 'must be a non-empty string', 'name the moment, such as the release it describes');
     if (m.description !== undefined && typeof m.description !== 'string') report(`${at}.description`, 'must be a string', 'use a string, or "" for none');
-    const archAt = `${at}.details.detailed-architecture`, value = obj(m.details) ? m.details['detailed-architecture'] : undefined;
+    const archAt = `${at}.details.detailed-architecture`, value = isObj(m.details) ? m.details['detailed-architecture'] : undefined;
     if (value === undefined) noArchitecture(m, archAt, report);
     calmPath(value, archAt, 'the path of a CALM architecture file', 'versions/v1.architecture.json', report);
     return { id: m['unique-id'], raw: m, place: at, name: m.name, description: typeof m.description === 'string' ? m.description : '', path: value,
@@ -340,7 +341,7 @@ export function specFromTimeline(json, file, folder) {
 
 // A pacing: five seconds for each step (TAIL), with the second file's pacing laid over it. A pacing that is not an object is kept as
 // written, so that validate names it.
-const pacingOf = (p) => (p === undefined ? { tail: TAIL } : obj(p) ? { tail: TAIL, ...p } : p);
+const pacingOf = (p) => (p === undefined ? { tail: TAIL } : isObj(p) ? { tail: TAIL, ...p } : p);
 
 // The top-level fields a timeline does not draw (TASK-197.3): a flow, the parts, stories, traffic and badge rules belong to the CALM files
 // and the moments. A diagram is the layered picture or none.
@@ -414,7 +415,7 @@ function stepsOverlayOf(list, steps) {
   const seen = new Set();
   listOf(list, '$.steps').forEach((e, i) => {
     const p = `$.steps[${i}]`;
-    ok(obj(e), p, 'must be an object', 'write { "moment": "<unique-id of a moment>", "title": "...", "caption": "..." }');
+    ok(isObj(e), p, 'must be an object', 'write { "moment": "<unique-id of a moment>", "title": "...", "caption": "..." }');
     for (const k of Object.keys(e)) stepKeyRefused(k, p);
     ok(text(e.moment), `${p}.moment`, 'must be the unique-id of a moment', 'name the moment by its unique-id, as the timeline file writes it');
     if (!at.has(e.moment)) {

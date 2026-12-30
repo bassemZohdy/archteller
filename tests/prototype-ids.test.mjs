@@ -3,17 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { checkStories } from '../scripts/stories.mjs';
 import { assignLayers } from '../scripts/relations.mjs';
 import { badgesOf } from '../scripts/badges.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const kinds = { svc: { color: '#38bdf8' } }, edgeKinds = { wire: { color: '#64748b' } }, traffic = { req: { color: '#38bdf8', shape: 'circle', filled: true } };
 const card = (id, layer) => ({ id, kind: 'svc', title: id, sub: [], size: [120, 44], layer });
@@ -38,7 +36,7 @@ test('TASK-189 ids: the layers of cards named like Object.prototype members are 
   assert.deepEqual(s.nodes.map((n) => n.layer), [0, 1]);
 });
 test('TASK-189 ids: a story picture with cards named constructor and toString builds and marks their stories', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-ids-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-ids-'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(stories({})));
   const r = spawnSync(process.execPath, [BUILD, file, join(dir, 'out')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);

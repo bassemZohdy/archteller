@@ -1,12 +1,13 @@
 // The worked examples together cover every spec feature, so a regression in one shows up in a build.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validate } from '../scripts/validate.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { parseSpec } from '../scripts/read-spec.mjs';
+import { bakedData } from '../scripts/export.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const specs = readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory())
   .map((d) => parseSpec(join(root, 'examples', d.name, 'spec.json'))); // the finished spec: a spec with calm reads its CALM file
 const any = (f) => specs.some(f);
@@ -38,7 +39,6 @@ for (const [name, f] of Object.entries(features)) test(`an example covers ${name
 // Entity-relationship and class diagrams are not a diagram type of their own: they are layered diagrams whose
 // nodes list fields or methods as sub-lines and whose link labels carry cardinality or relation names.
 test('an entity-relationship style spec and a class style spec validate and build', async () => {
-  const { validate } = await import('../scripts/validate.mjs');
   const node = (id, layer, ports, sub) => ({ id, kind: 'k', title: id, sub, size: [150, 22 + 15 * sub.length + 30], layer, order: 1, ports });
   const mk = (nodes, links) => ({ version: 1, title: 't', kinds: { k: { color: '#a5b4fc' } }, edgeKinds: { r: { color: '#64748b' } },
     traffic: { q: { color: '#38bdf8', shape: 'circle', filled: true } }, nodes, links, steps: [{ title: 'a', caption: 'b', journeys: [{ id: 'j', kind: 'q', at: 0.4, route: ['a', 'b'] }] }] });
@@ -49,4 +49,20 @@ test('an entity-relationship style spec and a class style spec validate and buil
 });
 test('a spec without a checklist hides the empty "What we add" panel', () => {
   assert.match(readFileSync(join(root, 'scripts/runtime.js'), 'utf8'), /checklist\.length\) \$\('#adds'\)\.hidden = true/);
+});
+
+// TASK-239: the Size column of the README's tables is written by hand, and three of its numbers had gone stale.
+test('TASK-239 the README lists every example, with its true size', () => {
+  const rows = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/^\| \[`examples\/([\w-]+)`\].*\| ([^|]*) \|\r?$/gm)];
+  assert.deepEqual(rows.map((r) => r[1]).sort(), readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort());
+  for (const [, name, size] of rows) {
+    const s = parseSpec(join(root, 'examples', name, 'spec.json')), page = bakedData(readFileSync(join(root, 'examples', name, 'index.html'), 'utf8'));
+    const count = { links: s.links?.length, lanes: s.lanes?.length, boxes: s.groups?.length, steps: page.steps.length, moments: null };
+    for (const word of ['messages', 'dependencies', 'relationships']) count[word] = count.links;
+    if (s.lanes) Object.assign(count, { steps: s.nodes.length, 'story steps': page.steps.length }); // a swimlane's cards are steps too
+    for (const [, n, word] of size.matchAll(/(\d+) ([a-z ]+)/g)) {
+      const real = word in count ? count[word] : s.nodes.length;
+      if (real !== null) assert.equal(Number(n), real, `${name}: "${size}"`);
+    }
+  }
 });

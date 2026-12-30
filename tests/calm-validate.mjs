@@ -7,11 +7,10 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { calmKind } from '../scripts/calm.mjs';
+import { root } from './helpers.mjs';
 
 const VERSION = '1.78.1';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.argv[2];
 if (!out) { console.error('Usage: node tests/calm-validate.mjs <report-dir>'); process.exit(2); }
 mkdirSync(out, { recursive: true });

@@ -7,12 +7,8 @@ import { closest } from './unknown-fields.mjs';
 import { RESERVED } from './stories.mjs';
 import { readOptions, decisionsOf } from './calm-options.mjs';
 import { leftOutNotes } from './calm-fields.mjs';
-import { flat, isObj, text, schemaNotes, interfacesOf, interfaceNotes, protocolOf, controlsOf, adrsOf, metadataOf, patternOf, mergeInfo, labelOf, aboutOf, clean } from './calm-info.mjs';
-export { flat };
-
-// The mark of a spec made from a CALM file: an enumerable symbol key, so `{...spec}` keeps it while Object.keys and JSON ignore it.
-// Symbol.for, so that stories.mjs can read the mark without importing this module (which imports stories.mjs).
-export const CALM = Symbol.for('archteller.calm');
+import { schemaNotes, interfacesOf, interfaceNotes, protocolOf, controlsOf, adrsOf, metadataOf, patternOf, mergeInfo, labelOf, aboutOf, clean } from './calm-info.mjs';
+import { CALM, flat, isObj, text } from './values.mjs';
 
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const RELATIONS = ['interacts', 'connects', 'deployed-in', 'composed-of', 'options'];

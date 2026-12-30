@@ -3,17 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The OAuth example with a second phase and three self-messages is about 780 px high: natural mode at 1:1, and
 // step 3 acts below the fold.
 const tall = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-reveal-'));
+  const dir = tempDir('asb-reveal-');
   const s = JSON.parse(readFileSync(join(root, 'examples/18-oauth-login/spec.json'), 'utf8'));
   // Three self-messages inside the first phase push the API call (m9, the first wire of step 3) below the fold.
   const at = s.links.findIndex((l) => l.id === 'm9');

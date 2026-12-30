@@ -4,15 +4,14 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
-import { CALM } from '../scripts/calm.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { launch, skip, url } from './helpers-browser.mjs';
 import { part, link, V, timeline, tmp } from './helpers-timeline.mjs';
+import { CALM } from '../scripts/values.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = (nodes, relationships, more = {}) => ({ nodes, relationships, ...more });
 const page = (file) => { const out = tmp(); execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, out]); return join(out, 'index.html'); };
 const load = (versions, more) => { const spec = parseSpec(timeline(versions, more)); validate(spec); return spec; };

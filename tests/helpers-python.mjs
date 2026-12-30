@@ -2,12 +2,12 @@
 // check with tests/ on its path (so `from page_browser import launch` works), and turns the outcome into a skip or an assert.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { root } from './helpers-browser.mjs';
+import { tempDir } from './helpers.mjs';
+import { root } from './helpers.mjs';
 
-export const testsDir = join(root, 'tests');
+const testsDir = join(root, 'tests');
 
 // The first interpreter that imports every module wins: ARCHTELLER_PYTHON, then python3, then python.
 // A program that does not exist simply fails the probe and the next one is tried.
@@ -22,7 +22,7 @@ export const runPython = (t, { modules, source, args = [] }) => {
   // ARCHTELLER_REQUIRE_BROWSER (set by CI's browsers job) turns a missing interpreter into a failure, not a skip (TASK-185).
   if (!py && process.env.ARCHTELLER_REQUIRE_BROWSER) assert.fail(`python with ${modules.join(', ')} is required here`);
   if (!py) { t.skip('python deps missing'); return null; }
-  const file = join(mkdtempSync(join(tmpdir(), 'asb-py-')), 'check.py');
+  const file = join(tempDir('asb-py-'), 'check.py');
   writeFileSync(file, source);
   const env = { ...process.env, PYTHONPATH: [testsDir, process.env.PYTHONPATH].filter(Boolean).join(delimiter) };
   const r = spawnSync(py, [file, ...args], { encoding: 'utf8', env });

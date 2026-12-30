@@ -55,12 +55,12 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1991 (1998 in 0.1.13) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8800 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1995 (1998 in 0.1.13) |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8813 |
 | `SKILL.md` | ≤ 150 lines | 63 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (27, 40, 46, 49, 50, 52, 53); the stories of 44, 45, 47 and 51 are short on purpose |
-| Node tests | all pass | 1107 of 1107, with Python, Playwright and Chromium at hand |
+| Node tests | all pass | 1123 of 1123, with Python, Playwright and Chromium at hand |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 
@@ -79,7 +79,7 @@ In the original builder, the last declared edge for an unordered node pair won e
 | Building access | 47.8 s | 56.5 s | Requests use `a_p` and the return uses `p_a` even after reversing link order |
 | Support hand-off | 82.3 s | 75.5 s | The final hop uses `l8` to reach Done |
 
-Three examples retain one crossing each, in batch-to-streaming, building access and refund processing. No example gained a crossing. Geometry checks cannot establish that a path expresses the author's intent. Use explicit link ids to distinguish same-direction alternatives.
+Three examples kept one crossing each, in batch-to-streaming, building access and refund processing; no example gained one. The counts of every example today are in its `verify.json`, and a test holds them. Geometry checks cannot establish that a path expresses the author's intent. Use explicit link ids to distinguish same-direction alternatives.
 
 ### Authoring and review
 
@@ -97,7 +97,7 @@ The default comparison remains focused on diagram parts. Use `diff --full --json
 
 - Safari itself and browsers on phones (five pages run through the same gates in Firefox and in WebKit, the engine of Safari, on every push), a text-size gate below 1280 px (narrower widths have layout tests for the controls only), real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Text contrast in the light theme is not measured by the verifier; only the derived kind, link and packet colours are tested for 3:1.
-- Shapes are checked for text width by the validator, not for text overflowing a curved edge. `cloud` and `document` are used in one example each.
+- Shapes are checked for text width by the validator, not for text overflowing a curved edge.
 - Sequence diagrams have no notes. Activation bars and alt/loop/opt frames (`FEAT-027`) have the verifier and tests as their evidence.
 - Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
 - An editor UI and video export are out of scope and not added. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above; the frames of a GIF are checked by the `exports` gate.

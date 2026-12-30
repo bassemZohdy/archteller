@@ -9,6 +9,7 @@
 //   orphans      warn about a node with no link
 //   emptyLinks   a spec may have no links at all
 //   budget       {nodes?, links?, linkWord?} density limits that warn
+//   ownSize      the type works out the card size itself (a bar as long as its task), and limits it itself
 //   layerGap     pixels between layers in the layered layout (default 34); wider for long link end markers
 //   prep(s)      fills defaults before any check (a missing kind, a layer)
 //   spec(s, ok)  checks on the whole spec, before nodes
@@ -55,7 +56,7 @@ export const TYPES = {
     } },
   timeline: {
     fixHints: { room: 'give a task another row', crosses: 'give one of the two tasks (or the one the link passes) another row, so the link has a clear column' },
-    noun: 'task', direction: false, flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
+    noun: 'task', ownSize: true, direction: false, flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
     spec(s, ok) {
       ok(s.unit === undefined || (Number.isFinite(s.unit) && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it');
       ok(s.axis === undefined || (s.axis && typeof s.axis === 'object' && !Array.isArray(s.axis)), '$.axis', 'must be an object', 'use {labels: [strings]} or omit it');
