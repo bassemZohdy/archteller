@@ -33,6 +33,8 @@ export const bakedData = (html) => {
   throw new Error('export: no baked DATA found in the built page');
 };
 
+// A ghosted card or wire that is dimmed too keeps the opacity of the ghost: an attribute written twice makes the file invalid.
+const once = (attrs) => { let seen = false; return attrs.replace(/ opacity="[^"]*"/g, (m) => { const first = !seen; seen = true; return first ? m : ''; }); };
 // Same state rules as scripts/runtime.js: a step is 1-based here. A step's own appear/ghost lists
 // override the node's from/ghost for that step only; a step-level ghost is dimmed without NOT YET.
 const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
@@ -138,7 +140,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const [cx, cy] = lb ? labelCentre(lb, pts, folds) : [];
     const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${rnd(cx - lb.w / 2)}" y="${rnd(cy - lb.h / 2)}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`)
       + text({ class: 'lb', x: rnd(cx), y: rnd(cy - lb.h / 2 + 12), 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}${ed.badgeAt === undefined || !stp.linkBadges?.[ed.id] ? '' : pillAt(stp.linkBadges[ed.id], pointAt(pts, ed.badgeAt))}</g>`;
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${once(ghost + dimE(ed.id))}><path d="${rounded(pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}${ed.badgeAt === undefined || !stp.linkBadges?.[ed.id] ? '' : pillAt(stp.linkBadges[ed.id], pointAt(pts, ed.badgeAt))}</g>`;
   }).filter(Boolean);
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off' && !hid.nodes.has(n.id));
   const nodeSvg = shown.map((n) => {
@@ -151,7 +153,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 12, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${once((ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : '') + dimN(n, badge))}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeAt(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {

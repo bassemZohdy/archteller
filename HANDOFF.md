@@ -2,8 +2,9 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-29)
+## State (2026-12-30)
 
+- Unreleased after 0.1.13: full coverage of CALM 1.4 (TASK-216 to TASK-235, plan in `docs/plans/TASK-216-calm-coverage.md`). `scripts/calm.mjs` and `calm-spec.mjs` turn a CALM file into a spec, `calm-second.mjs` lays the second file over it, and each larger feature has a file of its own: `calm-options.mjs` (decisions), `detail-pages.mjs` (detailed architectures), `calm-timeline.mjs` and `calm-moments.mjs` (timelines), `calm-decorators.mjs`, `calm-c4.mjs` and `finos.mjs` (C4 mapping, node-type icons), `link-badges.js` (badges on wires). No version is bumped: the release waits for the maintainer.
 - What 0.1.13 brings (prepared 2026-12-29; its merge to `main` starts the release, and the maintainer approves both packages on npm): the 3D view as a stack of floors (TASK-210, TASK-214; `scripts/scene3d.mjs` places it at build time, `scripts/view3d.js` draws it), wire types from CALM metadata (TASK-211), the story menu entry None (TASK-212), the Spread button (TASK-213, `scripts/spread.js`), and 38 examples instead of 45 (TASK-215).
 - What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
 - Last published: 0.1.12 on 2026-12-29 (tag `v0.1.12`, commit `b716a51`; `archteller@0.1.12` and `opencode-archteller@0.1.12` on npm, GitHub release with notes from the changelog). It was staged by hand from `main`, so npm's provenance names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).

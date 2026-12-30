@@ -64,6 +64,7 @@ test('TASK-230 the default mapping draws the C4 levels of the shop example', () 
   validate(spec);
   assert.deepEqual(spec.steps.map((s) => s.title), ['System context', 'Containers: The shop', ...shop.flows.map((f) => f.name)]);
   const box = spec.groups.find((g) => g.title === 'The shop');
+  assert.equal(spec.pacing.tail, 5, 'a level can be read');
   assert.deepEqual([box.closed, box.sub, spec.steps[1].zoom], [[1], ['[Software system]'], box.id]);
   assert.deepEqual(spec.nodes.find((n) => n.id === 'customer').sub, ['[Person]']);
   const data = bakedData(build(dir));

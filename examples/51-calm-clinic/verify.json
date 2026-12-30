@@ -1,4 +1,229 @@
 {
+  "label": "example",
+  "browser": "chrome",
+  "spec": "spec.json",
+  "html_kb": 97.7,
+  "steps": 7,
+  "console_errors": [],
+  "external_requests": [],
+  "stories": [
+    {
+      "id": "book-a-visit",
+      "title": "Book a visit",
+      "first": 1,
+      "steps": 5,
+      "durations": [
+        2.215,
+        2.491,
+        3.718,
+        2.621,
+        2.491
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump5": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00706
+      },
+      "loop": {
+        "sum_1x_s": 13.5,
+        "measured_8x_to_1x_s": 14.7,
+        "in_45_90": false,
+        "per_step_s": [
+          2.2,
+          2.5,
+          3.7,
+          2.6,
+          2.5
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "reminder",
+      "title": "How to remind a patient",
+      "first": 6,
+      "steps": 2,
+      "durations": [
+        2.409,
+        2.197
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.0043
+      },
+      "loop": {
+        "sum_1x_s": 4.6,
+        "measured_8x_to_1x_s": 4.9,
+        "in_45_90": false,
+        "per_step_s": [
+          2.4,
+          2.2
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    }
+  ],
+  "boundaries": {
+    "groups": 1,
+    "foldable": 1,
+    "folds": [
+      {
+        "group": "clinic",
+        "expanded_px": 292,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 6,
+        "edges_hidden": 5
+      }
+    ],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 5,
+    "after_11s_playing": false,
+    "at_1280": {
+      "chars": 877,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 48
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 877,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 48
+    }
+  },
+  "exports": {
+    "ok": true,
+    "frames": 11,
+    "problems": [],
+    "gif_frames": []
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.04,
+    "readable_natural": {
+      "chars": 868,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 48
+    },
+    "readable_fit": {
+      "chars": 877,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 48
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 242.0,
+      "controls": {
+        "story": 225.4,
+        "back": 213.2,
+        "pp": 218.5,
+        "next": 214.1,
+        "loop": 219.3,
+        "fit": 215.0,
+        "spread": 215.6,
+        "theme": 217.3,
+        "rate": 227.3
+      },
+      "controls_off_theme": []
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 22.2,
+      "controls": {
+        "story": 53.0,
+        "back": 64.0,
+        "pp": 59.7,
+        "next": 62.4,
+        "loop": 59.1,
+        "fit": 62.5,
+        "spread": 62.2,
+        "theme": 60.2,
+        "rate": 50.7
+      },
+      "controls_off_theme": []
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "22aee26d53de",
+    "rebuilds": [
+      "22aee26d53de",
+      "22aee26d53de"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,

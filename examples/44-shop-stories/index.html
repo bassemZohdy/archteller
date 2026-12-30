@@ -1139,7 +1139,7 @@ html('style', {}, document.head, '@media(min-width:1181px){h1{min-width:0;flex:0
 $('#title').title = DATA.title;
 
 const sel = html('select', { id: 'story', title: 'Choose a story', 'aria-label': 'Story' }, null);
-html('option', { value: '' }, sel, 'None (all wires)');
+if (!DATA.apart) html('option', { value: '' }, sel, 'None (all wires)');
 let parent = sel;
 ST.forEach((st, i) => {
 if (i === 0 || st.group !== ST[i - 1].group) parent = st.group ? html('optgroup', { label: st.group }, sel) : sel;
@@ -1148,7 +1148,7 @@ html('option', { value: st.id }, parent, st.title);
 $('#title').after(sel);
 sel.onchange = () => (sel.value ? goStory(sel.value) : showAll());
 const WHOLE = { title: 'All parts and wires', caption: 'Nothing plays here. Choose a story in the menu, or press Play, to go back to one.' };
-const showAll = () => go(cur, WHOLE);
+const showAll = () => { if (!DATA.apart) go(cur, WHOLE); };
 
 $('#adds').hidden = false;
 $('#adds h3').textContent = 'Steps';
@@ -1195,7 +1195,7 @@ if (j === n - 1) li.firstChild.setAttribute('aria-current', 'step'); else li.fir
 
 HOOK.span = (i) => { const k = storyAt(i); return k < 0 ? null : [ST[k].start, ST[k].start + ST[k].count - 1]; };
 HOOK.away = (item, i) => !all && !(item.in || []).includes(storyAt(i));
-const none = q.get('story') === 'none' && !ST.some((st) => st.id === 'none');
+const none = !DATA.apart && q.get('story') === 'none' && !ST.some((st) => st.id === 'none');
 HOOK.whole = () => (none ? WHOLE : null);
 HOOK.start = () => {
 if (!q.has('story')) return undefined;

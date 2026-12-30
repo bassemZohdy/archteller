@@ -6,7 +6,7 @@ Read this when the user has an architecture in CALM, the Common Architecture Lan
 
 FINOS has a skill for that, and this document does not repeat it. ArchTeller reads the result.
 
-- **By hand or with the user:** `npx @finos/calm-cli init-ai -p claude` puts FINOS's `calm` skill into the repository (`-p` also takes `copilot`, `kiro`, `codex`, `bob` and `opencode`). It guides nodes, relationships, interfaces, controls, flows, patterns and timelines.
+- **By hand or with the user:** `calm init-ai -p claude`, from FINOS's command line tool (the package `@finos/calm-cli`), puts FINOS's `calm` skill into the repository (`-p` also takes `copilot`, `kiro`, `codex`, `bob` and `opencode`). It guides nodes, relationships, interfaces, controls, flows, patterns and timelines.
 - **From code:** FINOS's architecture-discovery skill reads a repository and writes a first draft: <https://calm.finos.org/tutorials/build-a-calm-architecture/architecture-discovery-skill-tutorial>. It is a draft; go through it with someone who knows the system.
 - Some of FINOS's guides still show the schema of release 1.3 and `protocol` on a relationship. In 1.4 the protocol is a field of the destination's interface. ArchTeller reads both.
 - For the picture, two things matter beyond the rules of CALM: at least one flow, and `wire-type` in the metadata of the relationships (see "Types of wires").
@@ -318,7 +318,7 @@ A decorator that belongs to another architecture, or names a part that is not th
 A pattern says what an architecture must look like. ArchTeller never draws one: it is for checking. When the user has a pattern, or one is in the repository, check the architecture against it before you build, and stop when it fails:
 
 ```bash
-npx @finos/calm-cli validate -p <pattern> -a <architecture>
+calm validate -p <pattern> -a <architecture>
 archteller build <architecture> out/
 ```
 

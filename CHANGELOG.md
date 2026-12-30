@@ -38,6 +38,7 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 ### Fixed
 
 - A warning about a CALM file could name the wrong part: the place in the file was read as a place in the picture.
+- An exported SVG with a wire or card that is both ghosted and dimmed was not valid XML.
 
 ### Internal
 

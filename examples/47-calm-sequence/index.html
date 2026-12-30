@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leaving a parking garage, from a CALM flow file</title>
-<style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-actor:#c47e09;--k-service:#229f8f;--k-database:#5694e1;--k-ecosystem:#ad77e3;--e-link:#64748b;--e-answer:#37a660;--t-request:#2d97c6;--t-answer:#37a660}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-actor:#f59e0b;--k-service:#2dd4bf;--k-database:#60a5fa;--k-ecosystem:#c084fc;--e-link:#64748b;--e-answer:#4ade80;--t-request:#38bdf8;--t-answer:#4ade80} *{box-sizing:border-box}
+<title>A parking garage, from two CALM flow files</title>
+<style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--fail:#b91c1c;--faili:#ffffff;--k-actor:#8b5cf6;--k-service:#059bb4;--k-database:#0ea674;--k-ecosystem:#0d9ddd;--e-link:#64748b;--e-answer:#37a660;--t-request:#2d97c6;--t-answer:#37a660}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--fail:#f87171;--faili:#1c0505;--k-actor:#8b5cf6;--k-service:#06b6d4;--k-database:#10b981;--k-ecosystem:#0ea5e9;--e-link:#64748b;--e-answer:#4ade80;--t-request:#38bdf8;--t-answer:#4ade80} *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
 body{display:flex;flex-direction:column}
 header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -177,7 +177,9 @@ button,select{white-space:nowrap}
 <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18"/><path d="M9 7h2M9 11h2M9 15h2"/></g></symbol>
 <symbol id="i-model" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/><path d="M19 3v4M17 5h4"/></g></symbol>
 <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.8-1.6l-3 3 .6 2.2 2.2.6 1.7-1.7a4.5 4.5 0 0 1-6.3 4.9L8.6 20.8a2.1 2.1 0 0 1-3-3l6.9-6.9a4.5 4.5 0 0 1 2-4.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-</defs>
+<symbol id="i-calm-actor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M5.5 21c0-3.5 2.9-6.5 6.5-6.5s6.5 3 6.5 6.5" stroke-linecap="round"/></g></symbol>
+<symbol id="i-calm-service" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round"/></g></symbol>
+<symbol id="i-calm-ecosystem" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2Z" stroke-linejoin="round"/></g></symbol></defs>
   <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
   <rect id="clock" width="1" height="1" opacity="0"/>
 </svg></main>
@@ -195,7 +197,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Leaving a parking garage, from a CALM flow file","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-actor":"#f59e0b","--k-service":"#2dd4bf","--k-database":"#60a5fa","--k-ecosystem":"#c084fc","--e-link":"#64748b","--e-answer":"#4ade80","--t-request":"#38bdf8","--t-answer":"#4ade80"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-actor":"#c47e09","--k-service":"#229f8f","--k-database":"#5694e1","--k-ecosystem":"#ad77e3","--e-link":"#64748b","--e-answer":"#37a660","--t-request":"#2d97c6","--t-answer":"#37a660"}},"kinds":{"actor":{"color":"var(--k-actor)","icon":"user"},"service":{"color":"var(--k-service)","icon":"gear"},"database":{"color":"var(--k-database)","shape":"database"},"ecosystem":{"color":"var(--k-ecosystem)","icon":"cloud"}},"edgeKinds":{"link":{"color":"var(--e-link)"},"answer":{"color":"var(--e-answer)","dash":"5 4"}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"answer":{"color":"var(--t-answer)","shape":"circle","filled":false}},"legend":[{"kind":"request","label":"Request"},{"kind":"answer","label":"Answer"}],"badgeRules":[],"pacing":{},"steps":[{"title":"What is open?","caption":"The driver stops at the exit. The gate asks what is open. The till looks up the arrival. Arrived at 9:10.","journeys":[{"id":"t1","kind":"request","links":["t1"],"at":0.4,"hops":[["t1",1]]},{"id":"t2","kind":"request","links":["t2"],"at":"t1.end","offset":0.2,"hops":[["t2",1]]},{"id":"t3","kind":"request","links":["t3"],"at":"t2.end","offset":0.2,"hops":[["t3",1]]},{"id":"t4","kind":"answer","links":["t4"],"at":"t3.end","offset":0.2,"hops":[["t4",1]]}],"focus":true,"chips":[{"node":"till","text":"6 euro","at":"t4.end","dur":2}]},{"title":"The money","caption":"The till takes 6 euro. The bank says yes. Nothing is open.","journeys":[{"id":"t5","kind":"request","links":["t5"],"at":0.4,"hops":[["t5",1]]},{"id":"t6","kind":"answer","links":["t6"],"at":"t5.end","offset":0.2,"hops":[["t6",1]]},{"id":"t7","kind":"answer","links":["t7"],"at":"t6.end","offset":0.2,"hops":[["t7",1]]}],"focus":true,"chips":[{"node":"bank","text":"paid","at":"t6.start","dur":2,"tone":"ok"}]},{"title":"The gate opens","caption":"The gate writes the end of the visit. One more place is free. The gate opens.","journeys":[{"id":"t8","kind":"request","links":["t8"],"at":0.4,"hops":[["t8",1]]},{"id":"t9","kind":"request","links":["t9"],"at":"t8.end","offset":0.2,"hops":[["t9",1]]},{"id":"t10","kind":"answer","links":["t10"],"at":"t9.end","offset":0.2,"hops":[["t10",1]]}],"focus":true}],"checklist":[],"view":[10,-8,984,482],"scale":1.2199170124481329,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{"6 euro":61,"paid":45},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"driver","kind":"actor","icon":"user","life":406,"title":"Driver","from":1,"ghost":[],"newAt":0,"about":"Parks the car.","badges":{},"lines":[{"text":"Driver","cls":"t","h":16,"y":18.5,"x":34},{"text":"actor","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-actor)","cx":83,"x":18,"y":0,"w":130,"h":44},{"id":"gate","kind":"service","icon":"gear","life":406,"title":"Gate","from":1,"ghost":[],"newAt":0,"about":"Reads the number plate and opens.","badges":{},"lines":[{"text":"Gate","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":249,"x":184,"y":0,"w":130,"h":44},{"id":"till","kind":"service","icon":"gear","life":406,"title":"Till","from":1,"ghost":[],"newAt":0,"about":"Works out the price.","badges":{},"lines":[{"text":"Till","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":415,"x":350,"y":0,"w":130,"h":44},{"id":"visits","kind":"database","shape":"database","life":406,"title":"Visits","from":1,"ghost":[],"newAt":0,"about":"Every car that came and went.","badges":{},"lines":[{"text":"Visits","cls":"t","h":16,"y":23.5,"x":14},{"text":"database","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-database)","cx":581,"x":516,"y":0,"w":130,"h":44},{"id":"bank","kind":"ecosystem","icon":"cloud","life":406,"title":"Bank","from":1,"ghost":[],"newAt":0,"about":"Another company. Takes the money.","badges":{},"lines":[{"text":"Bank","cls":"t","h":16,"y":18.5,"x":34},{"text":"ecosystem","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-ecosystem)","cx":747,"x":682,"y":0,"w":130,"h":44},{"id":"spaces","kind":"service","icon":"gear","life":406,"title":"Spaces","from":1,"ghost":[],"newAt":0,"about":"Counts the free places.","badges":{},"lines":[{"text":"Spaces","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":913,"x":848,"y":0,"w":130,"h":44}],"edges":[{"id":"t1","kind":"link","a":"driver","b":"gate","from":1,"ghost":[],"pts":[[83,102],[249,102]],"label":{"text":"at the exit","x":125,"y":83,"w":82,"h":16}},{"id":"t2","kind":"link","a":"gate","b":"till","from":1,"ghost":[],"pts":[[249,138],[415,138]],"label":{"text":"what is open?","x":280,"y":119,"w":104,"h":16}},{"id":"t3","kind":"link","a":"till","b":"visits","from":1,"ghost":[],"pts":[[415,174],[581,174]],"label":{"text":"when did it come?","x":432,"y":155,"w":132,"h":16}},{"id":"t4","kind":"answer","a":"visits","b":"till","from":1,"ghost":[],"pts":[[581,210],[415,210]],"label":{"text":"Arrived at 9:10","x":441,"y":191,"w":114,"h":16}},{"id":"t5","kind":"link","a":"till","b":"bank","from":1,"ghost":[],"pts":[[415,246],[747,246]],"label":{"text":"The till takes 6 euro","x":506.5,"y":227,"w":149,"h":16}},{"id":"t6","kind":"answer","a":"bank","b":"till","from":1,"ghost":[],"pts":[[747,282],[415,282]],"label":{"text":"The bank says yes","x":514,"y":263,"w":134,"h":16}},{"id":"t7","kind":"answer","a":"till","b":"gate","from":1,"ghost":[],"pts":[[415,318],[249,318]],"label":{"text":"Nothing is open","x":275.5,"y":299,"w":113,"h":16}},{"id":"t8","kind":"link","a":"gate","b":"visits","from":1,"ghost":[],"pts":[[249,354],[581,354]],"label":{"text":"visit ended","x":373,"y":335,"w":84,"h":16}},{"id":"t9","kind":"link","a":"gate","b":"spaces","from":1,"ghost":[],"pts":[[249,390],[913,390]],"label":{"text":"One more place is free","x":501.5,"y":371,"w":159,"h":16}},{"id":"t10","kind":"answer","a":"gate","b":"driver","from":1,"ghost":[],"pts":[[249,426],[83,426]],"label":{"text":"The gate opens","x":110.5,"y":407,"w":111,"h":16}}],"frames":[],"bars":[]};
+const DATA={"title":"A parking garage, from two CALM flow files","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-actor":"#8b5cf6","--k-service":"#06b6d4","--k-database":"#10b981","--k-ecosystem":"#0ea5e9","--e-link":"#64748b","--e-answer":"#4ade80","--t-request":"#38bdf8","--t-answer":"#4ade80"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-actor":"#8b5cf6","--k-service":"#059bb4","--k-database":"#0ea674","--k-ecosystem":"#0d9ddd","--e-link":"#64748b","--e-answer":"#37a660","--t-request":"#2d97c6","--t-answer":"#37a660"}},"kinds":{"actor":{"color":"var(--k-actor)","icon":"calm-actor"},"service":{"color":"var(--k-service)","icon":"calm-service"},"database":{"color":"var(--k-database)","shape":"database"},"ecosystem":{"color":"var(--k-ecosystem)","icon":"calm-ecosystem"}},"edgeKinds":{"link":{"color":"var(--e-link)"},"answer":{"color":"var(--e-answer)","dash":"5 4"}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"answer":{"color":"var(--t-answer)","shape":"circle","filled":false}},"legend":[{"kind":"request","label":"Request"},{"kind":"answer","label":"Answer"}],"badgeRules":[],"pacing":{},"steps":[{"title":"Driver → Gate","caption":"The driver stops at the entry.","journeys":[{"id":"t1","kind":"request","links":["enter-the-garage-t1"],"at":0.4,"hops":[["enter-the-garage-t1",1]]}],"focus":true},{"title":"Gate → Spaces","caption":"The gate asks for a free place. 12 places are free.","journeys":[{"id":"t2","kind":"request","links":["enter-the-garage-t2"],"at":0.4,"hops":[["enter-the-garage-t2",1]]},{"id":"t3","kind":"answer","links":["enter-the-garage-t3"],"at":"t2.end","offset":0.2,"hops":[["enter-the-garage-t3",1]]}],"focus":true},{"title":"Gate → Visits","caption":"The gate writes the arrival, 9:10.","journeys":[{"id":"t4","kind":"request","links":["enter-the-garage-t4"],"at":0.4,"hops":[["enter-the-garage-t4",1]]}],"focus":true},{"title":"Gate → Driver","caption":"The gate opens.","journeys":[{"id":"t5","kind":"answer","links":["enter-the-garage-t5"],"at":0.4,"hops":[["enter-the-garage-t5",1]]}],"focus":true},{"title":"What is open?","caption":"The driver stops at the exit. The gate asks what is open. The till looks up the arrival. Arrived at 9:10.","journeys":[{"id":"t1","kind":"request","links":["leave-the-garage-t1"],"at":0.4,"hops":[["leave-the-garage-t1",1]]},{"id":"t2","kind":"request","links":["leave-the-garage-t2"],"at":"t1.end","offset":0.2,"hops":[["leave-the-garage-t2",1]]},{"id":"t3","kind":"request","links":["leave-the-garage-t3"],"at":"t2.end","offset":0.2,"hops":[["leave-the-garage-t3",1]]},{"id":"t4","kind":"answer","links":["leave-the-garage-t4"],"at":"t3.end","offset":0.2,"hops":[["leave-the-garage-t4",1]]}],"focus":true,"chips":[{"node":"till","text":"6 euro","at":"t4.end","dur":2}]},{"title":"The money","caption":"The till takes 6 euro. The bank says yes. Nothing is open.","journeys":[{"id":"t5","kind":"request","links":["leave-the-garage-t5"],"at":0.4,"hops":[["leave-the-garage-t5",1]]},{"id":"t6","kind":"answer","links":["leave-the-garage-t6"],"at":"t5.end","offset":0.2,"hops":[["leave-the-garage-t6",1]]},{"id":"t7","kind":"answer","links":["leave-the-garage-t7"],"at":"t6.end","offset":0.2,"hops":[["leave-the-garage-t7",1]]}],"focus":true,"chips":[{"node":"bank","text":"paid","at":"t6.start","dur":2,"tone":"ok"}]},{"title":"The gate opens","caption":"The gate writes the end of the visit. One more place is free. The gate opens.","journeys":[{"id":"t8","kind":"request","links":["leave-the-garage-t8"],"at":0.4,"hops":[["leave-the-garage-t8",1]]},{"id":"t9","kind":"request","links":["leave-the-garage-t9"],"at":"t8.end","offset":0.2,"hops":[["leave-the-garage-t9",1]]},{"id":"t10","kind":"answer","links":["leave-the-garage-t10"],"at":"t9.end","offset":0.2,"hops":[["leave-the-garage-t10",1]]}],"focus":true}],"checklist":[],"view":[10,-8,984,482],"scale":1.2074688796680497,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{"6 euro":61,"paid":45},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"driver","kind":"actor","icon":"calm-actor","in":[0,1],"life":406,"title":"Driver","from":1,"ghost":[],"newAt":0,"about":"Parks the car.","badges":{},"lines":[{"text":"Driver","cls":"t","h":16,"y":18.5,"x":34},{"text":"actor","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-actor)","cx":83,"x":18,"y":0,"w":130,"h":44},{"id":"gate","kind":"service","icon":"calm-service","in":[0,1],"life":406,"title":"Gate","from":1,"ghost":[],"newAt":0,"about":"Reads the number plate and opens.","badges":{},"lines":[{"text":"Gate","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":249,"x":184,"y":0,"w":130,"h":44},{"id":"spaces","kind":"service","icon":"calm-service","in":[0,1],"life":406,"title":"Spaces","from":1,"ghost":[],"newAt":0,"about":"Counts the free places.","badges":{},"lines":[{"text":"Spaces","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":415,"x":350,"y":0,"w":130,"h":44},{"id":"visits","kind":"database","in":[0,1],"shape":"database","life":406,"title":"Visits","from":1,"ghost":[],"newAt":0,"about":"Every car that came and went.","badges":{},"lines":[{"text":"Visits","cls":"t","h":16,"y":23.5,"x":14},{"text":"database","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-database)","cx":581,"x":516,"y":0,"w":130,"h":44},{"id":"till","kind":"service","icon":"calm-service","in":[1],"life":406,"title":"Till","from":1,"ghost":[],"newAt":0,"about":"Works out the price.","badges":{},"lines":[{"text":"Till","cls":"t","h":16,"y":18.5,"x":34},{"text":"service","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-service)","cx":747,"x":682,"y":0,"w":130,"h":44},{"id":"bank","kind":"ecosystem","icon":"calm-ecosystem","in":[1],"life":406,"title":"Bank","from":1,"ghost":[],"newAt":0,"about":"Another company. Takes the money.","badges":{},"lines":[{"text":"Bank","cls":"t","h":16,"y":18.5,"x":34},{"text":"ecosystem","cls":"s","h":15,"y":33.5,"x":34}],"color":"var(--k-ecosystem)","cx":913,"x":848,"y":0,"w":130,"h":44}],"edges":[{"id":"enter-the-garage-t1","kind":"link","a":"driver","b":"gate","in":[0],"about":"Drives in and out.","from":1,"ghost":[],"pts":[[83,102],[249,102]],"label":{"text":"at the entry","x":121.5,"y":83,"w":89,"h":16}},{"id":"enter-the-garage-t2","kind":"link","a":"gate","b":"spaces","in":[0],"about":"Asks for a place.","from":1,"ghost":[],"pts":[[249,138],[415,138]],"label":{"text":"a free place?","x":283,"y":119,"w":98,"h":16}},{"id":"enter-the-garage-t3","kind":"answer","a":"spaces","b":"gate","in":[0],"about":"Asks for a place.","from":1,"ghost":[],"pts":[[415,174],[249,174]],"label":{"text":"12 places are free","x":265.5,"y":155,"w":133,"h":16}},{"id":"enter-the-garage-t4","kind":"link","a":"gate","b":"visits","in":[0],"about":"Writes each visit.","from":1,"ghost":[],"pts":[[249,210],[581,210]],"label":{"text":"The gate writes the arrival, 9:10","x":302.5,"y":191,"w":225,"h":16}},{"id":"enter-the-garage-t5","kind":"answer","a":"gate","b":"driver","in":[0],"about":"Drives in and out.","from":1,"ghost":[],"pts":[[249,246],[83,246]],"label":{"text":"The gate opens","x":110.5,"y":227,"w":111,"h":16}},{"id":"leave-the-garage-t1","kind":"link","a":"driver","b":"gate","in":[1],"about":"Drives in and out.","from":1,"ghost":[],"pts":[[83,102],[249,102]],"label":{"text":"at the exit","x":125,"y":83,"w":82,"h":16}},{"id":"leave-the-garage-t2","kind":"link","a":"gate","b":"till","in":[1],"about":"Asks what is open.","from":1,"ghost":[],"pts":[[249,138],[747,138]],"label":{"text":"what is open?","x":446,"y":119,"w":104,"h":16}},{"id":"leave-the-garage-t3","kind":"link","a":"till","b":"visits","in":[1],"about":"Reads the time of arrival.","from":1,"ghost":[],"pts":[[747,174],[581,174]],"label":{"text":"when did it come?","x":598,"y":155,"w":132,"h":16}},{"id":"leave-the-garage-t4","kind":"answer","a":"visits","b":"till","in":[1],"about":"Reads the time of arrival.","from":1,"ghost":[],"pts":[[581,210],[747,210]],"label":{"text":"Arrived at 9:10","x":607,"y":191,"w":114,"h":16}},{"id":"leave-the-garage-t5","kind":"link","a":"till","b":"bank","in":[1],"about":"Takes the money.","from":1,"ghost":[],"pts":[[747,246],[913,246]],"label":{"text":"6 euro, please","x":777,"y":227,"w":106,"h":16}},{"id":"leave-the-garage-t6","kind":"answer","a":"bank","b":"till","in":[1],"about":"Takes the money.","from":1,"ghost":[],"pts":[[913,282],[747,282]],"label":{"text":"The bank says yes","x":763,"y":263,"w":134,"h":16}},{"id":"leave-the-garage-t7","kind":"answer","a":"till","b":"gate","in":[1],"about":"Asks what is open.","from":1,"ghost":[],"pts":[[747,318],[249,318]],"label":{"text":"Nothing is open","x":441.5,"y":299,"w":113,"h":16}},{"id":"leave-the-garage-t8","kind":"link","a":"gate","b":"visits","in":[1],"about":"Writes each visit.","from":1,"ghost":[],"pts":[[249,354],[581,354]],"label":{"text":"visit ended","x":373,"y":335,"w":84,"h":16}},{"id":"leave-the-garage-t9","kind":"link","a":"gate","b":"spaces","in":[1],"about":"Asks for a place.","from":1,"ghost":[],"pts":[[249,390],[415,390]],"label":{"text":"one more is free","x":272.5,"y":371,"w":119,"h":16}},{"id":"leave-the-garage-t10","kind":"answer","a":"gate","b":"driver","in":[1],"about":"Drives in and out.","from":1,"ghost":[],"pts":[[249,426],[83,426]],"label":{"text":"The gate opens","x":110.5,"y":407,"w":111,"h":16}}],"frames":[],"bars":[],"apart":true,"stories":[{"id":"enter-the-garage","title":"Enter the garage","group":null,"about":"From the barrier to a free place.","start":0,"count":4},{"id":"leave-the-garage","title":"Leave the garage","group":null,"about":"From the exit to the open gate.","start":4,"count":3}]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -1039,6 +1041,202 @@ if (e.key === 'Escape' && on) close();
 else if (e.key === 'r' && !e.target.matches('input,select') && !e.ctrlKey && !e.metaKey && !e.altKey) (on ? close : open)();
 });
 Object.assign(window.__storyboard, { route: () => entries().map(words), showRoute: open });
+})();
+(() => {
+const ST = DATA.stories;
+const storyAt = (i) => ST.findIndex((st) => i >= st.start && i < st.start + st.count);
+html('style', {}, document.head, '@media(min-width:1181px){h1{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}}'
++ '#story{max-width:200px;font-weight:700}@media(min-width:1181px) and (max-width:1400px){header{gap:8px}#story{max-width:160px}#ctl button{padding:5px 6px}}'
++ '#adds p.about{margin:1px 0 3px;color:var(--sub);font-size:12px;line-height:14px;overflow-wrap:anywhere}'
++ '#addlist.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column}#addlist li{min-width:0}'
++ '#addlist button span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++ '#cps[data-keep]{min-height:22px}#cps[hidden][data-keep]{display:flex;visibility:hidden}'
++ '@media(min-width:1181px) and (pointer:fine){#dots[data-dense]{gap:3px}#dots[data-dense] button{width:24px;height:24px}}');
+$('#title').title = DATA.title;
+
+const sel = html('select', { id: 'story', title: 'Choose a story', 'aria-label': 'Story' }, null);
+if (!DATA.apart) html('option', { value: '' }, sel, 'None (all wires)');
+let parent = sel;
+ST.forEach((st, i) => {
+if (i === 0 || st.group !== ST[i - 1].group) parent = st.group ? html('optgroup', { label: st.group }, sel) : sel;
+html('option', { value: st.id }, parent, st.title);
+});
+$('#title').after(sel);
+sel.onchange = () => (sel.value ? goStory(sel.value) : showAll());
+const WHOLE = { title: 'All parts and wires', caption: 'Nothing plays here. Choose a story in the menu, or press Play, to go back to one.' };
+const showAll = () => { if (!DATA.apart) go(cur, WHOLE); };
+
+$('#adds').hidden = false;
+$('#adds h3').textContent = 'Steps';
+const about = html('p', { className: 'about' }, null);
+$('#adds h3').after(about);
+let shownStory = -1;
+function buildList(st) {
+const two = st.count > 5;
+addlist.replaceChildren();
+addlist.classList.toggle('two', two);
+addlist.style.gridTemplateRows = two ? `repeat(${Math.ceil(st.count / 2)}, auto)` : '';
+for (let j = 0; j < st.count; j++) {
+const i = st.start + j, text = `${j + 1}. ${DATA.steps[i].title}`;
+const bt = html('button', { type: 'button', title: text }, html('li', {}, addlist));
+html('span', {}, bt, text);
+bt.onclick = () => go(i);
+}
+about.textContent = st.about || '';
+about.hidden = !st.about;
+}
+HOOK.chrome = (i) => {
+for (const e of [dots, $('#adds'), $('#scrub')]) e.style.visibility = all ? 'hidden' : '';
+if (all) {
+sel.value = '';
+$('#capmeta').textContent = 'No story';
+$('#captitle').textContent = all.title;
+$('#captext').textContent = all.caption;
+$('#svg').setAttribute('aria-label', `${DATA.title}. ${all.title}.`);
+return;
+}
+const k = storyAt(i), st = ST[k], n = i - st.start + 1;
+if (k !== shownStory) { shownStory = k; buildList(st); }
+sel.value = st.id;
+dots.toggleAttribute('data-dense', st.count > 8);
+$('#cps').toggleAttribute('data-keep', DATA.steps.slice(st.start, st.start + st.count).some((x) => x.checkpoints?.length));
+$('#capmeta').textContent = `${st.title} \u00b7 step ${n} of ${st.count}`;
+$('#svg').setAttribute('aria-label', `${DATA.title}. ${st.title}, step ${n} of ${st.count}.`);
+[...addlist.children].forEach((li, j) => {
+li.classList.toggle('on', j < n - 1);
+li.classList.toggle('cur', j === n - 1);
+if (j === n - 1) li.firstChild.setAttribute('aria-current', 'step'); else li.firstChild.removeAttribute('aria-current');
+});
+};
+
+HOOK.span = (i) => { const k = storyAt(i); return k < 0 ? null : [ST[k].start, ST[k].start + ST[k].count - 1]; };
+HOOK.away = (item, i) => !all && !(item.in || []).includes(storyAt(i));
+const none = !DATA.apart && q.get('story') === 'none' && !ST.some((st) => st.id === 'none');
+HOOK.whole = () => (none ? WHOLE : null);
+HOOK.start = () => {
+if (!q.has('story')) return undefined;
+const k = Math.max(0, ST.findIndex((st) => st.id === q.get('story'))), st = ST[k];
+return st.start + Math.min(st.count - 1, Math.max(0, (parseInt(q.get('step'), 10) || 1) - 1));
+};
+
+function goStory(ref, step = 1) {
+const st = typeof ref === 'number' ? ST[ref] : ST.find((x) => x.id === ref);
+if (st) go(st.start + Math.min(st.count - 1, Math.max(0, (Number(step) || 1) - 1)));
+}
+Object.assign(window.__storyboard, { stories: () => ST.map(({ id, title, start, count }) => ({ id, title, start, count })), story: () => (all ? -1 : storyAt(cur)), goStory, showAll });
+
+const pother = html('section', { id: 'pother', hidden: true }, null);
+const ohead = html('h3', {}, pother, 'Other stories');
+const plist = html('div', { id: 'pstorieslist' }, pother);
+$('#psteps').after(pother);
+let pcard = '';
+HOOK.panel = (id) => {
+const here = all ? -1 : storyAt(cur), key = `${id}/${here}`;
+if (pcard !== key) {
+pcard = key;
+ohead.textContent = all ? 'Stories' : 'Other stories';
+plist.replaceChildren();
+ST.forEach((st, k) => {
+if (k === here || !nodeById[id].in.includes(k)) return;
+const at = Math.max(0, usedIn.slice(st.start, st.start + st.count).findIndex((set) => set.has(id)));
+html('button', { type: 'button', className: 'pbtn', onclick: () => { go(st.start + at); ph.focus({ preventScroll: true }); } }, plist, st.title);
+});
+}
+pother.hidden = !plist.children.length;
+};
+})();
+(() => {
+html('style', {}, document.head, '#up{color:var(--acc);font-size:12px;white-space:nowrap}#more{height:20px;padding:0 8px;line-height:16px}#panel ul.inf{margin:2px 0 0;padding-left:16px;color:var(--sub)}#panel ul.inf li{margin:2px 0;overflow-wrap:anywhere}#panel .inf b{margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:nowrap}'
++ '#panel .inf b.t-ok{color:var(--new)}#panel .inf b.t-warn{color:var(--fail)}#panel .inh{margin:12px 0 0;font-size:14px}.edge.say{cursor:pointer}.edge.say path{pointer-events:stroke}');
+const has = (x) => !!(x.about || x.info?.length);
+function fill(box, x, head) {
+if (!x || !has(x)) return false;
+if (head) html('h3', { className: 'inh' }, box, head);
+if (x.about) html('p', {}, box, x.about);
+for (const s of x.info || []) {
+if (s.title) html('h3', {}, box, s.title);
+const ul = html('ul', { className: 'inf' }, box);
+for (const it of s.items) {
+const li = html('li', {}, ul), t = it.text || it;
+if (it.href) html('a', /^https?:/i.test(it.href) ? { href: it.href, target: '_blank', rel: 'noopener noreferrer' } : { href: it.href }, li, t); else li.append(t);
+if (it.badge) html('b', { className: 't-' + (it.tone || 'def') }, li, it.badge);
+}
+}
+return true;
+}
+if (DATA.up) $('#title').before(html('a', { id: 'up', href: '../../index.html', title: `Back to ${DATA.up}` }, null, `\u2191 ${DATA.up}`));
+const btn = html('button', { id: 'more', type: 'button', title: 'What the diagram says beside the picture (D)', 'aria-expanded': 'false', 'aria-controls': 'panel' }, null, 'Details');
+$('#route').after(btn);
+const sec = html('section', { id: 'pmore', hidden: true }, panel);
+const own = html('section', { id: 'pinfo', hidden: true }, null), wires = html('section', { id: 'pwires', hidden: true }, null);
+$('#pwatch').after(own);
+$('#plinks').after(wires);
+const edgeName = (ed) => `${who(ed.a)} \u2192 ${who(ed.b)}`;
+const drawnEdge = (ed) => !hiddenEdgeOf(ed) && shown.edges[ed.id] !== 'off';
+let mode = null;
+const storyNow = () => (all ? null : DATA.stories?.find((st) => cur >= st.start && cur < st.start + st.count));
+function render() {
+const st = DATA.steps[cur], story = storyNow();
+btn.textContent = !all && has(st) ? 'Details \u2022' : 'Details';
+btn.setAttribute('aria-label', !all && has(st) ? 'Details, with some about this step' : 'Details');
+if (!mode) return;
+sec.replaceChildren();
+if (mode !== true) { ph.textContent = edgeName(mode); fill(sec, mode); return; }
+ph.textContent = 'Details';
+let any = !all && fill(sec, st, `Step: ${st.title}`);
+any = fill(sec, story && { info: story.info }, story && `Story: ${story.title}`) || any;
+any = fill(sec, DATA, DATA.title) || any;
+for (const g of DATA.groups) if (all || groupShown(g, cur + 1)) any = fill(sec, g, g.title || g.id) || any;
+if (!any) html('p', {}, sec, 'Nothing more is said about this step. Open a part to read about it.');
+}
+const hide = () => { mode = null; sec.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+function open(what) {
+HOOK.card?.(null);
+if (openId !== null) { nodeById[openId].e.classList.remove('sel'); openId = null; syncAccess(); }
+if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); }
+mode = what;
+for (const s of panel.children) if (s.tagName === 'SECTION') s.hidden = s !== sec;
+panel.hidden = false; panel.scrollTop = 0; document.body.classList.add('sheet'); btn.setAttribute('aria-expanded', String(what === true));
+render();
+ph.focus({ preventScroll: true });
+}
+function close() {
+const resume = panelPaused;
+hide(); panel.hidden = true; document.body.classList.remove('sheet');
+if (resume) setPlaying(true);
+btn.focus({ preventScroll: true });
+}
+const card = HOOK.card, again = HOOK.refresh, more = HOOK.panel, shut = $('#pclose').onclick;
+HOOK.card = (id) => { if (mode) hide(); card?.(id); };
+HOOK.refresh = () => { again?.(); render(); };
+$('#pclose').onclick = () => (mode ? close() : shut());
+$('#route').addEventListener('click', () => { if (mode) hide(); }, true);
+let key = '';
+HOOK.panel = (id) => {
+more?.(id);
+const list = DATA.edges.filter((ed) => (ed.a === id || ed.b === id) && has(ed) && drawnEdge(ed)), now = id + list.map((ed) => ed.id).join(' ');
+if (key === now) { own.hidden = !own.children.length; wires.hidden = !list.length; return; }
+key = now;
+own.replaceChildren(); wires.replaceChildren();
+own.hidden = !fill(own, { info: nodeById[id].info });
+wires.hidden = !list.length;
+if (list.length) html('h3', {}, wires, 'What the connections are for');
+for (const ed of list) html('button', { type: 'button', className: 'pbtn', onclick: () => open(ed) }, wires, `${edgeName(ed)}${ed.about ? `: ${ed.about}` : ''}`);
+};
+for (const ed of DATA.edges) if (has(ed)) {
+const e = edgeById[ed.id].e;
+e.classList.add('say');
+el('title', {}, e, ed.about || edgeName(ed));
+e.addEventListener('click', () => { if (drawnEdge(ed)) open(ed); });
+}
+btn.onclick = () => (mode === true ? close() : open(true));
+addEventListener('keydown', (e) => {
+if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+if (e.key === 'Escape' && mode) close();
+else if (e.key === 'd') btn.click();
+else if (e.key === 'r' && mode) hide();
+}, true);
+Object.assign(window.__storyboard, { showDetails: () => open(true), showLink: (id) => { const ed = DATA.edges.find((x) => x.id === id); if (ed && has(ed)) open(ed); } });
 })();
 
 exactFrame = q.has('t') || q.has('cp');

@@ -361,7 +361,8 @@ function specFromC4(second, arch) {
   const notes = [], over = overlaysOf(second, arch), { steps, closed } = levelsOf(arch);
   if (arch.decisions.length) notes.push({ path: '$.c4', problem: `the C4 levels play the flows, so the decisions of the CALM file are not on them: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the picture without c4 to see them' });
   return assemble(arch, {
-    presentation: Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), notes, fromSecond: true, parts: 'all', legend: second.legend, closed,
+    // A level has no journey, so it keeps five seconds to be read, as a moment of a timeline does.
+    presentation: { ...Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), pacing: obj(second.pacing) || second.pacing === undefined ? { tail: 5, ...second.pacing } : second.pacing }, notes, fromSecond: true, parts: 'all', legend: second.legend, closed,
     ...(second.title !== undefined ? { title: second.title } : {}), ...over, steps,
   });
 }

@@ -1,10 +1,10 @@
 # RESULT — ArchTeller skill
 
-This file has two parts: the source checkout, measured on 2026-12-29 for version 0.1.13, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the source checkout, measured on 2026-12-30 for `[Unreleased]` after version 0.1.13, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-12-29, version 0.1.13)
+## Current state (2026-12-30, unreleased, after version 0.1.13)
 
-Thirty-eight examples (45 before; twelve that repeated others left and five came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Two examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
+Forty-one examples (38 in 0.1.13; three for CALM came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Four examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
 
 | Example | Diagram | HTML | Loop at 1× | Opens | Smallest text | Page scroll | Pause diff |
 |---|---|---|---|---|---|---|---|
@@ -40,24 +40,27 @@ Thirty-eight examples (45 before; twelve that repeated others left and five came
 | 42-agent-decision-loop | Process flow and state machine | 86.3 KB | 46.7 s | fit | 12 px | 0 px | 0.0 |
 | 43-agent-token-hops | Architecture | 85.5 KB | 53.5 s | fit | 12 px | 0 px | 0.0 |
 | 44-shop-stories | Architecture, 4 stories | 97.0 KB | 12.9–21.6 s a story | fit | 12 px | 0 px | 0.0 |
-| 45-calm-shop | Architecture from a CALM file, 3 stories | 92.7 KB | 3.9–17.2 s a story | fit | 12 px | 0 px | 0.0 |
-| 46-calm-history | Architecture from a CALM timeline | 110.0 KB | 20.0 s | fit | 12 px | 0 px | 0.0 |
-| 47-calm-sequence | Sequence from a CALM flow | 77.2 KB | 16.8 s | fit | 12 px | 0 px | 0.0 |
+| 45-calm-shop | Architecture from a CALM file, 3 stories | 99.6 KB | 3.9–15.3 s a story | fit | 12 px | 0 px | 0.0 |
+| 46-calm-history | Architecture from a CALM timeline | 117.9 KB | 20.0 s | fit | 12 px | 0 px | 0.0 |
+| 47-calm-sequence | Sequences from two CALM flows, 2 stories | 91.5 KB | 9.8–16.0 s a story | fit | 12 px | 0 px | 0.0 |
 | 48-cloud-move | Architecture (3D) | 110.7 KB | 71.1 s | natural size | 12 px | 0 px | 0.0 |
 | 49-arabic-clinic | Architecture, Arabic | 84.1 KB | 37.6 s | fit | 12 px | 0 px | 0.0 |
 | 50-event-contracts | Architecture | 81.5 KB | 32.3 s | fit | 12 px | 0 px | 0.0 |
+| 51-calm-clinic | Architecture from a CALM file, 2 stories | 97.7 KB | 4.6–13.5 s a story | fit | 12 px | 0 px | 0.0 |
+| 52-calm-branches | Architecture from a CALM timeline with branches | 90.1 KB | 42.2 s | fit | 12 px | 0 px | 0.0 |
+| 53-calm-c4 | C4 levels from a CALM file | 93.3 KB | 29.3 s | fit | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 131.7 KB | 78.3 s | natural size | 12 px | 0 px | 0.0 |
 
-On all thirty-eight: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are larger than the stage and open at natural size (04, 35, 39 and the flat diagram of 48); following the packet applies to two of them (`35-data-platform` and `48-cloud-move`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. Five pages, one of them with stories, pass the same gates in Firefox and in WebKit in CI on every push: every gate except the rebuild check, which does not depend on the browser.
+On all forty-one: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are larger than the stage and open at natural size (04, 35, 39 and the flat diagram of 48); following the packet applies to two of them (`35-data-platform` and `48-cloud-move`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. Five pages, one of them with stories, pass the same gates in Firefox and in WebKit in CI on every push: every gate except the rebuild check, which does not depend on the browser.
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1998 (1955 in 1.7.0) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 7399 |
-| `SKILL.md` | ≤ 150 lines | 62 |
-| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 90.2 KB (41); 97.0 KB with stories (44); 128.2 KB with the 3D view (04) |
-| Loop at 1× | 45–90 s (a target, not a gate) | 16.8–84.0 s; six short ones are under 45 s (27, 40, 46, 47, 49, 50); the stories of 44 and 45 are short on purpose |
-| Node tests | all pass | 1030 of 1030, with Python, Playwright and Chromium at hand |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1989 (1998 in 0.1.13) |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 8780 |
+| `SKILL.md` | ≤ 150 lines | 63 |
+| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
+| Loop at 1× | 45–90 s (a target, not a gate) | 20.0–84.0 s; seven short ones are under 45 s (27, 40, 46, 49, 50, 52, 53); the stories of 44, 45, 47 and 51 are short on purpose |
+| Node tests | all pass | 1107 of 1107, with Python, Playwright and Chromium at hand |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 

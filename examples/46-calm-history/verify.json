@@ -1,8 +1,8 @@
 {
-  "label": "46-calm-history",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 110.0,
+  "html_kb": 117.9,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02775
+    "resume_diff": 0.02395
   },
   "durations": [
     5.0,
@@ -34,7 +34,7 @@
   ],
   "loop": {
     "sum_1x_s": 20.0,
-    "measured_8x_to_1x_s": 21.1,
+    "measured_8x_to_1x_s": 21.3,
     "in_45_90": false,
     "per_step_s": [
       5.0,
@@ -70,19 +70,19 @@
     "after_11s_step": 4,
     "after_11s_playing": false,
     "at_1280": {
-      "chars": 857,
+      "chars": 907,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 46
+      "elements": 48
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 857,
+      "chars": 907,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 46
+      "elements": 48
     }
   },
   "visible": {
@@ -97,27 +97,27 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.26,
+    "baked_scale": 1.14,
     "readable_natural": {
-      "chars": 848,
+      "chars": 898,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 46
+      "elements": 48
     },
     "readable_fit": {
-      "chars": 857,
+      "chars": 907,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 46
+      "elements": 48
     },
     "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.3,
+      "mean_grey": 242.2,
       "controls": {
         "back": 215.4,
         "pp": 220.3,
@@ -133,7 +133,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.2,
+      "mean_grey": 21.8,
       "controls": {
         "back": 62.0,
         "pp": 56.2,
@@ -155,10 +155,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "45d8c1c7128b",
+    "original": "f44a1d00c73d",
     "rebuilds": [
-      "45d8c1c7128b",
-      "45d8c1c7128b"
+      "f44a1d00c73d",
+      "f44a1d00c73d"
     ],
     "identical": true
   },
@@ -167,7 +167,7 @@
   "layout": {
     "crossings": 0,
     "againstFlow": 0,
-    "bends": 16,
+    "bends": 14,
     "groupPass": 0
   }
 }
