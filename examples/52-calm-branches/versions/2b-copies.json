@@ -1,0 +1,137 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "title": "A news site",
+  "nodes": [
+    {
+      "unique-id": "reader",
+      "node-type": "actor",
+      "name": "Reader",
+      "description": "Reads the news."
+    },
+    {
+      "unique-id": "site",
+      "node-type": "webclient",
+      "name": "News site",
+      "description": "Shows the articles."
+    },
+    {
+      "unique-id": "desk",
+      "node-type": "service",
+      "name": "News desk",
+      "description": "Writes and publishes."
+    },
+    {
+      "unique-id": "articles",
+      "node-type": "database",
+      "name": "Articles",
+      "description": "Every article."
+    },
+    {
+      "unique-id": "cache",
+      "node-type": "service",
+      "name": "Copy store",
+      "description": "Keeps copies near the reader."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "reader-site",
+      "description": "Opens an article.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "reader",
+          "nodes": [
+            "site"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "site-desk",
+      "description": "Asks for the text.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "site"
+          },
+          "destination": {
+            "node": "desk"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "desk-articles",
+      "description": "Reads and writes.",
+      "metadata": {
+        "wire-type": "data"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "desk"
+          },
+          "destination": {
+            "node": "articles"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "site-cache",
+      "description": "Asks here first.",
+      "metadata": {
+        "wire-type": "sync"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "site"
+          },
+          "destination": {
+            "node": "cache"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "desk-cache",
+      "description": "Sends each new article.",
+      "metadata": {
+        "wire-type": "event"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "desk"
+          },
+          "destination": {
+            "node": "cache"
+          }
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "read",
+      "name": "Read an article",
+      "description": "What a reader waits for.",
+      "transitions": [
+        {
+          "relationship-unique-id": "reader-site",
+          "sequence-number": 1,
+          "description": "The reader opens an article"
+        },
+        {
+          "relationship-unique-id": "site-cache",
+          "sequence-number": 2,
+          "description": "The copy is there"
+        }
+      ]
+    }
+  ]
+}

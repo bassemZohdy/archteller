@@ -6,6 +6,7 @@ import { segs, cross } from './quality.mjs';
 import { swimlaneLayout } from './swimlane.mjs';
 import { mindLayout } from './mindmap.mjs';
 import { endsOf } from './markers.mjs';
+import { storyOfLink } from './stories.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -79,7 +80,10 @@ export function sequence(spec) {
   const PH = 34; // a phase title sits above its first message row
   let y = top;
   const rows = {}, phaseTop = {};
+  // With stories (TASK-234) each story's messages start again at the first row; only one story is shown at a time.
+  const own = storyOfLink(spec), ends = new Map();
   for (const l of spec.links) {
+    if (own) y = ends.get(own.get(l.id)) ?? top;
     if (phaseAt[l.id]) { phaseTop[phaseAt[l.id].id] = y; y += PH; }
     if (band[l.id]) y += 22;
     const a = cx(l.from), b = cx(l.to), self = l.from === l.to, w = l.label ? labelW(l) : 0;
@@ -87,7 +91,9 @@ export function sequence(spec) {
     geo.edges[l.id] = self ? [[a, y], [a + 34, y], [a + 34, y + 18], [a, y + 18]] : [[a, y], [b, y]];
     if (l.label) geo.labels[l.id] = self ? { x: a + 40, y: y + 1, w, h: 16 } : { x: (a + b) / 2 - w / 2, y: y - 19, w, h: 16 };
     y += self ? 52 : 36;
+    if (own) ends.set(own.get(l.id), y);
   }
+  if (own) y = Math.max(...ends.values());
   geo.life = y - 12 - H;
   for (const f of spec.phases || []) { // full-width bands, one per phase, with a gap before the next
     const last = spec.links.find((l) => l.id === f.messages[f.messages.length - 1]);
@@ -136,23 +142,26 @@ export function bundled(spec) {
 // can fix a tangle: when two links of one card cross, swap their two ports and lay out again, so the links
 // leave the card in the order of where they go. Tries every tangle of a round, keeps any swap that lowers the total
 // crossing count, and stops when a round helps nowhere (at most 40 re-layouts).
-export async function layout(spec) {
+// most: the layouts it may spend in all; what it has by then is the answer.
+export async function layout(spec, { most = Infinity } = {}) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
   if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, layout);
   spec.nodes.forEach((n) => { n.ports ??= []; }); // every card carries the array, linked or not
   // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
+  let spent = 0;
   const settle = async () => {
+    spent++;
     let best = await elkLayout(spec), count = tangles(best, spec), tries = 0;
     for (let round = 0; round < 6 && count.length && tries < 40; round++) {
       let improved = false;
       for (const [x, ea, eb] of count) {
-        if (tries >= 40) break;
+        if (tries >= 40 || spent >= most) break;
         const n = spec.nodes.find((m) => m.id === x);
         const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
         const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
         if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) continue; // different sides cannot swap: try the next tangle (no re-layout spent)
-        tries++; // the budget counts re-layouts, not tangles examined
+        tries++; spent++; // the budget counts re-layouts, not tangles examined
         [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
         const next = await elkLayout(spec);
         if (total(next, spec) < total(best, spec)) { best = next; count = tangles(next, spec); improved = true; break; }
@@ -174,7 +183,7 @@ export async function layout(spec) {
     let keep = L.map((n) => n), bestOrder = keep, tries = 0;
     const swap = ([i, j]) => { [L[i], L[j]] = [L[j], L[i]]; };
     for (const p1 of pairs) for (const p2 of [null, ...pairs]) {
-      if (!total(best, spec) || tries >= 40) break;
+      if (!total(best, spec) || tries >= 40 || spent >= most) break;
       L.splice(0, L.length, ...keep); restore(snap0); swap(p1); if (p2) swap(p2); tries++;
       const next = await settle();
       if (total(next, spec) < total(best, spec)) { best = next; bestOrder = L.map((n) => n); snapBest = new Map(L.map((n) => [n.id, [...n.ports]])); }
@@ -183,7 +192,7 @@ export async function layout(spec) {
   }
   return best;
 }
-const total = (geo, spec) => spec.links.reduce((n, a, i) => n + spec.links.slice(i + 1).filter((b) => segs(geo.edges[a.id]).some((s) => segs(geo.edges[b.id]).some((t) => cross(s, t)))).length, 0);
+export const total = (geo, spec) => spec.links.reduce((n, a, i) => n + spec.links.slice(i + 1).filter((b) => segs(geo.edges[a.id]).some((s) => segs(geo.edges[b.id]).some((t) => cross(s, t)))).length, 0);
 // Pairs of links that share a card and cross each other: [card id, link id, link id].
 // Only a spec where every link end names a port has ports to swap; the own-geometry types have none.
 function tangles(geo, spec) {

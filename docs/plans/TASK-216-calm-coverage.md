@@ -1,6 +1,6 @@
 # TASK-216: full coverage of CALM 1.4
 
-Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; nothing here is built yet. The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks are in `TODO.md` and are taken one at a time.
+Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; built the same day (TASK-216 to TASK-235, see `[Unreleased]` in the changelog). The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks are in `TODO.md` and are taken one at a time.
 
 ## The schema
 
@@ -66,6 +66,10 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | the second file as a CALM decorator | no | optional form; our spec stays the main one | TASK-233 |
 | several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
 | writing a CALM file | a few lines in `references/calm.md` | FINOS's `calm` skill | TASK-235 |
+
+## The spec in between
+
+The CALM file and the second file are converted into an ArchTeller spec, and the page is drawn from it (confirmed by the maintainer, 2026-12-30). So the layout and the page know nothing of CALM; the validator and the build use it only to name the place in the CALM file in a message, and to list what reaches the page. The conversion is in `scripts/calm-spec.mjs`, `calm-second.mjs` and `calm-timeline.mjs`, called from `read-spec.mjs`.
 
 ## Safety, for every task
 

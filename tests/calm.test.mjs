@@ -60,7 +60,7 @@ test('TASK-186.2 a flow document, a pattern and a decorator are refused by name,
     assert.equal(calmKind(readJson(fixture(file))), kind, file);
     assert.throws(() => parseSpec(fixture(file)), (e) => {
       assert.equal(e.message.startsWith(`Invalid CALM file ${file} at $: this is ${what[kind]}, not an architecture.`), true, e.message);
-      assert.match(e.message, /Fix: pass the architecture file/);
+      assert.match(e.message, kind === 'pattern' ? /Fix: a pattern is not drawn; make an architecture from it/ : /Fix: pass the architecture file/); // TASK-231
       return true;
     }, file);
   }
@@ -126,20 +126,20 @@ test('TASK-186.2 titles and sub-lines are single lines; a multi-line description
 });
 
 test('TASK-186.2 known node types get their look; datastore is drawn as a database; an unknown type is one neutral colour with no icon', () => {
-  const types = ['actor', 'webclient', 'service', 'database', 'datastore', 'data-asset', 'system', 'ecosystem', 'network', 'ldap', 'ai:agent'];
+  const types = ['actor', 'webclient', 'service', 'database', 'datastore', 'data-asset', 'system', 'ecosystem', 'network', 'ldap', 'own:agent'];
   const nodes = types.map((t, i) => part(`n${i}`, t, `Part ${i}`));
   const rels = types.slice(1).map((t, i) => wire(`r${i}`, `n${i}`, `n${i + 1}`));
   const spec = built(arch(nodes, rels));
   const k = spec.kinds;
   assert.deepEqual([k.actor.icon, k.webclient.icon, k.service.icon, k.system.icon, k.ecosystem.icon, k.network.icon, k.ldap.icon],
-    ['user', 'globe', 'gear', 'server', 'cloud', 'cloud', 'key']);
+    ['calm-actor', 'calm-webclient', 'calm-service', 'calm-system', 'calm-ecosystem', 'calm-network', 'calm-ldap']); // TASK-230: CALM Hub's icons;
   assert.equal(k.database.shape, 'database');
   assert.equal(k.datastore.shape, 'database');
   assert.equal(k['data-asset'].shape, 'document');
-  assert.equal(k['ai-agent'].icon, undefined);
-  assert.equal(k['ai-agent'].shape, undefined);
-  assert.match(k['ai-agent'].color, /^#[0-9a-f]{6}$/);
-  assert.equal(card(spec, 'n10').kind, 'ai-agent');
+  assert.equal(k['own-agent'].icon, undefined);
+  assert.equal(k['own-agent'].shape, undefined);
+  assert.match(k['own-agent'].color, /^#[0-9a-f]{6}$/);
+  assert.equal(card(spec, 'n10').kind, 'own-agent');
 });
 
 test('TASK-186.2 a node type of __proto__ or constructor is an ordinary kind name', () => {
@@ -239,7 +239,7 @@ test('TASK-186.2 an interacts relationship with several parts is one wire per pa
   assert.equal(flowSteps(spec)[0].title, 'Alice → Bee, Cee');
 });
 
-test('TASK-186.2 options are not drawn: a note says so, and a transition over them has no move', () => {
+test('TASK-186.2 options that name no parts are not drawn: a note says so, and a transition over them has no move', () => {
   const rels = [{ 'unique-id': 'o', 'relationship-type': { options: ['encrypted'] } }, wire('w', 'a', 'b')];
   const a = readCalm(arch([part('a', 'actor', 'A'), part('b', 'service', 'B')], rels, [flow('f', [step('o', 1), step('w', 2)])]), 'arch.architecture.json');
   assert.ok(a.notes.some((n) => /options/.test(n.problem) && n.path === '$.relationships[0]'));
@@ -418,12 +418,12 @@ test('TASK-186.2 fmt refuses a CALM file with a clear message and changes nothin
   assert.equal(readFileSync(file, 'utf8'), before);
 });
 
-test('TASK-186.2 interfaces, controls, metadata, details and relationship descriptions never reach the page', () => {
+test('TASK-186.2 hosts, user names, broken controls and undocumented fields never reach the page; ports, controls and descriptions do', () => {
   const page = buildPage(fixture('secrets.architecture.json'));
-  for (const secret of ['clerk.intranet.example', '48213', 'svc_zeta_reader', 'ctl-ZETA-77', 'ctl-ZETA-78', 'owner-ZETA', 'ledger-db.corp-zeta.test',
-    '61337', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505', 'relay-ZETA-9']) {
+  for (const secret of ['clerk.intranet.example', 'svc_zeta_reader', 'ctl-ZETA-78', 'ledger-db.corp-zeta.test', 'details-ZETA-owner', 'src-ZETA', 'dst-ZETA', '50505']) {
     assert.equal(page.includes(secret), false, `"${secret}" is in the page`);
   }
+  for (const said of ['port 48213', 'port 61337', 'ctl-ZETA-77', 'owner-ZETA-team', 'relay-ZETA-9']) assert.ok(page.includes(said), `"${said}" is on the page since TASK-219 to TASK-221`);
   assert.ok(page.includes('Books each entry.'), 'a part description does reach the page as about');
 });
 

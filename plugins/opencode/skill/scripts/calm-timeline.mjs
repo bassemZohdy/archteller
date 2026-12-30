@@ -6,9 +6,12 @@
 // picture (specFromSecondTimeline). The marks of the picture stay here: the second file cannot write them.
 import { basename, dirname, resolve } from 'node:path';
 import { CALM, titleOf, idOf, allocator, flat, kindOf, safeName } from './calm.mjs';
-import { assemble, obj, text, fail, ok } from './calm-spec.mjs';
-import { calmPath, readArch, overlaysOf, listOf, OWN } from './calm-second.mjs';
+import { orderMoments, captionOfMoment, isReal } from './calm-moments.mjs';
+import { assemble, runsOf, stepOf, obj, text, fail, ok } from './calm-spec.mjs';
+import { calmPath, readArch, overlaysOf, listOf, readOptions, OWN } from './calm-second.mjs';
 import { closest } from './unknown-fields.mjs';
+import { schemaNotes, adrsOf, controlsOf, patternOf, mergeInfo } from './calm-info.mjs';
+import { leftOutNotes } from './calm-fields.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // The seconds a step keeps after its last event (pacing.tail), so that each step can be read as it plays.
@@ -65,8 +68,8 @@ function momentsOf(json, folder, report, notes) {
     const archAt = `${at}.details.detailed-architecture`, value = obj(m.details) ? m.details['detailed-architecture'] : undefined;
     if (value === undefined) noArchitecture(m, archAt, report);
     calmPath(value, archAt, 'the path of a CALM architecture file', 'versions/v1.architecture.json', report);
-    return { id: m['unique-id'], name: m.name, description: typeof m.description === 'string' ? m.description : '', path: value,
-      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes) };
+    return { id: m['unique-id'], raw: m, place: at, name: m.name, description: typeof m.description === 'string' ? m.description : '', path: value,
+      full: resolve(folder, value), at: archAt, valid: validDate(m, at, notes), info: mergeInfo(adrsOf(m.adrs), controlsOf(m.controls), patternOf(m.details)) };
   });
 }
 
@@ -81,19 +84,6 @@ function currentOf(json, moments, report) {
     near ? `use "${near}", the closest unique-id of a moment, or leave current-moment out` : 'use the unique-id of the moment that is true today, or leave current-moment out');
 }
 
-// The caption of a step: when (now, planned or from a date), then the description with a full stop. Nothing to say gives the name with
-// a full stop, as captionOf does. Without current-moment nothing is called now or planned.
-function captionOf2(m, k, current, title) {
-  const d = m.valid;
-  const when = k === current ? (d ? `Now, since ${d}.` : 'Now.')
-    : k > current && current >= 0 ? (d ? `Planned, from ${d}.` : 'Planned.')
-      : (d ? `From ${d}.` : '');
-  const desc = flat(m.description);
-  const body = desc ? (/[.!?]$/.test(desc) ? desc : `${desc}.`) : '';
-  const all = [when, body].filter(Boolean);
-  return all.length ? all.join(' ') : `${title}.`;
-}
-
 // The moments a list of version indices names, quoted, for a warning.
 const momentsList = (vs, ks) => ks.map((k) => `"${vs[k].moment.id}"`).join(', ');
 
@@ -101,6 +91,9 @@ const momentsList = (vs, ks) => ks.map((k) => `"${vs[k].moment.id}"`).join(', ')
 // version that has the part: latest, drawn (a card or a boundary), cards and boundaries (version indices), group (the boundary its card sits
 // in: itself for a container that is a card) and holder of the boundary (from the latest version that draws it as a boundary).
 // The changes of the parts (moved, renamed, retyped) are returned for summarize, which words them once the picture is known.
+// The latest version of a list: of those that are or were real, when there is one, so that a proposal does not rename what is there (TASK-226).
+const latestOf = (vs, ks) => { const real = ks.filter((k) => isReal(vs[k].moment)); return (real.length ? real : ks).slice(-1)[0]; };
+
 function partsOf(vs) {
   const S = vs.map((v) => v.arch.source), order = [], seen = new Set();
   S.forEach((s) => { for (const raw of s.parts.keys()) if (!seen.has(raw)) { seen.add(raw); order.push(raw); } });
@@ -112,9 +105,9 @@ function partsOf(vs) {
     const cards = idx((k) => at(k) !== undefined && at(k).card);
     const boundaries = idx((k) => at(k) !== undefined && at(k).boundary);
     const drawn = idx((k) => cards.includes(k) || boundaries.includes(k));
-    const latest = present[present.length - 1], last = at(latest);
-    const bHolder = boundaries.length ? at(boundaries[boundaries.length - 1]).holder : null;
-    parts.set(raw, { raw, name: last.name, type: last.type, description: last.description, holder: last.holder,
+    const latest = latestOf(vs, present), last = at(latest);
+    const bHolder = boundaries.length ? at(latestOf(vs, boundaries)).holder : null;
+    parts.set(raw, { raw, name: last.name, type: last.type, description: last.description, technology: last.technology, tier: last.tier, info: last.info, holder: last.holder,
       group: last.container && last.card ? raw : last.holder, bHolder, present, cards, boundaries, drawn, card: last.card });
     collectChanges(parts.get(raw), S, changes);
   }
@@ -194,14 +187,14 @@ function wiresOf(vs, S, parts, warnings) {
     }
   });
   return [...byEnds.values()].map((e) => {
-    const ks = [...e.at.keys()], latest = e.at.get(ks[ks.length - 1]);
+    const ks = [...e.at.keys()], latest = e.at.get(latestOf(vs, ks));
     const dirs = (w) => (w.both ? [`${w.from}>${w.to}`, `${w.to}>${w.from}`] : [`${w.from}>${w.to}`]).sort().join(' ');
     if (new Set(ks.map((k) => dirs(e.at.get(k)))).size > 1) {
       const name = (raw) => parts.get(raw).name;
       warnings.push({ path: '$.moments', problem: `the wire between "${name(latest.from)}" and "${name(latest.to)}" is drawn in the direction of its latest moment; moments ${momentsList(vs, ks)} draw it differently`,
         fix: 'none needed: the picture draws the wire once, in the latest direction; make the moments agree to show one direction' });
     }
-    return { rel: e.first.rel, latest, ks, rels: [...e.rels] };
+    return { rel: e.first.rel, latest, ks, rels: [...e.rels], at: e.at };
   });
 }
 
@@ -215,18 +208,34 @@ function namesOf(wires) {
 }
 
 // The marks of one card over the steps: ghost and badges (NEW, CHANGED, GONE) by step index. appear is set by the caller.
-// CHANGED: its name, type, description or holder differs from the version before, which must have the part.
-const changed = (a, b) => a.name !== b.name || a.type !== b.type || a.description !== b.description || a.holder !== b.holder;
-function cardMarks(p, S, n, marks) {
+// CHANGED: its name, type, description, holder, interfaces, controls or details (print) differ from the version it follows, which must have the
+// part. In a moment that did not happen each of the three marks reads PROPOSED or REJECTED (TASK-226).
+const changed = (a, b) => a.print !== b.print || a.name !== b.name || a.type !== b.type || a.description !== b.description || a.holder !== b.holder;
+function cardMarks(p, S, vs, marks) {
   const at = (k) => S[k].parts.get(p.raw);
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < vs.length; k++) {
+    const was = vs[k].moment.prev, word = markWord(vs[k].moment);
+    if (was < 0) continue;
     if (p.cards.includes(k)) {
-      if (k > 0 && at(k - 1) === undefined) marks.badges[k].set(p.id, 'new');
-      else if (k > 0 && changed(at(k - 1), at(k))) marks.badges[k].set(p.id, 'changed');
-    } else if (k > 0 && p.cards.includes(k - 1) && at(k) === undefined) {
+      if (at(was) === undefined) marks.badges[k].set(p.id, word('new'));
+      else if (changed(at(was), at(k))) marks.badges[k].set(p.id, word('changed'));
+    } else if (p.cards.includes(was) && at(k) === undefined) {
       marks.ghost[k].push(p.id);
-      marks.badges[k].set(p.id, 'gone');
+      marks.badges[k].set(p.id, word('gone'));
     }
+  }
+}
+const markWord = (m) => (b) => (m.state === 'proposed' || m.state === 'rejected' ? m.state : b);
+
+// The badges of the wires (TASK-228): one that joins two parts the moment before had is NEW on its line; one whose direction, type, texts,
+// interfaces or controls changed is CHANGED. A wire of a new part has none, since the part says it.
+const wirePrint = (w) => JSON.stringify([w.from, w.to, w.both, w.type, w.about, w.label, w.info]);
+function wireMarks(e, id, S, vs, marks) {
+  for (const k of e.ks) {
+    const was = vs[k].moment.prev, w = e.at.get(k);
+    if (was < 0 || !S[was].parts.has(w.from) || !S[was].parts.has(w.to)) continue;
+    const before = e.at.get(was), b = before === undefined ? 'new' : wirePrint(before) !== wirePrint(w) ? 'changed' : null;
+    if (b) marks.wires[k][id] = markWord(vs[k].moment)(b);
   }
 }
 
@@ -237,57 +246,84 @@ function pictureOf(vs, S, parts, order, warnings) {
   const boundaryRaws = new Set(boundariesOf(parts, vs, warnings));
   const allocPart = allocator(new Set()), id = new Map();
   for (const raw of order) if (cardRaws.includes(raw) || boundaryRaws.has(raw)) id.set(raw, allocPart(idOf(raw)));
-  const marks = { ghost: Array.from({ length: n }, () => []), badges: Array.from({ length: n }, () => new Map()) };
+  const marks = { ghost: Array.from({ length: n }, () => []), badges: Array.from({ length: n }, () => new Map()), wires: Array.from({ length: n }, () => ({})) };
   const cards = cardRaws.map((raw) => {
     const p = parts.get(raw);
     const group = p.group !== undefined && p.group !== null && boundaryRaws.has(p.group) ? id.get(p.group) : undefined;
-    const card = { id: id.get(raw), raw, name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, group, cards: p.cards };
-    cardMarks(card, S, n, marks);
+    const card = { id: id.get(raw), raw, name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, technology: p.technology, tier: p.tier, info: p.info, group, cards: p.cards };
+    cardMarks(card, S, vs, marks);
     return card;
   });
   const boundaries = [...boundaryRaws].map((raw) => {
     const p = parts.get(raw), parent = p.bHolder !== null && boundaryRaws.has(p.bHolder) ? id.get(p.bHolder) : null;
-    return { id: id.get(raw), raw, name: p.name, parent, hidden: stepsHidden(n, p.boundaries) };
+    const own = cardRaws.includes(raw) ? { about: '', info: [] } : { about: flat(p.description), info: p.info }; // a container that is a card too says these on its card
+    return { id: id.get(raw), raw, name: p.name, parent, ks: p.boundaries, ...own };
   });
   const allocWire = allocator(new Set());
-  const wires = wiresOf(vs, S, parts, warnings).map((w) => ({
-    id: allocWire(idOf(w.rel)), key: [w.latest.from, w.latest.to].sort().join('\n'), from: id.get(w.latest.from), to: id.get(w.latest.to), both: w.latest.both, type: w.latest.type,
-    hidden: stepsHidden(n, w.ks), rels: w.rels,
+  const wires = wiresOf(vs, S, parts, warnings).map((w) => [w, allocWire(idOf(w.rel))]).map(([w, wid]) => (wireMarks(w, wid, S, vs, marks), {
+    id: wid, key: [w.latest.from, w.latest.to].sort().join('\n'), from: id.get(w.latest.from), to: id.get(w.latest.to), both: w.latest.both, type: w.latest.type,
+    label: w.latest.label, about: w.latest.about, info: w.latest.info, ks: w.ks, rels: w.rels,
   }));
   return { cards, boundaries, wires, marks };
 }
 
-// The step numbers (1-based, as the spec counts them) of the steps in which a card, boundary or wire is not in the version: ks are its
-// 0-based version indices.
-const stepsHidden = (n, ks) => Array.from({ length: n }, (_, k) => k).filter((k) => !ks.includes(k)).map((k) => k + 1);
+// The step numbers (1-based, as the spec counts them) of the steps in which a boundary or wire is not in the version: ks are its 0-based
+// version indices, steps the steps of the picture, each with the version it shows (at).
+const stepsHidden = (steps, ks) => steps.flatMap((st, i) => (ks.includes(st.at) ? [] : [i + 1]));
 
-// The steps: one for each moment, with the cards that appear in it (when they are not in every step), the ghosts and the badges.
-function stepsOf(vs, cards, marks, current) {
-  const n = vs.length;
-  return vs.map((v, k) => {
-    const m = v.moment, title = flat(m.name), step = { title, caption: captionOf2(m, k, current, title) };
+// The steps: one for each moment, with the cards that appear in it (when they are not in every step), the ghosts and the badges, and after it
+// one for each flow that is new or changed there. Each as { at: version index, id: moment, flow: ids of the flow or null, step }.
+function stepsOf(vs, pic, flows) {
+  const n = vs.length, { cards, marks } = pic;
+  return vs.flatMap((v, k) => {
+    const m = v.moment, title = flat(m.name), step = { title, caption: captionOfMoment(m, title) };
     const appear = cards.filter((c) => c.cards.includes(k) && c.cards.length < n).map((c) => c.id);
     const ghost = marks.ghost[k], badges = Object.fromEntries(marks.badges[k]);
     if (appear.length) step.appear = appear;
     if (ghost.length) step.ghost = ghost;
     if (Object.keys(badges).length) step.badges = badges;
-    return step;
+    if (Object.keys(marks.wires[k]).length) step.linkBadges = marks.wires[k];
+    const info = mergeInfo(m.info, v.arch.info); // what the moment and its architecture say about themselves
+    if (info.length) step.info = info;
+    return [{ at: k, id: m.id, flow: null, step }, ...flows[k].map((f) => ({ at: k, id: m.id, flow: f.names, step: { ...f.step, ...(appear.length ? { appear } : {}) } }))];
   });
+}
+
+// The flows each moment plays (TASK-227): those that are new, or read differently, compared with the moment it follows. A flow plays in one
+// step, all its moves in order, over the wires of the merged picture.
+function flowsOf(vs, pic) {
+  const idOfRaw = new Map(pic.cards.map((c) => [c.raw, c.id])), names = new Map(pic.cards.map((c) => [c.id, c.name]));
+  const read = vs.map((v) => new Map(v.arch.flows.map((f) => {
+    const raw = v.arch.rawIds, end = (id) => idOfRaw.get(raw.get(id));
+    const transitions = f.transitions.map((t) => ({ ...t, moves: t.moves.map((m) => ({ ...m, from: end(m.from), to: end(m.to) })) }));
+    return [f.id, { flow: { ...f, transitions }, print: JSON.stringify([f.name, f.about, transitions.map((t) => [t.n, t.back, t.desc, t.moves.map((m) => [m.from, m.to])])]) }];
+  })));
+  return vs.map((v, k) => [...read[k]].filter(([id, f]) => v.moment.prev < 0 || read[v.moment.prev].get(id)?.print !== f.print).map(([id, { flow }]) => {
+    const { journeys, caption } = stepOf(runsOf(flow.transitions), names), word = { proposed: 'Proposed. ', rejected: 'Rejected. ', aside: 'An alternative. ', planned: 'Planned. ' }[v.moment.state] ?? '';
+    const said = flow.about ? (/[.!?]$/.test(flow.about) ? flow.about : `${flow.about}.`) : caption.length <= 200 ? caption : `${flow.name}.`;
+    return { names: [id, flow.raw], step: { title: flow.name, caption: word + said, focus: true, journeys, ...(flow.info.length ? { info: flow.info } : {}) } };
+  }));
 }
 
 // The timeline read and merged, without any second file: the moments, the picture, the steps of the moments and the notes (the warnings
 // about the renamed parts are added by notesOf, once the second file is known). file: the timeline as its calm names it (or its name).
-function modelOf(json, file, folder) {
-  const report = reporterOf(file), notes = [], warnings = [];
-  const moments = momentsOf(json, folder, report, notes);
-  const current = currentOf(json, moments, report);
-  const vs = moments.map((moment) => ({ moment, arch: readArch(moment.path, moment.full, [], { at: moment.at, report, withFlows: false }) }));
+// opts: what the second file says about reading the architectures (readOptions in calm-second.mjs).
+function modelOf(json, file, folder, { play = true, ...opts } = {}) {
+  const report = reporterOf(file), notes = [...schemaNotes(json, file)], warnings = [];
+  const written = momentsOf(json, folder, report, notes);
+  const { moments } = orderMoments(written, currentOf(json, written, report), report);
+  const vs = moments.map((moment) => ({ moment, arch: readArch(moment.path, moment.full, [], { at: moment.at, report, withFlows: play, beside: true, ...opts }) }));
   if (!vs.some((v) => v.arch.wires.length)) report('$.moments', 'no relationship connects parts in any moment, so there is no wire to draw',
     'add a connects or interacts relationship between two parts to one of the architectures');
   for (const v of vs) notes.push(...v.arch.notes);
+  notes.push(...leftOutNotes(json, 'timeline', file));
+  // A timeline shows how the picture changes: it opens no page below it and compares no options. Each is one note, with the names.
+  const inside = new Set(vs.flatMap((v) => v.arch.details.map((d) => d.name))), choices = new Set(vs.flatMap((v) => v.arch.decisions.map((d) => d.title)));
+  if (inside.size) notes.push({ path: '$.moments', problem: `the detailed architectures of parts are not opened from a timeline: ${quoted([...inside])}`, fix: 'none needed; build the architecture of a moment on its own to open them' });
+  if (choices.size) notes.push({ path: '$.moments', problem: `the options of the architectures are not played in a timeline: ${quoted([...choices])}`, fix: 'none needed; build the architecture of a moment on its own to compare them' });
   const { S, order, parts, changes } = partsOf(vs);
   const pic = pictureOf(vs, S, parts, order, warnings);
-  const steps = stepsOf(vs, pic.cards, pic.marks, current);
+  const steps = stepsOf(vs, pic, flowsOf(vs, pic));
   return { file, vs, pic, steps, changes, notes, warnings, title: titleOf(json, file, []) };
 }
 
@@ -309,14 +345,15 @@ const pacingOf = (p) => (p === undefined ? { tail: TAIL } : obj(p) ? { tail: TAI
 // The top-level fields a timeline does not draw (TASK-197.3): a flow, the parts, stories, traffic and badge rules belong to the CALM files
 // and the moments. A diagram is the layered picture or none.
 const TOP_REFUSED = {
-  flows: ['a timeline plays no flow, so no flow file can be listed', 'remove flows; a timeline has one step for each moment'],
+  c4: ['a timeline draws its moments, not C4 levels', 'remove c4; write it in a second file over the architecture of one moment'],
+  decorators: ['a decorator belongs to one architecture, and a timeline draws several', 'remove decorators; list them in a second file over the architecture of one moment'],
   parts: ['a timeline draws every part of its moments', 'remove parts; the picture draws every part'],
   stories: ['a timeline has one step for each moment, not stories', 'remove stories, and write the steps by moment'],
-  traffic: ['a timeline plays no flow, so it has no traffic', 'remove traffic'],
   badgeRules: ['the badges of a timeline are NEW, CHANGED and GONE, from its moments', 'remove badgeRules'],
 };
 function refuseTop(second) {
   for (const k of Object.keys(TOP_REFUSED)) if (Object.hasOwn(second, k)) fail(`$.${k}`, TOP_REFUSED[k][0], TOP_REFUSED[k][1]);
+  ok(second.flows === undefined || (Array.isArray(second.flows) && !second.flows.length), '$.flows', 'a timeline plays the flows of its moments, so no flow file can be listed', 'remove flows, or write [] to play no flow');
   ok(second.diagram === undefined || second.diagram === 'layered', '$.diagram', 'a timeline draws the layered picture only', 'write "layered", or remove diagram');
 }
 
@@ -347,14 +384,15 @@ const MOMENT_REFUSED = {
 const MOMENT_WORDS = { table: MOMENT_REFUSED, where: 'the timeline', add: 'an architecture of a moment', addIt: 'an architecture of a moment' };
 
 // The step fields a second file may write over a timeline: the moment it lays over, a title and a caption. The rest is the picture's.
-const STEP_KEYS = ['moment', 'title', 'caption'];
+const STEP_KEYS = ['moment', 'flow', 'title', 'caption'];
 const STEP_REFUSED = {
   appear: ['which parts a step shows comes from the moments', 'remove it: a part is shown in each moment that has it'],
   ghost: ['the parts a step dims come from the moments', 'remove it: a part that goes is dimmed by its moment'],
+  linkBadges: ['the badges of the wires come from the moments', 'remove it: NEW and CHANGED follow the moments'],
   badges: ['the badges of a step come from the moments', 'remove it: NEW, CHANGED and GONE follow the moments'],
-  journeys: ['a timeline plays no flow, so a step has no moves', 'remove it: a step is one moment'],
+  journeys: ['the moves of a step come from the flows of the moments', 'remove it: a step is one moment, or one flow of it'],
   chips: ['the chips of a step are not part of a timeline', 'remove it: a step is one moment, with its title and caption'],
-  transitions: ['a timeline has no flow, so a step cannot name transitions', 'remove it: a step is one moment'],
+  transitions: ['a flow of a moment plays in one step, so a step cannot name transitions', 'remove it: a step is one moment, or one flow of it'],
   focus: ['the focus of a step is set by the timeline', 'remove it'],
   zoom: ['the zoom of a step is not part of a timeline', 'remove it'],
   checkpoints: ['the checkpoints of a step are not part of a timeline', 'remove it'],
@@ -363,16 +401,16 @@ function stepKeyRefused(k, p) {
   if (k.startsWith('$') || STEP_KEYS.includes(k)) return;
   if (Object.hasOwn(STEP_REFUSED, k)) fail(`${p}.${k}`, STEP_REFUSED[k][0], STEP_REFUSED[k][1]);
   const near = closest(k, STEP_KEYS);
-  fail(`${p}.${k}`, `unknown field "${k}"; a step of a timeline takes moment, title and caption`, near ? `rename it to "${near}", or delete it` : 'delete it');
+  fail(`${p}.${k}`, `unknown field "${k}"; a step of a timeline takes moment, flow, title and caption`, near ? `rename it to "${near}", or delete it` : 'delete it');
 }
 
 // The steps a second file writes, by moment: for each moment (in the order of the timeline) the title and caption it gives, when it gives
 // them. The list has no order of its own, and a moment that is not listed keeps its own title and caption. A written caption replaces the
 // whole caption, "Now, since" included.
-function stepsOverlayOf(list, vs) {
-  const out = vs.map(() => ({}));
+function stepsOverlayOf(list, steps) {
+  const out = steps.map(() => ({}));
   if (list === undefined) return out;
-  const at = new Map(vs.map((v, k) => [v.moment.id, k]));
+  const at = new Map(steps.flatMap((s, i) => (s.flow ? [] : [[s.id, i]])));
   const seen = new Set();
   listOf(list, '$.steps').forEach((e, i) => {
     const p = `$.steps[${i}]`;
@@ -383,9 +421,15 @@ function stepsOverlayOf(list, vs) {
       const near = closest(e.moment, [...at.keys()]);
       fail(`${p}.moment`, `"${e.moment}" is not the unique-id of a moment`, near ? `use "${near}", the closest unique-id of a moment` : 'use the unique-id of a moment, as the timeline file writes it');
     }
-    ok(!seen.has(e.moment), `${p}.moment`, `the moment "${e.moment}" is written twice`, 'keep one step for each moment');
-    seen.add(e.moment);
-    const own = out[at.get(e.moment)];
+    let i0 = at.get(e.moment);
+    if (e.flow !== undefined) {
+      const here = steps.flatMap((s, k) => (s.flow && s.id === e.moment ? [k] : []));
+      i0 = here.find((k) => steps[k].flow.includes(e.flow));
+      ok(i0 !== undefined, `${p}.flow`, `"${e.flow}" is no flow that plays after the moment "${e.moment}"`, here.length ? `use ${here.map((k) => `"${steps[k].flow[1]}"`).join(' or ')}; a flow plays in the moment that adds or changes it` : 'remove flow; no flow is new or changed in this moment');
+    }
+    ok(!seen.has(i0), `${p}.moment`, e.flow === undefined ? `the moment "${e.moment}" is written twice` : `the flow "${e.flow}" of "${e.moment}" is written twice`, 'keep one step for each moment, and one for each flow of it');
+    seen.add(i0);
+    const own = out[i0];
     if (e.title !== undefined) { ok(text(e.title), `${p}.title`, 'must be text that is not blank', 'write the title of the step, or leave title out'); own.title = e.title; }
     if (e.caption !== undefined) { ok(text(e.caption), `${p}.caption`, 'must be text that is not blank', 'write the caption of the step, or leave caption out'); own.caption = e.caption; }
   });
@@ -411,10 +455,10 @@ function titledRaws(pic, over) {
 export function specFromSecondTimeline(second, folder, json) {
   refuseTop(second);
   const calm = second.calm;
-  const m = modelOf(json, calm, dirname(resolve(folder, calm)));
+  const m = modelOf(json, calm, dirname(resolve(folder, calm)), { ...readOptions(second), play: second.flows === undefined });
   const over = overlaysOf(second, { cards: m.pic.cards, boundaries: m.pic.boundaries, aliases: namesOf(m.pic.wires) }, MOMENT_WORDS);
   return drawTimeline(m, {
-    title: second.title, over, steps: stepsOverlayOf(second.steps, m.vs), pacing: second.pacing, legend: second.legend,
+    title: second.title, over, steps: stepsOverlayOf(second.steps, m.steps), traffic: over.traffic, pacing: second.pacing, legend: second.legend,
     presentation: Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))), titled: titledRaws(m.pic, over),
   });
 }
@@ -422,28 +466,27 @@ export function specFromSecondTimeline(second, folder, json) {
 // The spec from the picture: the architecture for assemble (every part drawn, no flows), and the layer (steps, hidden marks, pacing, and
 // the entries of a second file: s, or null for the timeline alone). The entries of the picture's own marks come after the author's.
 function drawTimeline(m, s) {
-  const { vs, pic } = m, n = vs.length;
+  const { vs, pic } = m, n = vs.length, total = m.steps.length;
   const over = s?.over ?? { nodes: [], links: [], groups: [], kinds: {}, edgeKinds: {} };
   const arch = {
     file: basename(m.file), title: m.title, names: new Map(), notes: [], aliases: new Map(), flows: [],
-    cards: pic.cards.map(({ id, name, type, kind, description, group }) => ({ id, name, type, kind, description, group })),
-    boundaries: pic.boundaries.map(({ id, name, parent }) => ({ id, name, parent })),
-    wires: pic.wires.map(({ id, from, to, both, type }) => ({ id, from, to, both, type })),
+    decisions: [], cards: pic.cards, boundaries: pic.boundaries, wires: pic.wires, info: [],
   };
+  const hiddenAt = (ks) => { const hidden = stepsHidden(m.steps, ks); return hidden.length ? { hidden } : {}; };
   const layer = {
     timeline: true, parts: 'all', title: s?.title !== undefined ? s.title : m.title, notes: notesOf(m, s?.titled ?? new Set()),
     presentation: { ...(s?.presentation ?? {}), pacing: pacingOf(s?.pacing) },
-    nodes: [...over.nodes, ...pic.cards.map((c) => ({ id: c.id, rest: c.cards.length < n ? { from: n + 1 } : {} }))],
-    links: [...over.links, ...pic.wires.map((w) => ({ id: w.id, rest: w.hidden.length ? { hidden: w.hidden } : {} }))],
-    groups: [...over.groups, ...pic.boundaries.map((b) => ({ id: b.id, rest: b.hidden.length ? { hidden: b.hidden } : {} }))],
+    nodes: [...over.nodes, ...pic.cards.map((c) => ({ id: c.id, rest: c.cards.length < n ? { from: total + 1 } : {} }))],
+    links: [...over.links, ...pic.wires.map((w) => ({ id: w.id, rest: hiddenAt(w.ks) }))],
+    groups: [...over.groups, ...pic.boundaries.map((b) => ({ id: b.id, rest: hiddenAt(b.ks) }))],
     kinds: over.kinds, edgeKinds: over.edgeKinds,
-    steps: overlaidSteps(m.steps, s?.steps), legend: s?.legend, // without one: only the wire types, since a timeline has no traffic
+    steps: overlaidSteps(m.steps.map((x) => x.step), s?.steps), legend: s?.legend, traffic: s?.traffic,
   };
   const out = assemble(arch, layer);
   // The merge's own ids, for tests and tools: a raw unique-id (of the file as written) and a wire's two raw ends, each with its diagram id,
   // and the unique-id of each moment, which names a step in a message (namedPath).
   out[CALM].ids = new Map([...pic.cards, ...pic.boundaries].map((c) => [c.raw, c.id]));
   out[CALM].wireIds = new Map(pic.wires.map((w) => [w.key, w.id]));
-  out[CALM].moments = vs.map((v) => v.moment.id);
+  out[CALM].moments = m.steps.map((x) => (x.flow ? `${x.id}, ${x.flow[1]}` : x.id));
   return out;
 }

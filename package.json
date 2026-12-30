@@ -27,7 +27,14 @@
     "examples/46-calm-history/library.timeline.json",
     "examples/46-calm-history/versions",
     "examples/47-calm-sequence/garage.architecture.json",
+    "examples/47-calm-sequence/enter.flow.json",
     "examples/47-calm-sequence/leave.flow.json",
+    "examples/51-calm-clinic/*.json",
+    "examples/51-calm-clinic/requirements",
+    "!examples/51-calm-clinic/verify.json",
+    "examples/52-calm-branches/news.timeline.json",
+    "examples/52-calm-branches/versions",
+    "examples/53-calm-c4/shop.c4-mapping.json",
     "plugins/README.md",
     "!**/__pycache__"
   ],
@@ -39,6 +46,7 @@
     "elkjs": "0.12.2"
   },
   "devDependencies": {
+    "@finos/calm-schema": "1.4.0",
     "@opencode/plugin": "2.5.1",
     "ajv": "8.20.0"
   },

@@ -2,29 +2,49 @@
   "version": 1,
   "calm": "garage.architecture.json",
   "flows": [
+    "enter.flow.json",
     "leave.flow.json"
   ],
   "diagram": "sequence",
-  "title": "Leaving a parking garage, from a CALM flow file",
+  "title": "A parking garage, from two CALM flow files",
   "links": [
     {
-      "id": "t1",
+      "id": "enter-the-garage-t1",
+      "label": "at the entry"
+    },
+    {
+      "id": "enter-the-garage-t2",
+      "label": "a free place?"
+    },
+    {
+      "id": "leave-the-garage-t1",
       "label": "at the exit"
     },
     {
-      "id": "t2",
+      "id": "leave-the-garage-t2",
       "label": "what is open?"
     },
     {
-      "id": "t3",
+      "id": "leave-the-garage-t3",
       "label": "when did it come?"
     },
     {
-      "id": "t8",
+      "id": "leave-the-garage-t5",
+      "label": "6 euro, please"
+    },
+    {
+      "id": "leave-the-garage-t8",
       "label": "visit ended"
+    },
+    {
+      "id": "leave-the-garage-t9",
+      "label": "one more is free"
     }
   ],
   "stories": [
+    {
+      "id": "enter-the-garage"
+    },
     {
       "id": "leave-the-garage",
       "steps": [

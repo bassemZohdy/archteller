@@ -1,46 +1,113 @@
 {
-  "label": "47-calm-sequence",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.2,
-  "steps": 3,
+  "html_kb": 91.5,
+  "steps": 7,
   "console_errors": [],
   "external_requests": [],
-  "controls_playing": {
-    "next": true,
-    "back": true,
-    "arrow_next": true,
-    "jump2": true,
-    "jump3": true,
-    "while_playing": true,
-    "nav": {
-      "label": "Storyboard steps",
-      "labelled": true,
-      "current": 1
+  "stories": [
+    {
+      "id": "enter-the-garage",
+      "title": "Enter the garage",
+      "first": 1,
+      "steps": 4,
+      "durations": [
+        2.133,
+        2.866,
+        2.636,
+        2.133
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump4": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.0051
+      },
+      "loop": {
+        "sum_1x_s": 9.8,
+        "measured_8x_to_1x_s": 11.5,
+        "in_45_90": false,
+        "per_step_s": [
+          2.1,
+          2.9,
+          2.6,
+          2.1
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
     },
-    "nav_ok": true
-  },
-  "pause": {
-    "frozen": true,
-    "paused_diff": 0.0,
-    "running_while_paused": 0,
-    "resume_diff": 0.01016
-  },
-  "durations": [
-    6.332,
-    4.836,
-    5.611
+    {
+      "id": "leave-the-garage",
+      "title": "Leave the garage",
+      "first": 5,
+      "steps": 3,
+      "durations": [
+        7.338,
+        4.605,
+        4.102
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump3": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00911
+      },
+      "loop": {
+        "sum_1x_s": 16.0,
+        "measured_8x_to_1x_s": 18.0,
+        "in_45_90": false,
+        "per_step_s": [
+          7.3,
+          4.6,
+          4.1
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    }
   ],
-  "loop": {
-    "sum_1x_s": 16.8,
-    "measured_8x_to_1x_s": 17.9,
-    "in_45_90": false,
-    "per_step_s": [
-      6.3,
-      4.8,
-      5.6
-    ]
-  },
   "boundaries": {
     "groups": 0,
     "foldable": 0,
@@ -55,78 +122,76 @@
     "applies": false
   },
   "text": {
-    "after_11s_step": 3,
+    "after_11s_step": 4,
     "after_11s_playing": false,
     "at_1280": {
-      "chars": 973,
+      "chars": 727,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 39
+      "elements": 41
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 973,
+      "chars": 727,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 39
+      "elements": 41
     }
-  },
-  "visible": {
-    "ok": true,
-    "problems": []
   },
   "exports": {
     "ok": true,
-    "frames": 5,
+    "frames": 11,
     "problems": [],
     "gif_frames": []
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.22,
+    "baked_scale": 1.21,
     "readable_natural": {
-      "chars": 964,
+      "chars": 718,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 39
+      "elements": 41
     },
     "readable_fit": {
-      "chars": 973,
+      "chars": 727,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 39
+      "elements": 41
     },
     "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.1,
+      "mean_grey": 243.5,
       "controls": {
-        "back": 215.4,
-        "pp": 221.4,
-        "next": 216.0,
-        "loop": 220.4,
-        "fit": 217.2,
-        "theme": 219.9,
+        "story": 216.4,
+        "back": 213.2,
+        "pp": 219.0,
+        "next": 213.7,
+        "loop": 218.8,
+        "fit": 215.8,
+        "theme": 217.3,
         "rate": 227.3
       },
       "controls_off_theme": []
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.0,
+      "mean_grey": 20.2,
       "controls": {
-        "back": 61.9,
-        "pp": 56.7,
-        "next": 61.1,
-        "loop": 57.6,
-        "fit": 61.3,
-        "theme": 58.0,
+        "story": 61.4,
+        "back": 63.9,
+        "pp": 59.0,
+        "next": 63.2,
+        "loop": 59.0,
+        "fit": 62.8,
+        "theme": 60.2,
         "rate": 50.7
       },
       "controls_off_theme": []
@@ -139,10 +204,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "f4dea0d5feca",
+    "original": "7e28a35da8dd",
     "rebuilds": [
-      "f4dea0d5feca",
-      "f4dea0d5feca"
+      "7e28a35da8dd",
+      "7e28a35da8dd"
     ],
     "identical": true
   },

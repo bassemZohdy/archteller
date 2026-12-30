@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clinic.example/patterns/clinic.pattern.json",
+  "title": "A clinic reminds its patients",
+  "description": "Every clinic reminds a patient, by text message, by mail or by both.",
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "anyOf": [
+            {
+              "$ref": "https://calm.finos.org/release/1.4/meta/core.json#/defs/node",
+              "type": "object",
+              "properties": {
+                "unique-id": {
+                  "const": "text-sender"
+                },
+                "name": {
+                  "const": "Text sender"
+                },
+                "node-type": {
+                  "const": "service"
+                },
+                "description": {
+                  "const": "Sends a text message to a phone."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "$ref": "https://calm.finos.org/release/1.4/meta/core.json#/defs/node",
+              "type": "object",
+              "properties": {
+                "unique-id": {
+                  "const": "mail-sender"
+                },
+                "name": {
+                  "const": "Mail sender"
+                },
+                "node-type": {
+                  "const": "service"
+                },
+                "description": {
+                  "const": "Sends a mail."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "https://calm.finos.org/release/1.4/meta/core.json#/defs/relationship",
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "reminder"
+            },
+            "description": {
+              "const": "How to remind a patient"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "options": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "description": {
+                              "const": "By text message"
+                            },
+                            "nodes": {
+                              "const": [
+                                "text-sender"
+                              ]
+                            },
+                            "relationships": {
+                              "const": [
+                                "booking-text"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "description": {
+                              "const": "By mail"
+                            },
+                            "nodes": {
+                              "const": [
+                                "mail-sender"
+                              ]
+                            },
+                            "relationships": {
+                              "const": [
+                                "booking-mail"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "nodes",
+    "relationships"
+  ]
+}

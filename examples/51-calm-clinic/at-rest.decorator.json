@@ -1,0 +1,19 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/decorators.json",
+  "unique-id": "at-rest-check",
+  "type": "control-evaluation",
+  "target": [
+    "clinic.architecture.json"
+  ],
+  "applies-to": [
+    "visits"
+  ],
+  "data": {
+    "control": {
+      "unique-id": "at-rest",
+      "attached-to": "visits"
+    },
+    "status": "met",
+    "evaluated-at": "2026-11-01T06:00:00Z"
+  }
+}

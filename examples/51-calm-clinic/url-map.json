@@ -1,0 +1,6 @@
+{
+  "https://clinic.example/requirements/signed-in.json": "requirements/signed-in.json",
+  "https://clinic.example/requirements/at-rest.json": "requirements/at-rest.json",
+  "https://clinic.example/requirements/in-transit.json": "requirements/in-transit.json",
+  "https://clinic.example/requirements/access-review.json": "requirements/access-review.json"
+}

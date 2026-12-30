@@ -11,8 +11,11 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
+import { iconNames } from './finos.mjs';
+import { MORE_LABELS } from './more-badges.mjs';
+import { checkInfo } from './info-check.mjs';
 import { checkClosed } from './closed-check.mjs';
-import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
+import { checkApart, checkStories, expandStories, storyOfLink, storyWarnings, stepTotal, locate } from './stories.mjs';
 import { CALM, namedPath, calmWarnings } from './calm.mjs';
 import { textRoom } from './sections.mjs';
 
@@ -20,9 +23,11 @@ const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
-export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE' };
+export const USUAL_BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE' };
+export const BADGES = { ...USUAL_BADGES, ...MORE_LABELS }; // the others are in more-badges.mjs, for the pages that use them
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
+const FINOS_ICONS = new Set(iconNames());
 
 // A source is a URL, or a repository path with an optional #L<n> line.
 const SOURCE = /^(https?:\/\/\S+|[^\s#][^\s#]*(#L\d+)?)$/;
@@ -133,10 +138,11 @@ export function validate(authored, opts = {}) {
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
   checkFeatures(s, ok);
   checkGroupParents(s, ok);
+  checkInfo(s, ok);
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
   const checkShape = (path, name) => ok(name === undefined || name === 'card' || hasKey(NODE_SHAPES, name), path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
-  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
+  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name) || FINOS_ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
   for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); checkShape(`$.kinds.${k}.shape`, v.shape); }
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
@@ -335,6 +341,11 @@ export function validate(authored, opts = {}) {
       ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
+    ok(st.linkBadges === undefined || obj(st.linkBadges), `${p}.linkBadges`, 'must be an object', 'map link ids to badge names, or omit it');
+    for (const [id, b] of Object.entries(st.linkBadges || {})) {
+      ok(s.links.some((l) => l.id === id), `${p}.linkBadges.${id}`, 'unknown link', 'use an id from links[]');
+      ok(Object.hasOwn(BADGES, b), `${p}.linkBadges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
+    }
     for (const [id, b] of Object.entries(st.badges || {})) {
       ok(ids.has(id), `${p}.badges.${id}`, 'unknown node', 'use an id from nodes[]');
       ok(present(id), `${p}.badges.${id}`, ...absent(id));
@@ -346,6 +357,7 @@ export function validate(authored, opts = {}) {
     ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
   });
   T.after?.(s, warn);
+  checkApart(s, ok); // needs the hops of the journeys
   checkClosed(s, ok, warn); // after the steps, so a malformed journey fails there first (closed boundaries, sub lines and zoom)
   storyWarnings(s, warn);
   // A part that starts after the last step is drawn only when a step or its own ghost list brings it in. Otherwise no step
@@ -380,7 +392,11 @@ export function validate(authored, opts = {}) {
   if (!s.stories && s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   // Sequence height: the header row, 36 px per message (52 for a self-message), 22 px of tab band per frame and 34 px
   // per phase, plus 25 px of margin; the stage at 1280x720 is 588 px high. Over that the page opens at natural size.
-  if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
+  if (s.stories && s.diagram === 'sequence') {
+    const own = storyOfLink(s), rows = s.stories.map((_, k) => s.links.filter((l) => own.get(l.id) === k).reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0)), most = rows.indexOf(Math.max(...rows));
+    const est = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34) + rows[most] + 25;
+    if (est > 588) warn(`$.stories[${most}]`, `the messages of story "${s.stories[most].id}" need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'split that story, or drop a message (36 px)');
+  } else if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
     const head = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34);
     const est = head + s.links.reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0) + 22 * (s.frames || []).length + 34 * (s.phases || []).length + 25 - (s.links.length && s.links[s.links.length - 1].from === s.links[s.links.length - 1].to ? 5 : 0); // a closing self-message ends 5 px sooner than its row
     if (est > 588) warn('$.links', `${s.links.length} messages with ${(s.frames || []).length} frames and ${(s.phases || []).length} phases need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'drop a phase (34 px), a frame (22 px) or a message (36 px), or split the story');

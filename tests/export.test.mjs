@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bakedData } from '../scripts/export.mjs';
+import { bakedData, renderStep } from '../scripts/export.mjs';
 import { stepTotal } from '../scripts/stories.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 
@@ -257,4 +257,19 @@ test('the document profile names its files without their folder', () => {
   const r = cli(four, mkdtempSync(join(tmpdir(), 'as-export-')), '--profile', 'document');
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, / -> diagram\.svg, summary\.md in /);
+});
+
+test('no element of an exported step has an attribute twice, which would make the file invalid XML', () => {
+  let ghosts = 0;
+  for (const dir of readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    const data = bakedData(readFileSync(join(root, 'examples', dir, 'index.html'), 'utf8'));
+    data.steps.forEach((_, i) => {
+      for (const [tag] of renderStep(data, i + 1).matchAll(/<[a-z][^>]*>/gi)) {
+        const names = [...tag.matchAll(/\s([\w:-]+)="[^"]*"/g)].map((m) => m[1]);
+        assert.equal(new Set(names).size, names.length, `${dir} step ${i + 1}: ${tag}`);
+        if (/data-state="ghost"/.test(tag)) ghosts++;
+      }
+    });
+  }
+  assert.ok(ghosts > 0);
 });

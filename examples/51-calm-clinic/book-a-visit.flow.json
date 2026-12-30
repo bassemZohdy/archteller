@@ -1,0 +1,42 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/flow.json",
+  "unique-id": "book-a-visit",
+  "name": "Book a visit",
+  "description": "From a free time to a kept one.",
+  "architecture-url": "clinic.architecture.json",
+  "requirement-url": "https://requirements.example/book-a-visit",
+  "transitions": [
+    {
+      "relationship-unique-id": "patient-portal",
+      "sequence-number": 1,
+      "description": "The patient picks Tuesday at ten"
+    },
+    {
+      "relationship-unique-id": "portal-booking",
+      "sequence-number": 2,
+      "description": "The page asks for the time"
+    },
+    {
+      "relationship-unique-id": "booking-calendar",
+      "sequence-number": 3,
+      "description": "Booking asks whether the doctor is free"
+    },
+    {
+      "relationship-unique-id": "booking-calendar",
+      "sequence-number": 4,
+      "description": "The doctor is free",
+      "direction": "destination-to-source"
+    },
+    {
+      "relationship-unique-id": "booking-visits",
+      "sequence-number": 5,
+      "description": "The visit is written down"
+    },
+    {
+      "relationship-unique-id": "portal-booking",
+      "sequence-number": 6,
+      "description": "The page says that the time is kept",
+      "direction": "destination-to-source"
+    }
+  ]
+}

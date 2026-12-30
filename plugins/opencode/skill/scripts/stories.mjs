@@ -4,7 +4,7 @@
 // the author wrote; the copies it makes are the ones validate and build read.
 import { carryFailed } from './badges.mjs';
 
-const LAYERED = ['layered', 'deployment'];
+const TYPES = ['layered', 'deployment', 'sequence'];
 const ID = /^[A-Za-z0-9-]+$/;
 // Names Windows will not create as files, so a story id can name its export folder on every system.
 export const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -25,11 +25,28 @@ const HARMLESS = {
 };
 const refusedValue = (k, v) => v !== undefined && !HARMLESS[k]?.(v);
 
+// What a sequence diagram with stories (TASK-234) does not draw: each story has rows of its own, and these stand on rows of the whole diagram.
+const sequenceOnly = (s) => [...['frames', 'phases'].filter((k) => Array.isArray(s[k]) && s[k].length).map((k) => [`$.${k}`, k, 'remove it, or draw this flow alone with steps']),
+  ...(s.links || []).flatMap((l, i) => (l?.activate === undefined ? [] : [[`$.links[${i}].activate`, 'activate', 'remove it, or draw this flow alone with steps']]))];
+// The sequence diagrams of one page share the participants and start at the same row, so a message belongs to one story. Needs the expanded
+// spec. storyOfLink: link id -> the index of the first story that plays it, or null for a spec whose links share one picture.
+export const isApart = (s) => s.diagram === 'sequence' && Array.isArray(s.stories);
+export function storyOfLink(s) {
+  if (!isApart(s)) return null;
+  const { links } = usedBy(s);
+  return new Map(s.links.map((l) => [l.id, links[l.id]?.[0] ?? 0]));
+}
+export function checkApart(s, ok) {
+  if (!isApart(s)) return;
+  const { links } = usedBy(s);
+  s.links.forEach((l, i) => ok((links[l.id] ?? []).length < 2, `$.links[${i}]`, `message "${l.id}" is in ${links[l.id]?.length} stories, and each story of a sequence diagram has rows of its own`, 'write the message once for each story, with an id of its own'));
+}
+
 // Errors go through `ok` (they throw with the author's path), so this runs before anything reads the steps.
 export function checkStories(s, ok) {
   if (s.stories === undefined) return;
   ok(s.steps === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
-  ok(LAYERED.includes(s.diagram ?? 'layered'), '$.stories', `stories work in layered and deployment diagrams, not ${s.diagram}`, 'use steps for this diagram type, or set diagram to "layered"');
+  ok(TYPES.includes(s.diagram ?? 'layered'), '$.stories', `stories work in layered, deployment and sequence diagrams, not ${s.diagram}`, 'use steps for this diagram type, or set diagram to "layered"');
   ok(Array.isArray(s.stories) && s.stories.length >= 2, '$.stories', 'needs at least 2 stories (a list of {id, title, steps})', 'add a second story, or use steps for one story');
   for (const key of ['nodes', 'links', 'groups']) ok(s[key] === undefined || Array.isArray(s[key]), `$.${key}`, 'must be a list', 'write it as a JSON array of objects');
   const seen = new Set(); let prev, closed = new Set();
@@ -54,6 +71,7 @@ export function checkStories(s, ok) {
     ...(s.nodes || []).flatMap((n, i) => Object.keys(NODE_FIX).filter((k) => refusedValue(k, n?.[k])).map((k) => [`$.nodes[${i}].${k}`, k, NODE_FIX[k]])),
     ...(s.links || []).flatMap((l, i) => ['from_step', 'ghost', 'hidden'].filter((k) => refusedValue(k, l?.[k])).map((k) => [`$.links[${i}].${k}`, k, LINK_FIX])),
     ...(s.groups || []).flatMap((g, i) => Object.keys(GROUP_FIX).filter((k) => refusedValue(k, g?.[k])).map((k) => [`$.groups[${i}].${k}`, k, GROUP_FIX[k]])),
+    ...(s.diagram === 'sequence' ? sequenceOnly(s) : []),
     ...Object.keys(TOP_FIX).filter((k) => refusedValue(k, s[k])).map((k) => [`$.${k}`, k, TOP_FIX[k]]),
   ];
   refused.forEach(([p, k, fix]) => ok(false, p, `${k} is not allowed with stories`, fix));
@@ -178,10 +196,10 @@ export function expandStories(s) {
     const steps = carryFailed(s.steps, [0], s.nodes);
     return steps.every((x, i) => x === s.steps[i]) ? s : { ...s, steps };
   }
-  placeAll(s, s.stories);
+  if (s.diagram !== 'sequence') placeAll(s, s.stories); // a sequence has columns, not layers
   const steps = [], stories = [];
   for (const st of s.stories) {
-    stories.push({ id: st.id, title: st.title, group: st.group ?? null, about: st.about ?? null, start: steps.length, count: st.steps.length });
+    stories.push({ id: st.id, title: st.title, group: st.group ?? null, about: st.about ?? null, ...(st.info !== undefined ? { info: st.info } : {}), start: steps.length, count: st.steps.length });
     for (const x of st.steps) steps.push(x.focus === undefined ? { ...x, focus: true } : x);
   }
   return { ...s, steps: carryFailed(steps, stories.map((m) => m.start), s.nodes), stories };

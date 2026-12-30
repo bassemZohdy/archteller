@@ -12,8 +12,8 @@
     { "unique-id": "order-data", "node-type": "database", "name": "Order data", "description": "Every order and its state." },
     { "unique-id": "mail-queue", "node-type": "queue", "name": "Mail queue", "description": "Keeps messages until the mail worker takes them." },
     { "unique-id": "mail-worker", "node-type": "service", "name": "Mail worker", "description": "Writes and sends the mails." },
-    { "unique-id": "card-provider", "node-type": "ecosystem", "name": "Card provider", "description": "Another company. Charges the card." },
-    { "unique-id": "mail-service", "node-type": "ecosystem", "name": "Mail service", "description": "Another company. Delivers the mails." }
+    { "unique-id": "card-provider", "node-type": "system", "name": "Card provider", "description": "Another company. Charges the card." },
+    { "unique-id": "mail-service", "node-type": "system", "name": "Mail service", "description": "Another company. Delivers the mails." }
   ],
   "relationships": [
     { "unique-id": "customer-web-shop", "description": "Orders and follows the delivery.", "relationship-type": { "interacts": { "actor": "customer", "nodes": ["web-shop"] } } },

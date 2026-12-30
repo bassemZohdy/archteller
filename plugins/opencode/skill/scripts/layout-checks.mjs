@@ -3,6 +3,7 @@
 // made and move nothing.
 import { chainOf } from './deployment.mjs';
 import { badgeAt } from './badges.mjs';
+import { storyOfLink } from './stories.mjs';
 import { CALM, timelineFix } from './calm.mjs';
 
 // Throws a build check failure: the message says what failed, and the fix says what to change.
@@ -34,8 +35,9 @@ export function checkLayout({ spec, geo, edges, type, badgeW, chipW, badgesFor, 
   for (const e of edges) if (e.label) for (const id of ids)
     if (hit(e.label, geo.nodes[id], 1)) dieFor(`label "${e.label.text}" on link ${e.id} touches card ${id}`, `shorten the label, or ${hintFix} to give the link more room`);
   // A label must not sit on another link's line (the reader takes it for that link's label).
+  const own = storyOfLink(spec), apart = (a, b) => own !== null && own.get(a) !== own.get(b); // never shown together (TASK-234)
   for (const e of edges) if (e.label) for (const f of edges) {
-    if (f.id === e.id) continue;
+    if (f.id === e.id || apart(e.id, f.id)) continue;
     for (let k = 1; k < f.pts.length; k++) {
       const [p, q] = [f.pts[k - 1], f.pts[k]];
       if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, e.label, 1))

@@ -1,5 +1,5 @@
 {
-  "label": "44-shop-stories",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 97.0,
@@ -37,11 +37,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00948
+        "resume_diff": 0.00953
       },
       "loop": {
         "sum_1x_s": 21.6,
-        "measured_8x_to_1x_s": 22.7,
+        "measured_8x_to_1x_s": 23.0,
         "in_45_90": false,
         "per_step_s": [
           4.3,
@@ -89,11 +89,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00529
+        "resume_diff": 0.00528
       },
       "loop": {
         "sum_1x_s": 16.3,
-        "measured_8x_to_1x_s": 17.9,
+        "measured_8x_to_1x_s": 18.0,
         "in_45_90": false,
         "per_step_s": [
           3.1,
@@ -140,11 +140,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00567
+        "resume_diff": 0.00571
       },
       "loop": {
         "sum_1x_s": 12.9,
-        "measured_8x_to_1x_s": 14.6,
+        "measured_8x_to_1x_s": 14.7,
         "in_45_90": false,
         "per_step_s": [
           3.4,
@@ -192,11 +192,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00603
+        "resume_diff": 0.00606
       },
       "loop": {
         "sum_1x_s": 18.8,
-        "measured_8x_to_1x_s": 19.5,
+        "measured_8x_to_1x_s": 19.7,
         "in_45_90": false,
         "per_step_s": [
           5.1,
@@ -324,10 +324,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "0af296e495fc",
+    "original": "0cddff14e411",
     "rebuilds": [
-      "0af296e495fc",
-      "0af296e495fc"
+      "0cddff14e411",
+      "0cddff14e411"
     ],
     "identical": true
   },

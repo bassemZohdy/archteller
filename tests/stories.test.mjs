@@ -100,8 +100,8 @@ test('TASK-182.1 stories: step-level badges, ghost, appear and zoom stay allowed
   assert.equal(flat[0].focus, true); assert.equal(flat[1].focus, false); assert.equal(flat[2].focus, true);
 });
 
-test('TASK-182.1 stories: layered and deployment only; the other types refuse stories', () => {
-  throws({ ...withStories(two()), diagram: 'sequence' }, /^Invalid spec at \$\.stories: stories work in layered and deployment diagrams, not sequence\. Fix: use steps/);
+test('TASK-182.1 stories: layered, deployment and (TASK-234) sequence only; the other types refuse stories', () => {
+  throws({ ...withStories(two()), diagram: 'entity' }, /^Invalid spec at \$\.stories: stories work in layered, deployment and sequence diagrams, not entity\. Fix: use steps/);
   assert.doesNotThrow(() => validate({ ...withStories(two()), diagram: 'layered' }));
 });
 

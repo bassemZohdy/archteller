@@ -14,7 +14,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (n = '01-monolith-to-services') => parseSpec(join(root, 'examples', n, 'spec.json'));
 
 test('no example produces a warning', () => {
-  for (const d of readdirSync(join(root, 'examples'))) assert.deepEqual(validate(spec(d)), [], d);
+  // CALM asks for a config in every requirement of a control, and the page names the control without it (TASK-221), so this one is said always.
+  const named = (w) => /^"config" of a requirement of a control is left out of the picture/.test(w.problem);
+  for (const d of readdirSync(join(root, 'examples'))) assert.deepEqual(validate(spec(d)).filter((w) => !named(w)), [], d);
 });
 test('an unused edge kind and an unlinked node each warn with a path', () => {
   const s = spec(); s.edgeKinds.extra = { color: '#112233' };

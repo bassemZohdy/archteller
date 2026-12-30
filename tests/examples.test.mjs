@@ -96,7 +96,7 @@ test('the gallery page links every example and has no external references', () =
   // A spec with calm (TASK-186.4) reads the CALM files beside it, so they are copied with the spec.
   for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) {
     cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
-    for (const f of ls(j(root, 'examples', d.name))) if (/\.(architecture|timeline|flow)\.json$|^versions$/.test(f)) cp(j(root, 'examples', d.name, f), j(out, d.name, f), { recursive: true });
+    for (const f of ls(j(root, 'examples', d.name))) if (/\.json$|^versions$/.test(f)) cp(j(root, 'examples', d.name, f), j(out, d.name, f), { recursive: true });
   }
   gx('node', [j(root, 'scripts/gallery.mjs'), out, j(out, 'index.html')]);
   const html = rd(j(out, 'index.html'), 'utf8');

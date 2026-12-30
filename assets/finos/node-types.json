@@ -1,0 +1,1813 @@
+{
+ "packs": [
+  {
+   "id": "core",
+   "label": "CALM Core",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f8f9fa",
+    "border": "#6366f1",
+    "stroke": "#4f46e5",
+    "badge": "[CALM]"
+   },
+   "nodes": [
+    {
+     "typeId": "actor",
+     "label": "Actor",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M5.5 21c0-3.5 2.9-6.5 6.5-6.5s6.5 3 6.5 6.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f3ff",
+      "border": "#8b5cf6",
+      "stroke": "#8b5cf6"
+     },
+     "description": "A human or external entity that interacts with the system"
+    },
+    {
+     "typeId": "system",
+     "label": "System",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"1\" stroke-width=\"1.2\"/></svg>",
+     "color": {
+      "bg": "#eff6ff",
+      "border": "#3b82f6",
+      "stroke": "#3b82f6"
+     },
+     "description": "A bounded software system within the architecture"
+    },
+    {
+     "typeId": "service",
+     "label": "Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#ecfeff",
+      "border": "#06b6d4",
+      "stroke": "#06b6d4"
+     },
+     "description": "An independently deployable unit of functionality"
+    },
+    {
+     "typeId": "database",
+     "label": "Database",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><ellipse cx=\"12\" cy=\"5.5\" rx=\"8\" ry=\"2.5\"/><path d=\"M4 5.5v13c0 1.38 3.58 2.5 8 2.5s8-1.12 8-2.5v-13\"/></svg>",
+     "color": {
+      "bg": "#ecfdf5",
+      "border": "#10b981",
+      "stroke": "#10b981"
+     },
+     "description": "A persistent data store"
+    },
+    {
+     "typeId": "network",
+     "label": "Network",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M6.5 19c-2.5 0-4.5-2-4.5-4.5 0-2.2 1.6-4.1 3.7-4.4C5.9 7.3 8.2 5 11 5c2.4 0 4.5 1.6 5.3 3.8.4-.2.8-.3 1.2-.3 1.9 0 3.5 1.6 3.5 3.5s-1.6 3.5-3.5 3.5H6.5Z\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fffbeb",
+      "border": "#f59e0b",
+      "stroke": "#f59e0b"
+     },
+     "description": "A network boundary or zone"
+    },
+    {
+     "typeId": "webclient",
+     "label": "Web Client",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"18\" rx=\"2\"/><path d=\"M2 8h20\"/><circle cx=\"5.5\" cy=\"5.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8.5\" cy=\"5.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+     "color": {
+      "bg": "#ecfeff",
+      "border": "#0891b2",
+      "stroke": "#0891b2"
+     },
+     "description": "A browser-based frontend client"
+    },
+    {
+     "typeId": "ecosystem",
+     "label": "Ecosystem",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M12 2l8.5 5v10L12 22l-8.5-5V7L12 2Z\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9ff",
+      "border": "#0ea5e9",
+      "stroke": "#0ea5e9"
+     },
+     "description": "A logical grouping of systems and services"
+    },
+    {
+     "typeId": "ldap",
+     "label": "LDAP",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M12 2l8 3.5V11c0 5-3.5 9.7-8 11-4.5-1.3-8-6-8-11V5.5L12 2Z\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"10\" r=\"2\" stroke-width=\"1.2\"/><path d=\"M12 12v4M12 14h2\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#faf5ff",
+      "border": "#a855f7",
+      "stroke": "#a855f7"
+     },
+     "description": "An LDAP directory service for identity management"
+    },
+    {
+     "typeId": "data-asset",
+     "label": "Data Asset",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z\" stroke-linejoin=\"round\"/><path d=\"M15 2v5h5\"/><path d=\"M8 10h8M8 13h8M8 16h5\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#14b8a6",
+      "stroke": "#14b8a6"
+     },
+     "description": "A named data asset or data flow in the architecture"
+    }
+   ]
+  },
+  {
+   "id": "fluxnova",
+   "label": "FluxNova",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#fff7ed",
+    "border": "#f97316",
+    "stroke": "#ea580c",
+    "badge": "[FN]"
+   },
+   "nodes": [
+    {
+     "typeId": "fluxnova:engine",
+     "label": "BPM Engine",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 2v2M8 12v2M2 8h2M12 8h2M3.5 3.5l1.5 1.5M11 11l1.5 1.5M3.5 12.5l1.5-1.5M11 5l1.5-1.5\" stroke-linecap=\"round\"/><path d=\"M8 5.5A2.5 2.5 0 0 1 10.5 8\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "FluxNova BPMN 2.0 process execution engine"
+    },
+    {
+     "typeId": "fluxnova:rest-api",
+     "label": "REST API",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"5\" width=\"12\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h2M9 8h2\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/><path d=\"M5 6.5v3M11 6.5v3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "FluxNova REST API layer (200+ endpoints, OpenAPI)"
+    },
+    {
+     "typeId": "fluxnova:cockpit",
+     "label": "Cockpit",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"9\" r=\"5.5\"/><path d=\"M8 9L5.5 6.5\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><path d=\"M4 9h1M11 9h1M8 4v1\" stroke-linecap=\"round\"/><path d=\"M5.2 6.2l.7.7M10.8 6.2l-.7.7\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Process monitoring and operations dashboard"
+    },
+    {
+     "typeId": "fluxnova:admin",
+     "label": "Admin",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"7\" cy=\"5\" r=\"2.5\"/><path d=\"M3 13c0-2 1.8-3.5 4-3.5\" stroke-linecap=\"round\"/><path d=\"M11 8.5L12.5 10 15 7.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"2.5\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "User/group/tenant management and authorization console"
+    },
+    {
+     "typeId": "fluxnova:tasklist",
+     "label": "Tasklist",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"2\" width=\"10\" height=\"12\" rx=\"1.5\"/><path d=\"M6 6l1.5 1.5L10 5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 9.5h4M6 11.5h3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Task assignment and lifecycle management UI"
+    },
+    {
+     "typeId": "fluxnova:modeler",
+     "label": "Modeler",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"5\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"2\" width=\"5\" height=\"4\" rx=\"1\"/><rect x=\"5\" y=\"10\" width=\"6\" height=\"4\" rx=\"1\"/><path d=\"M4.5 6v2h7V6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 8v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "BPMN/DMN visual modeling tool"
+    },
+    {
+     "typeId": "fluxnova:external-task-worker",
+     "label": "External Task Worker",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"8\" height=\"10\" rx=\"1.5\"/><path d=\"M5 6h2M5 8.5h2\" stroke-linecap=\"round\"/><circle cx=\"6\" cy=\"11\" r=\"0.5\" fill=\"currentColor\"/><path d=\"M12 6l2 2-2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 8h-4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Polyglot service that polls and executes external tasks"
+    },
+    {
+     "typeId": "fluxnova:dmn-engine",
+     "label": "DMN Engine",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2l5 4v4l-5 4L3 10V6L8 2Z\" stroke-linejoin=\"round\"/><path d=\"M5.5 8l2 2 3-3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Decision Model and Notation rules engine"
+    },
+    {
+     "typeId": "fluxnova:process-db",
+     "label": "Process Database",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\" stroke-linecap=\"round\"/><path d=\"M6 9.5l1 1 2-2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Persistent store for process state, history, and audit logs"
+    },
+    {
+     "typeId": "fluxnova:platform",
+     "label": "FluxNova Platform",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"3\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M1 6h14\" stroke-linecap=\"round\"/><rect x=\"3\" y=\"8.5\" width=\"4\" height=\"2.5\" rx=\"0.8\"/><rect x=\"9\" y=\"8.5\" width=\"4\" height=\"2.5\" rx=\"0.8\"/><path d=\"M5 6V4.5M11 6V4.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff7ed",
+      "border": "#f97316",
+      "stroke": "#ea580c",
+      "badge": "[FN]"
+     },
+     "description": "Container for the full FluxNova deployment",
+     "isContainer": true,
+     "defaultChildren": [
+      "fluxnova:engine",
+      "fluxnova:rest-api",
+      "fluxnova:cockpit",
+      "fluxnova:admin"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "label": "AI / Agentic",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f5f0ff",
+    "border": "#8b5cf6",
+    "stroke": "#7c3aed",
+    "badge": "[AI]"
+   },
+   "nodes": [
+    {
+     "typeId": "ai:llm",
+     "label": "LLM",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"2\"/><path d=\"M5 7h2M9 7h2M5 9.5h6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Large Language Model inference endpoint"
+    },
+    {
+     "typeId": "ai:agent",
+     "label": "Agent",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"6\" r=\"3\"/><path d=\"M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5\" stroke-linecap=\"round\"/><path d=\"M8 9v2\" stroke-linecap=\"round\"/><path d=\"M6 12h4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "An autonomous AI agent that takes actions"
+    },
+    {
+     "typeId": "ai:orchestrator",
+     "label": "Orchestrator",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 2v3.5M8 10.5V14M2 8h3.5M10.5 8H14\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"2\" r=\"1.2\"/><circle cx=\"8\" cy=\"14\" r=\"1.2\"/><circle cx=\"2\" cy=\"8\" r=\"1.2\"/><circle cx=\"14\" cy=\"8\" r=\"1.2\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Coordinates multiple agents or pipeline steps"
+    },
+    {
+     "typeId": "ai:vector-store",
+     "label": "Vector Store",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M5 8l1 1 2-3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Stores and retrieves vector embeddings for semantic search"
+    },
+    {
+     "typeId": "ai:tool",
+     "label": "Tool",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M9.5 2C8 2 6.5 3 6.5 4.5c0 .5.2 1 .5 1.4L3 10l1 3 3-1 4-4c.4.3.9.5 1.4.5 1.5 0 2.5-1.5 2.5-3 0-.5-.1-1-.3-1.3L13 5.5l-1.5 1.5L10 5.5 11.5 4l-1.3-1.7C10 2.1 9.7 2 9.5 2Z\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "A callable function or API exposed to an AI agent"
+    },
+    {
+     "typeId": "ai:memory",
+     "label": "Memory",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"1.5\"/><path d=\"M5 4V2.5M8 4V2.5M11 4V2.5M5 12v1.5M8 12v1.5M11 12v1.5\" stroke-linecap=\"round\"/><path d=\"M2 7h12M2 9h12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Persistent or working memory for agent context"
+    },
+    {
+     "typeId": "ai:guardrail",
+     "label": "Guardrail",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 4.5V9C14 12 11.5 14.5 8 15 4.5 14.5 2 12 2 9V4.5L8 2Z\" stroke-linejoin=\"round\"/><path d=\"M5.5 8.5l2 2 4-4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Safety filter for validating agent inputs and outputs"
+    },
+    {
+     "typeId": "ai:embedding-model",
+     "label": "Embedding Model",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"5\" width=\"12\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h2M9 8h2\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Converts text into vector embeddings"
+    },
+    {
+     "typeId": "ai:rag-pipeline",
+     "label": "RAG Pipeline",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"6\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"6\" y=\"6\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"11\" y=\"6\" width=\"4\" height=\"4\" rx=\"1\"/><path d=\"M5 8h1M10 8h1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Retrieval-Augmented Generation processing pipeline"
+    },
+    {
+     "typeId": "ai:prompt-template",
+     "label": "Prompt Template",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.5\"/><path d=\"M5 6h6M5 8h4M5 10h5\" stroke-linecap=\"round\"/><path d=\"M10 3V1.5M10 13v1.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Reusable structured prompt with variable slots"
+    },
+    {
+     "typeId": "ai:api-gateway",
+     "label": "API Gateway",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"5\" width=\"14\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h6M3 8v0M13 8v0\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Entry point gateway for AI API requests"
+    },
+    {
+     "typeId": "ai:human-in-the-loop",
+     "label": "Human in the Loop",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"5\" r=\"2.5\"/><path d=\"M4 14c0-2.2 1.8-4 4-4s4 1.8 4 4\" stroke-linecap=\"round\"/><path d=\"M1 8h3M12 8h3\" stroke-linecap=\"round\"/><path d=\"M2 10l2-2-2-2M14 10l-2-2 2-2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Human review or approval step in an AI pipeline"
+    },
+    {
+     "typeId": "ai:knowledge-base",
+     "label": "Knowledge Base",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M3 3h10v10H3Z\" rx=\"1\"/><path d=\"M6 3v10M3 6h10M3 9h10\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Structured domain knowledge repository for AI"
+    },
+    {
+     "typeId": "ai:eval-monitor",
+     "label": "Eval Monitor",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M5 8l2 2 4-4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 2.5v1M8 12.5v1M2.5 8h1M12.5 8h1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Evaluation and quality monitoring for AI outputs"
+    },
+    {
+     "typeId": "ai:mcp-server",
+     "label": "MCP Server",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"9\" height=\"4\" rx=\"1\"/><rect x=\"2\" y=\"9\" width=\"9\" height=\"4\" rx=\"1\"/><circle cx=\"4\" cy=\"5\" r=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4\" cy=\"11\" r=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M11 5h2.5M11 11h2.5M13.5 5v6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Model Context Protocol server exposing tools and resources to AI agents"
+    },
+    {
+     "typeId": "ai:observability",
+     "label": "Observability",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 11l3-4 3 2 3-5 3 4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"7\" r=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"9\" r=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"11\" cy=\"4\" r=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M2 13.5h12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f5f0ff",
+      "border": "#8b5cf6",
+      "stroke": "#7c3aed",
+      "badge": "[AI]"
+     },
+     "description": "Telemetry, tracing, and metrics for AI workloads"
+    }
+   ]
+  },
+  {
+   "id": "aws",
+   "label": "AWS",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#fff3e0",
+    "border": "#ff9900",
+    "stroke": "#e67e00",
+    "badge": "[AWS]"
+   },
+   "nodes": [
+    {
+     "typeId": "aws:lambda",
+     "label": "Lambda",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 13L6 3l2.5 5L11 3l3 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 9.5h5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff3e0",
+      "border": "#ec7211",
+      "stroke": "#d45b07",
+      "badge": "[AWS]"
+     },
+     "description": "Serverless function compute service"
+    },
+    {
+     "typeId": "aws:ec2",
+     "label": "EC2",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" rx=\"1.5\"/><path d=\"M1 6h2M1 10h2M13 6h2M13 10h2M6 1v2M10 1v2M6 13v2M10 13v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff3e0",
+      "border": "#ec7211",
+      "stroke": "#d45b07",
+      "badge": "[AWS]"
+     },
+     "description": "Elastic Compute Cloud virtual machine service"
+    },
+    {
+     "typeId": "aws:ecs",
+     "label": "ECS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9\" y=\"2\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"2\" y=\"9\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9\" y=\"9\" width=\"5\" height=\"5\" rx=\"1\"/></svg>",
+     "color": {
+      "bg": "#fff3e0",
+      "border": "#ec7211",
+      "stroke": "#d45b07",
+      "badge": "[AWS]"
+     },
+     "description": "Elastic Container Service for Docker workloads"
+    },
+    {
+     "typeId": "aws:eks",
+     "label": "EKS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><polygon points=\"8,2 14,5.5 14,10.5 8,14 2,10.5 2,5.5\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 2v3.5M8 10.5V14M2 5.5l3 2M11 8.5l3 2M14 5.5l-3 2M5 8.5l-3 2\"/></svg>",
+     "color": {
+      "bg": "#fff3e0",
+      "border": "#ec7211",
+      "stroke": "#d45b07",
+      "badge": "[AWS]"
+     },
+     "description": "Managed Kubernetes service"
+    },
+    {
+     "typeId": "aws:fargate",
+     "label": "Fargate",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" rx=\"1.5\"/><path d=\"M6 6h4M6 8h4M6 10h2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"4\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+     "color": {
+      "bg": "#fff3e0",
+      "border": "#ec7211",
+      "stroke": "#d45b07",
+      "badge": "[AWS]"
+     },
+     "description": "Serverless compute engine for containers"
+    },
+    {
+     "typeId": "aws:s3",
+     "label": "S3",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 5v6L8 14L2 11V5L8 2Z\" stroke-linejoin=\"round\"/><ellipse cx=\"8\" cy=\"5\" rx=\"3\" ry=\"1.2\"/><path d=\"M5 5v6M11 5v6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#e8f5e9",
+      "border": "#3f8624",
+      "stroke": "#2d6a1a",
+      "badge": "[AWS]"
+     },
+     "description": "Scalable object storage service"
+    },
+    {
+     "typeId": "aws:efs",
+     "label": "EFS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 6h12v4H2z\" rx=\"1\"/><path d=\"M5 6V4M8 6V4M11 6V4M5 10v2M8 10v2M11 10v2\" stroke-linecap=\"round\"/><path d=\"M2 8h12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#e8f5e9",
+      "border": "#3f8624",
+      "stroke": "#2d6a1a",
+      "badge": "[AWS]"
+     },
+     "description": "Elastic File System for shared network storage"
+    },
+    {
+     "typeId": "aws:dynamodb",
+     "label": "DynamoDB",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"4\" rx=\"5\" ry=\"1.8\"/><path d=\"M3 4v8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V4\"/><path d=\"M3 8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#2e73b8",
+      "stroke": "#1a5a9e",
+      "badge": "[AWS]"
+     },
+     "description": "Managed NoSQL database service"
+    },
+    {
+     "typeId": "aws:rds",
+     "label": "RDS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#2e73b8",
+      "stroke": "#1a5a9e",
+      "badge": "[AWS]"
+     },
+     "description": "Relational Database Service for managed SQL databases"
+    },
+    {
+     "typeId": "aws:aurora",
+     "label": "Aurora",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\"/><path d=\"M6 6.5l1.5 1.5L10 5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#2e73b8",
+      "stroke": "#1a5a9e",
+      "badge": "[AWS]"
+     },
+     "description": "High-performance managed relational database"
+    },
+    {
+     "typeId": "aws:elasticache",
+     "label": "ElastiCache",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M6 8l1.5 1.5L11 7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#2e73b8",
+      "stroke": "#1a5a9e",
+      "badge": "[AWS]"
+     },
+     "description": "Managed in-memory caching service (Redis/Memcached)"
+    },
+    {
+     "typeId": "aws:redshift",
+     "label": "Redshift",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"4.5\" rx=\"5\" ry=\"2\"/><path d=\"M3 4.5v7c0 1.1 2.24 2 5 2s5-.9 5-2v-7\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\"/><path d=\"M6 6h4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#2e73b8",
+      "stroke": "#1a5a9e",
+      "badge": "[AWS]"
+     },
+     "description": "Managed petabyte-scale data warehouse"
+    },
+    {
+     "typeId": "aws:vpc",
+     "label": "VPC",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"4 2\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Virtual Private Cloud network isolation",
+     "isContainer": true
+    },
+    {
+     "typeId": "aws:subnet",
+     "label": "Subnet",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"1.5\" stroke-dasharray=\"3 1.5\"/><path d=\"M2 6h12M2 10h12\" stroke-dasharray=\"2 1.5\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "VPC subnet (public or private)",
+     "isContainer": true
+    },
+    {
+     "typeId": "aws:internet-gateway",
+     "label": "Internet Gateway",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 2.5v11M2.5 8h11\" stroke-linecap=\"round\"/><path d=\"M4 4l8 8M12 4l-8 8\" stroke-linecap=\"round\" opacity=\"0.4\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "VPC internet gateway for public access"
+    },
+    {
+     "typeId": "aws:nat-gateway",
+     "label": "NAT Gateway",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"1.5\"/><path d=\"M5 8h3l-1.5-2M8 8l1.5 2H6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11 6v4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Network address translation for private subnets"
+    },
+    {
+     "typeId": "aws:route-table",
+     "label": "Route Table",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"1.5\"/><path d=\"M2 5.5h12M2 9h12M6 5.5v8.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "VPC route table for network routing"
+    },
+    {
+     "typeId": "aws:cloudfront",
+     "label": "CloudFront",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><ellipse cx=\"8\" cy=\"8\" rx=\"2.5\" ry=\"6\"/><path d=\"M2 8h12M3 5h10M3 11h10\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Content Delivery Network service"
+    },
+    {
+     "typeId": "aws:route53",
+     "label": "Route 53",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M5 3.5Q8 6 8 8t-3 4.5M11 3.5Q8 6 8 8t3 4.5\" stroke-linecap=\"round\"/><path d=\"M2 8h12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Scalable DNS and domain registration service"
+    },
+    {
+     "typeId": "aws:elb",
+     "label": "ELB",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M1 8h4.5M10.5 8H15\"/><path d=\"M8 1v4.5M8 10.5V15\"/><path d=\"M3 3l3.2 3.2M9.8 9.8l3.2 3.2M3 13l3.2-3.2M9.8 6.2L13 3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Elastic Load Balancer for traffic distribution"
+    },
+    {
+     "typeId": "aws:api-gateway",
+     "label": "API Gateway",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"5\" width=\"14\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h6M3 8v0M13 8v0\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f3e5f5",
+      "border": "#8c4fff",
+      "stroke": "#6b3bbf",
+      "badge": "[AWS]"
+     },
+     "description": "Managed API Gateway for REST and WebSocket APIs"
+    },
+    {
+     "typeId": "aws:iam",
+     "label": "IAM",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"5\" r=\"2.5\"/><path d=\"M3 14c0-3 2.2-5 5-5s5 2 5 5\" stroke-linecap=\"round\"/><path d=\"M8 9v3M6.5 11.5h3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#dd344c",
+      "stroke": "#b22a3e",
+      "badge": "[AWS]"
+     },
+     "description": "Identity and Access Management for AWS resources"
+    },
+    {
+     "typeId": "aws:cognito",
+     "label": "Cognito",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"5.5\" r=\"2.5\"/><path d=\"M4 14c0-2.2 1.8-4 4-4s4 1.8 4 4\"/><circle cx=\"3\" cy=\"5.5\" r=\"1.5\"/><path d=\"M1 11.5c0-1.5 1-2.5 2-2.5\"/><circle cx=\"13\" cy=\"5.5\" r=\"1.5\"/><path d=\"M15 11.5c0-1.5-1-2.5-2-2.5\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#dd344c",
+      "stroke": "#b22a3e",
+      "badge": "[AWS]"
+     },
+     "description": "User authentication and identity management"
+    },
+    {
+     "typeId": "aws:waf",
+     "label": "WAF",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 4.5V9C14 12 11.5 14.5 8 15 4.5 14.5 2 12 2 9V4.5L8 2Z\" stroke-linejoin=\"round\"/><path d=\"M5.5 8l2 2 3.5-3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#dd344c",
+      "stroke": "#b22a3e",
+      "badge": "[AWS]"
+     },
+     "description": "Web Application Firewall for traffic filtering"
+    },
+    {
+     "typeId": "aws:kms",
+     "label": "KMS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"6\" cy=\"7\" r=\"3\"/><path d=\"M8.5 9.5l5 5\" stroke-linecap=\"round\"/><path d=\"M11 12l1.5-1.5M13 10.5l1-1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#dd344c",
+      "stroke": "#b22a3e",
+      "badge": "[AWS]"
+     },
+     "description": "Key Management Service for encryption keys"
+    },
+    {
+     "typeId": "aws:secrets-manager",
+     "label": "Secrets Manager",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"7\" width=\"10\" height=\"7\" rx=\"1.5\"/><path d=\"M5 7V5a3 3 0 0 1 6 0v2\"/><circle cx=\"8\" cy=\"10.5\" r=\"1.2\"/><path d=\"M8 11.7v1.3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#dd344c",
+      "stroke": "#b22a3e",
+      "badge": "[AWS]"
+     },
+     "description": "Managed service for storing application secrets"
+    },
+    {
+     "typeId": "aws:sqs",
+     "label": "SQS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"4\" width=\"14\" height=\"8\" rx=\"1.5\"/><path d=\"M4 8h2M7 8h2M10 8h2\" stroke-linecap=\"round\"/><path d=\"M13 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v1\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#e7157b",
+      "stroke": "#c01067",
+      "badge": "[AWS]"
+     },
+     "description": "Simple Queue Service for message queuing"
+    },
+    {
+     "typeId": "aws:sns",
+     "label": "SNS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"3\"/><path d=\"M8 5V2M11 6l2-2M12 9l2 1M8 11v3M5 10l-2 2M4 7L2 6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#e7157b",
+      "stroke": "#c01067",
+      "badge": "[AWS]"
+     },
+     "description": "Simple Notification Service for pub/sub messaging"
+    },
+    {
+     "typeId": "aws:eventbridge",
+     "label": "EventBridge",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 8h3l2-4 2 8 2-4h3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#e7157b",
+      "stroke": "#c01067",
+      "badge": "[AWS]"
+     },
+     "description": "Serverless event bus for application integration"
+    },
+    {
+     "typeId": "aws:step-functions",
+     "label": "Step Functions",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"5\" height=\"3\" rx=\"0.8\"/><rect x=\"9\" y=\"6\" width=\"5\" height=\"3\" rx=\"0.8\"/><rect x=\"2\" y=\"10\" width=\"5\" height=\"3\" rx=\"0.8\"/><path d=\"M4.5 5l4.5 1M11.5 9l-4.5 1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#e7157b",
+      "stroke": "#c01067",
+      "badge": "[AWS]"
+     },
+     "description": "Serverless workflow orchestration service"
+    },
+    {
+     "typeId": "aws:kinesis",
+     "label": "Kinesis",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 4l4 4-4 4M6 8h8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"8\" r=\"1.5\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#4464e3",
+      "stroke": "#2f4cc7",
+      "badge": "[AWS]"
+     },
+     "description": "Real-time data streaming and processing"
+    },
+    {
+     "typeId": "aws:glue",
+     "label": "Glue",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"4\" cy=\"8\" r=\"2\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M6 8h4\"/><path d=\"M4 6V3M4 11v3M12 6V3M12 11v3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#e3f2fd",
+      "border": "#4464e3",
+      "stroke": "#2f4cc7",
+      "badge": "[AWS]"
+     },
+     "description": "Serverless ETL and data integration service"
+    },
+    {
+     "typeId": "aws:sagemaker",
+     "label": "SageMaker",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"5\" width=\"12\" height=\"7\" rx=\"1.5\"/><path d=\"M5 5V3.5a3 3 0 0 1 6 0V5\"/><circle cx=\"8\" cy=\"8.5\" r=\"1.5\"/></svg>",
+     "color": {
+      "bg": "#e8f5e9",
+      "border": "#01a88d",
+      "stroke": "#008070",
+      "badge": "[AWS]"
+     },
+     "description": "Managed machine learning platform"
+    },
+    {
+     "typeId": "aws:cloudwatch",
+     "label": "CloudWatch",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 4v4l3 1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fce4ec",
+      "border": "#e7157b",
+      "stroke": "#c01067",
+      "badge": "[AWS]"
+     },
+     "description": "Monitoring and observability service"
+    }
+   ]
+  },
+  {
+   "id": "gcp",
+   "label": "GCP",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f0f9f4",
+    "border": "#34a853",
+    "stroke": "#1e8e3e",
+    "badge": "[GCP]"
+   },
+   "nodes": [
+    {
+     "typeId": "gcp:cloud-run",
+     "label": "Cloud Run",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M4 8l4-5 4 5-4 5-4-5Z\" stroke-linejoin=\"round\"/><path d=\"M8 3v10\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Fully managed serverless container platform"
+    },
+    {
+     "typeId": "gcp:cloud-functions",
+     "label": "Cloud Functions",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M4 13L7 3l2.5 5L12 3l-1 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.5 9.5h5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Event-driven serverless function execution"
+    },
+    {
+     "typeId": "gcp:gke",
+     "label": "GKE",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><polygon points=\"8,2 14,5.5 14,10.5 8,14 2,10.5 2,5.5\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 2v3.5M8 10.5V14M2 5.5l3 2M11 8.5l3 2M14 5.5l-3 2M5 8.5l-3 2\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Google Kubernetes Engine managed cluster"
+    },
+    {
+     "typeId": "gcp:cloud-sql",
+     "label": "Cloud SQL",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Fully managed relational database service"
+    },
+    {
+     "typeId": "gcp:bigquery",
+     "label": "BigQuery",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5l3.5 3.5\" stroke-linecap=\"round\" stroke-width=\"1.8\"/><path d=\"M5 7h4M7 5v4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Serverless multi-petabyte data warehouse"
+    },
+    {
+     "typeId": "gcp:pub-sub",
+     "label": "Pub/Sub",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"3\"/><path d=\"M8 5V2M11 6l2-2M12 9l2 1M8 11v3M5 10l-2 2M4 7L2 6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Asynchronous messaging and event streaming"
+    },
+    {
+     "typeId": "gcp:cloud-storage",
+     "label": "Cloud Storage",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 5v6L8 14L2 11V5L8 2Z\" stroke-linejoin=\"round\"/><ellipse cx=\"8\" cy=\"5\" rx=\"3\" ry=\"1.2\"/><path d=\"M5 5v6M11 5v6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Scalable unified object storage"
+    },
+    {
+     "typeId": "gcp:firestore",
+     "label": "Firestore",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M4 2h8v12H4Z\" rx=\"1\"/><path d=\"M6 5h4M6 7.5h4M6 10h3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Serverless NoSQL document database"
+    },
+    {
+     "typeId": "gcp:spanner",
+     "label": "Spanner",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Globally distributed strongly consistent database"
+    },
+    {
+     "typeId": "gcp:cloud-cdn",
+     "label": "Cloud CDN",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><ellipse cx=\"8\" cy=\"8\" rx=\"2.5\" ry=\"6\"/><path d=\"M2 8h12M3 5h10M3 11h10\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Content delivery network for fast content serving"
+    },
+    {
+     "typeId": "gcp:cloud-dns",
+     "label": "Cloud DNS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M5 3.5Q8 6 8 8t-3 4.5M11 3.5Q8 6 8 8t3 4.5\" stroke-linecap=\"round\"/><path d=\"M2 8h12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Scalable reliable Domain Name System service"
+    },
+    {
+     "typeId": "gcp:cloud-armor",
+     "label": "Cloud Armor",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 4.5V9C14 12 11.5 14.5 8 15 4.5 14.5 2 12 2 9V4.5L8 2Z\" stroke-linejoin=\"round\"/><path d=\"M5.5 8.5l2 2 4-4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "DDoS protection and web application firewall"
+    },
+    {
+     "typeId": "gcp:vertex-ai",
+     "label": "Vertex AI",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"5\" width=\"12\" height=\"7\" rx=\"1.5\"/><path d=\"M5 5V3.5a3 3 0 0 1 6 0V5\"/><circle cx=\"8\" cy=\"8.5\" r=\"1.5\"/><path d=\"M5 8.5h1.5M10.5 8.5H12\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Unified AI platform for ML model training and serving"
+    },
+    {
+     "typeId": "gcp:cloud-endpoints",
+     "label": "Cloud Endpoints",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"5\" width=\"14\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h6M3 8v0M13 8v0\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "API management and gateway service"
+    },
+    {
+     "typeId": "gcp:memorystore",
+     "label": "Memorystore",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M6 8l1.5 1.5L11 7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f9f4",
+      "border": "#34a853",
+      "stroke": "#1e8e3e",
+      "badge": "[GCP]"
+     },
+     "description": "Managed in-memory data store for Redis/Memcached"
+    }
+   ]
+  },
+  {
+   "id": "azure",
+   "label": "Azure",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f0f5ff",
+    "border": "#0078d4",
+    "stroke": "#005a9e",
+    "badge": "[Azure]"
+   },
+   "nodes": [
+    {
+     "typeId": "azure:functions",
+     "label": "Functions",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M3 13L6 3l2.5 5L11 3l-1 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.5 9.5h6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Serverless event-driven compute service"
+    },
+    {
+     "typeId": "azure:app-service",
+     "label": "App Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.5\"/><path d=\"M2 7h12\"/><path d=\"M5 5h0.1M7 5h0.1M9 5h0.1\" stroke-linecap=\"round\" stroke-width=\"1.5\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Fully managed platform for web applications"
+    },
+    {
+     "typeId": "azure:aks",
+     "label": "AKS",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><polygon points=\"8,2 14,5.5 14,10.5 8,14 2,10.5 2,5.5\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Azure Kubernetes Service managed cluster"
+    },
+    {
+     "typeId": "azure:sql-database",
+     "label": "SQL Database",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Fully managed relational database as a service"
+    },
+    {
+     "typeId": "azure:cosmos-db",
+     "label": "Cosmos DB",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><ellipse cx=\"8\" cy=\"8\" rx=\"2.5\" ry=\"5.5\"/><path d=\"M2.5 8h11\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Globally distributed multi-model NoSQL database"
+    },
+    {
+     "typeId": "azure:service-bus",
+     "label": "Service Bus",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"4\" width=\"14\" height=\"8\" rx=\"1.5\"/><path d=\"M4 8h2M7 8h2M10 8h2\" stroke-linecap=\"round\"/><path d=\"M13 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v1\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Enterprise message broker with queues and topics"
+    },
+    {
+     "typeId": "azure:blob-storage",
+     "label": "Blob Storage",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L14 5v6L8 14L2 11V5L8 2Z\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"2.5\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Massively scalable object storage for unstructured data"
+    },
+    {
+     "typeId": "azure:front-door",
+     "label": "Front Door",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M1 8h7M4 5l4 3-4 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"5.5\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Global CDN and application delivery network"
+    },
+    {
+     "typeId": "azure:api-management",
+     "label": "API Management",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"5\" width=\"14\" height=\"6\" rx=\"1.5\"/><path d=\"M5 8h6\" stroke-linecap=\"round\"/><path d=\"M7 5V3M9 5V3M7 11v2M9 11v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Full lifecycle API management platform"
+    },
+    {
+     "typeId": "azure:key-vault",
+     "label": "Key Vault",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"7.5\" width=\"10\" height=\"6.5\" rx=\"1.5\"/><path d=\"M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2\"/><circle cx=\"8\" cy=\"10.5\" r=\"1.2\"/><path d=\"M8 11.7v1.3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Managed secrets and cryptographic key storage"
+    },
+    {
+     "typeId": "azure:active-directory",
+     "label": "Active Directory",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"5.5\" r=\"2.5\"/><path d=\"M4 14c0-2.2 1.8-4 4-4s4 1.8 4 4\" stroke-linecap=\"round\"/><circle cx=\"3\" cy=\"5.5\" r=\"1.5\"/><path d=\"M1 11.5c0-1.5 1-2.5 2-2.5\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Cloud identity and access management"
+    },
+    {
+     "typeId": "azure:cognitive-services",
+     "label": "Cognitive Services",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"2\"/><path d=\"M5 7h2M9 7h2M5 9.5h6\" stroke-linecap=\"round\"/><path d=\"M8 4V2.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "AI APIs for vision, speech, language, and decision"
+    },
+    {
+     "typeId": "azure:event-hub",
+     "label": "Event Hub",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 4l4 4-4 4M6 8h8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"8\" r=\"1.5\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Big data streaming platform and event ingestion"
+    },
+    {
+     "typeId": "azure:redis-cache",
+     "label": "Redis Cache",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M5.5 8.5l1 1 2.5-3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "Managed Redis in-memory data store"
+    },
+    {
+     "typeId": "azure:container-instances",
+     "label": "Container Instances",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"2\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9\" y=\"2\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"2\" y=\"9\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9\" y=\"9\" width=\"5\" height=\"5\" rx=\"1\"/></svg>",
+     "color": {
+      "bg": "#f0f5ff",
+      "border": "#0078d4",
+      "stroke": "#005a9e",
+      "badge": "[Azure]"
+     },
+     "description": "On-demand serverless container execution"
+    }
+   ]
+  },
+  {
+   "id": "k8s",
+   "label": "Kubernetes",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f0f4ff",
+    "border": "#326ce5",
+    "stroke": "#2054c8",
+    "badge": "[K8s]"
+   },
+   "nodes": [
+    {
+     "typeId": "k8s:pod",
+     "label": "Pod",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"8\" rx=\"5.5\" ry=\"4\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "The smallest deployable unit in Kubernetes"
+    },
+    {
+     "typeId": "k8s:deployment",
+     "label": "Deployment",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"5\" width=\"5\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"5\" width=\"5\" height=\"4\" rx=\"1\"/><path d=\"M7 7h2\" stroke-linecap=\"round\"/><path d=\"M4.5 3v2M11.5 3v2M4.5 9v2M11.5 9v2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Manages a set of identical pods with rolling updates"
+    },
+    {
+     "typeId": "k8s:statefulset",
+     "label": "StatefulSet",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"3\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"3\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"9\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"9\" width=\"4\" height=\"4\" rx=\"1\"/><path d=\"M7 5h2M5 7v2M9 7v2M7 11h2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Manages stateful applications with stable storage"
+    },
+    {
+     "typeId": "k8s:daemonset",
+     "label": "DaemonSet",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"8\" rx=\"5.5\" ry=\"4\"/><path d=\"M5 8h6M8 5v6\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Ensures a pod copy runs on each cluster node"
+    },
+    {
+     "typeId": "k8s:job",
+     "label": "Job",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"1.5\"/><path d=\"M5 8l2 2 4-4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Runs pods to completion for batch workloads"
+    },
+    {
+     "typeId": "k8s:cronjob",
+     "label": "CronJob",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 4v4l2.5 1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 4l1.5 1.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Schedules jobs on a recurring time basis"
+    },
+    {
+     "typeId": "k8s:service",
+     "label": "Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 4v8M5 5.5l6 5M11 5.5l-6 5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Exposes a set of pods as a stable network endpoint"
+    },
+    {
+     "typeId": "k8s:ingress",
+     "label": "Ingress",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M1 8h7M4 5l4 3-4 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"9\" y=\"4\" width=\"6\" height=\"8\" rx=\"1.5\"/><path d=\"M11 7h2M11 9h2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Manages external HTTP/S access to cluster services"
+    },
+    {
+     "typeId": "k8s:configmap",
+     "label": "ConfigMap",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.5\"/><path d=\"M5 6h6M5 8h4M5 10h5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Stores non-sensitive configuration data"
+    },
+    {
+     "typeId": "k8s:secret",
+     "label": "Secret",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"7.5\" width=\"10\" height=\"6.5\" rx=\"1.5\"/><path d=\"M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2\"/><circle cx=\"8\" cy=\"10.5\" r=\"1\"/><path d=\"M8 11.5v1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Stores sensitive configuration such as credentials"
+    },
+    {
+     "typeId": "k8s:persistent-volume",
+     "label": "Persistent Volume",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"2\"/><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M5 4V2.5M11 4V2.5M5 12v1.5M11 12v1.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Cluster-wide storage resource provisioning"
+    },
+    {
+     "typeId": "k8s:pvc",
+     "label": "PVC",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"2\"/><path d=\"M6 8h4M8 6v4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Persistent Volume Claim — a pod request for storage"
+    },
+    {
+     "typeId": "k8s:namespace",
+     "label": "Namespace",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"><rect x=\"1.5\" y=\"1.5\" width=\"13\" height=\"13\" rx=\"2.5\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Virtual cluster partition for resource isolation",
+     "isContainer": true
+    },
+    {
+     "typeId": "k8s:hpa",
+     "label": "HPA",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"6\" width=\"3\" height=\"4\" rx=\"0.8\"/><rect x=\"6.5\" y=\"4\" width=\"3\" height=\"8\" rx=\"0.8\"/><rect x=\"11\" y=\"2\" width=\"3\" height=\"12\" rx=\"0.8\"/><path d=\"M1 13.5h14\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0f4ff",
+      "border": "#326ce5",
+      "stroke": "#2054c8",
+      "badge": "[K8s]"
+     },
+     "description": "Horizontal Pod Autoscaler — scales pods based on load"
+    }
+   ]
+  },
+  {
+   "id": "messaging",
+   "label": "Messaging",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f0fdfa",
+    "border": "#0d9488",
+    "stroke": "#0f766e",
+    "badge": "[MSG]"
+   },
+   "nodes": [
+    {
+     "typeId": "messaging:message-broker",
+     "label": "Message Broker",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"5\" y=\"4\" width=\"6\" height=\"8\" rx=\"1.5\"/><path d=\"M2 7h3M11 7h3M2 10h3M11 10h3\" stroke-linecap=\"round\"/><path d=\"M7 7h2M7 9h2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Message broker for routing and delivering messages between systems"
+    },
+    {
+     "typeId": "messaging:event-stream",
+     "label": "Event Stream",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 4h12M2 8h12M2 12h12\" stroke-linecap=\"round\"/><path d=\"M10 2l2 2-2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 6l-2 2 2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 10l2 2-2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Distributed event streaming platform for high-throughput data pipelines"
+    },
+    {
+     "typeId": "messaging:message-queue",
+     "label": "Message Queue",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"2\" y=\"9\" width=\"12\" height=\"4\" rx=\"1\"/><path d=\"M5 5h3M5 11h3\" stroke-linecap=\"round\"/><path d=\"M11 5l1-1M11 11l1-1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Point-to-point asynchronous message queue"
+    },
+    {
+     "typeId": "messaging:pub-sub",
+     "label": "Pub/Sub",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 6V2M8 14v-4M6 8H2M14 8h-4\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"2\" r=\"1\"/><circle cx=\"8\" cy=\"14\" r=\"1\"/><circle cx=\"2\" cy=\"8\" r=\"1\"/><circle cx=\"14\" cy=\"8\" r=\"1\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Publish-subscribe messaging system for fan-out delivery"
+    },
+    {
+     "typeId": "messaging:event-bus",
+     "label": "Event Bus",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M3 8h10\" stroke-linecap=\"round\" stroke-width=\"2\"/><path d=\"M5 4v4M8 4v4M11 4v4M5 8v4M8 8v4M11 8v4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Application-level event bus for decoupled communication"
+    },
+    {
+     "typeId": "messaging:stream-processor",
+     "label": "Stream Processor",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M2 5h4l2 3-2 3H2\" stroke-linejoin=\"round\"/><path d=\"M8 5h4l2 3-2 3H8\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Real-time event stream processing engine"
+    },
+    {
+     "typeId": "messaging:schema-registry",
+     "label": "Schema Registry",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"2\" width=\"10\" height=\"12\" rx=\"1.5\"/><path d=\"M6 5h4M6 7.5h4M6 10h2\" stroke-linecap=\"round\"/><path d=\"M10 9.5l1.5 1.5L10 12.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Message schema registry and compatibility service"
+    },
+    {
+     "typeId": "messaging:notification-service",
+     "label": "Notification Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M5 6c0-1.7 1.3-3 3-3s3 1.3 3 3v3l1.5 1.5H3.5L5 9V6Z\" stroke-linejoin=\"round\"/><path d=\"M6.5 12.5c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdfa",
+      "border": "#0d9488",
+      "stroke": "#0f766e",
+      "badge": "[MSG]"
+     },
+     "description": "Push notification and alerting service"
+    }
+   ]
+  },
+  {
+   "id": "identity",
+   "label": "Identity & Access",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#fff1f2",
+    "border": "#e11d48",
+    "stroke": "#be123c",
+    "badge": "[IAM]"
+   },
+   "nodes": [
+    {
+     "typeId": "identity:identity-provider",
+     "label": "Identity Provider",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"5\" r=\"2.5\"/><path d=\"M4 13c0-2.2 1.8-4 4-4s4 1.8 4 4\" stroke-linecap=\"round\"/><path d=\"M12 3l1 1-1 1M14 4h-3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "Central identity provider (IdP) for authentication"
+    },
+    {
+     "typeId": "identity:oauth-server",
+     "label": "OAuth Server",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"7\" rx=\"1.5\"/><path d=\"M8 2v3\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"9\" r=\"1.5\"/><path d=\"M8 10.5V11\" stroke-linecap=\"round\"/><circle cx=\"5\" cy=\"2\" r=\"1\"/><circle cx=\"11\" cy=\"2\" r=\"1\"/><path d=\"M6 2h4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "OAuth 2.0 authorization server"
+    },
+    {
+     "typeId": "identity:oidc-provider",
+     "label": "OIDC Provider",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 4v4l2.5 2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "OpenID Connect identity provider"
+    },
+    {
+     "typeId": "identity:saml-provider",
+     "label": "SAML Provider",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"5\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"9\" width=\"5\" height=\"4\" rx=\"1\"/><path d=\"M7 5h2l3 4h-2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4 7v2l3 4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "SAML federation identity/service provider"
+    },
+    {
+     "typeId": "identity:certificate-authority",
+     "label": "Certificate Authority",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"3\" y=\"2\" width=\"10\" height=\"8\" rx=\"1.5\"/><path d=\"M6.5 6l1 1 2-2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 10v4l2-1 2 1v-4\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "PKI certificate authority for certificate lifecycle"
+    },
+    {
+     "typeId": "identity:token-service",
+     "label": "Token Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"4.5\"/><path d=\"M8 5.5v5M6 8h4\" stroke-linecap=\"round\"/><path d=\"M13 3l1 1M13 13l1-1M2 3l1 1M2 13l1-1\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "Security Token Service (STS) for token issuance"
+    },
+    {
+     "typeId": "identity:mfa-service",
+     "label": "MFA Service",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"6\" width=\"5\" height=\"7\" rx=\"1\"/><path d=\"M3.5 9h2M3.5 11h2\" stroke-linecap=\"round\"/><rect x=\"9\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M10.5 5.5h2\" stroke-linecap=\"round\"/><path d=\"M11.5 4v3\" stroke-linecap=\"round\"/><path d=\"M9 10h5v3H9z\" rx=\"1\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"0.5\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "Multi-factor authentication service"
+    },
+    {
+     "typeId": "identity:policy-engine",
+     "label": "Policy Engine",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M8 2L3 4.5v4c0 3 2.2 5 5 6.5 2.8-1.5 5-3.5 5-6.5v-4L8 2Z\" stroke-linejoin=\"round\"/><path d=\"M6 8l1.5 1.5L10 7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#fff1f2",
+      "border": "#e11d48",
+      "stroke": "#be123c",
+      "badge": "[IAM]"
+     },
+     "description": "Access policy decision engine (OPA-style)"
+    }
+   ]
+  },
+  {
+   "id": "opengris",
+   "label": "OpenGRIS",
+   "version": "1.0.0",
+   "color": {
+    "bg": "#f0fdf4",
+    "border": "#16a34a",
+    "stroke": "#15803d",
+    "badge": "[OGRIS]"
+   },
+   "nodes": [
+    {
+     "typeId": "opengris:scheduler",
+     "label": "Scheduler",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 2v2M8 12v2M2 8h2M12 8h2M3.5 3.5l1.5 1.5M11 11l1.5 1.5M3.5 12.5l1.5-1.5M11 5l1.5-1.5\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Central hub that routes tasks from clients to available workers via Cap'n Proto/ZeroMQ"
+    },
+    {
+     "typeId": "opengris:worker",
+     "label": "Worker",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"4\" width=\"12\" height=\"8\" rx=\"1.5\"/><path d=\"M8 6v4M6 8h4\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Executes distributed tasks assigned by the scheduler; runs on GNU/Linux"
+    },
+    {
+     "typeId": "opengris:worker-manager",
+     "label": "Worker Manager",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"3\" width=\"14\" height=\"10\" rx=\"1.5\" stroke-dasharray=\"3 1.5\"/><rect x=\"3\" y=\"6\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"9\" y=\"6\" width=\"4\" height=\"4\" rx=\"1\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Provisions and terminates workers on demand via adapters (Baremetal, AWS Batch, AWS ECS, IBM Symphony)",
+     "isContainer": true
+    },
+    {
+     "typeId": "opengris:client",
+     "label": "Client",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1.5\"/><path d=\"M5 14h6M8 11v3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Submits tasks to the scheduler and retrieves results; cross-platform (Windows/Linux)"
+    },
+    {
+     "typeId": "opengris:object-storage",
+     "label": "Object Storage",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><ellipse cx=\"8\" cy=\"5\" rx=\"5\" ry=\"2\"/><path d=\"M3 5v6c0 1.1 2.24 2 5 2s5-.9 5-2V5\"/><path d=\"M3 8c0 1.1 2.24 2 5 2s5-.9 5-2\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Stores serialized task arguments and results; C++ implementation for performance"
+    },
+    {
+     "typeId": "opengris:cluster",
+     "label": "Cluster",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><rect x=\"1\" y=\"2\" width=\"14\" height=\"12\" rx=\"2\"/><rect x=\"3\" y=\"5\" width=\"3\" height=\"3\" rx=\"0.7\"/><rect x=\"7\" y=\"5\" width=\"3\" height=\"3\" rx=\"0.7\"/><rect x=\"5\" y=\"9\" width=\"3\" height=\"3\" rx=\"0.7\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Container grouping a full Scaler deployment (scheduler, workers, object storage)",
+     "isContainer": true,
+     "defaultChildren": [
+      "opengris:scheduler",
+      "opengris:worker",
+      "opengris:object-storage"
+     ]
+    },
+    {
+     "typeId": "opengris:task-graph",
+     "label": "Task Graph",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"3\" cy=\"8\" r=\"2\"/><circle cx=\"13\" cy=\"4\" r=\"2\"/><circle cx=\"13\" cy=\"12\" r=\"2\"/><path d=\"M5 8l6-3M5 8l6 3\" stroke-linecap=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "DAG-based task dependency graph from opengris-pargraph; nodes are functions, edges are data dependencies"
+    },
+    {
+     "typeId": "opengris:parallel-function",
+     "label": "Parallel Function",
+     "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M4 3v10M7 3v10M10 3v10\" stroke-linecap=\"round\"/><path d=\"M12 8l2 0M14 8l-2-2M14 8l-2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+     "color": {
+      "bg": "#f0fdf4",
+      "border": "#16a34a",
+      "stroke": "#15803d",
+      "badge": "[OGRIS]"
+     },
+     "description": "Function decorated with @parallel from opengris-parfun executing via map-reduce across worker pool"
+    }
+   ]
+  }
+ ],
+ "otherTypes": [
+  {
+   "typeId": "interface",
+   "label": "Interface",
+   "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"12\" r=\"3\"/><path d=\"M9 12h6\" stroke-linecap=\"round\"/></svg>",
+   "color": {
+    "bg": "#fdf4ff",
+    "border": "#d946ef",
+    "stroke": "#d946ef"
+   }
+  },
+  {
+   "typeId": "external-service",
+   "label": "External Service",
+   "icon": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"11\" cy=\"13\" r=\"8\"/><path d=\"M3 13h16M11 5c2.5 2.5 2.5 13.5 0 16M11 5c-2.5 2.5-2.5 13.5 0 16\" stroke-linecap=\"round\"/><path d=\"M16 3h5v5M21 3l-6 6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "color": {
+    "bg": "#fdf2f8",
+    "border": "#ec4899",
+    "stroke": "#ec4899"
+   }
+  }
+ ],
+ "aliases": {
+  "datastore": "database",
+  "data-store": "database"
+ },
+ "fallbackColor": "#64748b"
+}

@@ -1,18 +1,20 @@
 // TASK-186.2: a CALM architecture (FINOS, schema 1.0 to 1.4) read as data. readCalm checks the file and names what it describes
 // (parts, boundaries, wires, flows with their moves, notes) under the diagram's own ids. calm-spec.mjs makes the spec from that,
-// and calm-second.mjs lays a second file over it (TASK-186.3). Of metadata only the wire-type of a relationship is read (TASK-211);
-// nothing of interfaces, controls or details is, and no address is followed.
+// and calm-second.mjs lays a second file over it (TASK-186.3). Of metadata only the documented keys are read (ADR 0001). What the file says
+// beside the picture (interfaces, controls, ADRs) becomes text for the page in calm-info.mjs, and calm-fields.mjs names every field that is
+// left out. No address is followed.
 import { closest } from './unknown-fields.mjs';
 import { RESERVED } from './stories.mjs';
+import { readOptions, decisionsOf } from './calm-options.mjs';
+import { leftOutNotes } from './calm-fields.mjs';
+import { flat, isObj, text, schemaNotes, interfacesOf, interfaceNotes, protocolOf, controlsOf, adrsOf, metadataOf, patternOf, mergeInfo, labelOf, aboutOf, clean } from './calm-info.mjs';
+export { flat };
 
 // The mark of a spec made from a CALM file: an enumerable symbol key, so `{...spec}` keeps it while Object.keys and JSON ignore it.
 // Symbol.for, so that stories.mjs can read the mark without importing this module (which imports stories.mjs).
 export const CALM = Symbol.for('archteller.calm');
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
-const text = (v) => typeof v === 'string' && v.trim().length > 0;
-export const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
 const RELATIONS = ['interacts', 'connects', 'deployed-in', 'composed-of', 'options'];
 const CONTAINMENT = ['composed-of', 'deployed-in'];
 const DIRECTIONS = ['source-to-destination', 'destination-to-source'];
@@ -50,11 +52,14 @@ export const allocator = (taken) => (candidate) => {
 // Stage 1. Checks the file and returns what it describes: title, names, cards (drawn parts), boundaries, wires, flows with their
 // transitions as moves, and notes (warnings the picture still shows). Every problem names the file, the path and the fix.
 // flowFiles: the flow files the second file lists (TASK-196), each as { json, file }; they follow the architecture's own flows.
-export function readCalm(json, file, flowFiles = []) {
+// opts.interfaces: what the second file says about interfaces ("ports", "none" or "all"); undefined when it says nothing (TASK-220).
+export function readCalm(json, file, flowFiles = [], opts = {}) {
   const fail = (path, problem, fix) => { throw new Error(`Invalid CALM file ${file} at ${path}: ${problem}. Fix: ${fix}`); };
   const notes = [];
   const note = (path, problem, fix) => notes.push({ path, problem: `${problem} (in ${file})`, fix });
   if (!isObj(json)) fail('$', 'expected a JSON object', 'write the architecture as a JSON object');
+  const mode = opts.interfaces ?? 'ports', tally = { hidden: new Set(), secret: new Set() };
+  notes.push(...schemaNotes(json, file));
   const list = (key) => {
     const v = has(json, key) ? json[key] : [];
     if (!Array.isArray(v)) fail(`$.${key}`, 'must be a list', `write ${key} as a JSON array`);
@@ -62,7 +67,7 @@ export function readCalm(json, file, flowFiles = []) {
   };
   const nodes = list('nodes'), rels = list('relationships'), flows = list('flows');
   if (!nodes.length) fail('$.nodes', 'the architecture has no part', 'add the parts to nodes[]');
-  const parts = new Map(); // raw unique-id -> the part as written, with its type, name and description
+  const parts = new Map(), details = []; // raw unique-id -> the part as written, with its type, name and description
   nodes.forEach((n, i) => {
     const p = `$.nodes[${i}]`;
     if (!isObj(n)) fail(p, 'must be an object', 'write a part with unique-id, node-type and name');
@@ -71,7 +76,11 @@ export function readCalm(json, file, flowFiles = []) {
     if (!text(n['node-type'])) fail(`${p}.node-type`, 'must be a non-empty string', 'name its type, such as actor, service or database');
     if (!text(n.name)) fail(`${p}.name`, 'must be a non-empty string', 'give the part a name');
     if (n.description !== undefined && typeof n.description !== 'string') fail(`${p}.description`, 'must be a string', 'use a string, or "" for none');
-    parts.set(n['unique-id'], { raw: n['unique-id'], name: flat(n.name), type: flat(n['node-type']), description: typeof n.description === 'string' ? n.description.trim() : '' });
+    const faces = interfacesOf(n.interfaces, mode, tally), meta = metadataOf(n.metadata, p, note), inside = isObj(n.details) ? n.details : {};
+    if (inside['detailed-architecture'] !== undefined) details.push({ raw: n['unique-id'], name: flat(n.name), value: inside['detailed-architecture'], path: `${p}.details.detailed-architecture` });
+    parts.set(n['unique-id'], { raw: n['unique-id'], name: flat(n.name), type: flat(n['node-type']), description: typeof n.description === 'string' ? n.description.trim() : '',
+      interfaces: faces.short, technology: meta.technology, tier: meta.tier, info: [...meta.sections, ...faces.sections, ...controlsOf(n.controls), ...patternOf(inside)],
+      print: fingerprint(n) });
   });
   const endOf = (ref, path) => {
     if (!text(ref)) fail(path, 'must be the unique-id of a part', 'name a part from nodes[]');
@@ -81,7 +90,7 @@ export function readCalm(json, file, flowFiles = []) {
     }
     return ref;
   };
-  const relations = relationsOf(rels, endOf, fail, note);
+  const relations = relationsOf(rels, endOf, fail, note, parts, mode);
   const holding = containmentOf(relations, parts, fail, note);
   const ids = idsOf(parts, relations);
   const wires = wiresOf(relations, ids, note);
@@ -89,6 +98,9 @@ export function readCalm(json, file, flowFiles = []) {
   const source = sourceOf(parts, holding, wires);
   const boundaries = [...holding.members.keys()].filter((c) => holding.members.get(c).length || wires.hasEnd.has(c)).map((c) => ({
     id: ids.part.get(c), name: parts.get(c).name, parent: holding.of.has(c) ? ids.part.get(holding.of.get(c).container) : null,
+    // A container that is a card too says these on its card. What its relationships say is about the boundary.
+    about: wires.hasEnd.has(c) ? '' : flat(parts.get(c).description),
+    info: mergeInfo(...holdingInfo(relations, c), ...(wires.hasEnd.has(c) ? [] : [parts.get(c).info])),
   }));
   for (const c of holding.members.keys()) {
     if (!holding.members.get(c).length && !wires.hasEnd.has(c)) {
@@ -99,8 +111,16 @@ export function readCalm(json, file, flowFiles = []) {
   const entries = [...flows.map((f, i) => ({ f, file, root: `$.flows[${i}]` })), ...flowFiles.map((x) => ({ f: x.json, file: x.file, root: '$', flowFile: true }))];
   const flowList = flowsOf(entries, relations, { ids, archFile: file, noteIn: (name) => (path, problem, fix) => { const n = { path, problem: `${problem} (in ${name})`, fix }; notes.push(n); return n; } });
   const title = titleOf(json, file, boundaries.filter((b) => b.parent === null));
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source };
+  notes.push(...interfaceNotes(tally, mode, opts.interfaces !== undefined, file), ...leftOutNotes(json, 'architecture', file));
+  for (const x of flowFiles) notes.push(...schemaNotes(x.json, x.file), ...leftOutNotes(x.json, 'flow-document', x.file));
+  const decisions = decisionsOf(relations, new Map(relations.map((r) => [r.raw, r])), ids, flowList.alloc, fail, closest);
+  const info = [...adrsOf(json.adrs), ...controlsOf(json.controls)];
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source, info, tree: { parts, holder: new Map(relations.filter((r) => r.type === 'composed-of').flatMap((r) => r.members.map((m) => [m, r.container])).reverse()) }, relations: new Set(relations.map((r) => r.raw)), rawIds: new Map([...ids.part].map(([raw, id]) => [id, raw])),
+    decisions, details: details.map(({ raw, ...d }) => ({ ...d, id: ids.part.get(raw) })) };
 }
+
+// What a timeline compares beside the name and type of a part (TASK-228): its interfaces, controls and details, as written.
+const fingerprint = (n) => JSON.stringify([n.interfaces ?? null, n.controls ?? null, n.details ?? null]);
 
 // Every name a wire answers to: its own id, and the unique-id of each relationship it is made of (as written and as an id).
 // A relationship that draws no wire has no name here, so a second file cannot lay anything over it.
@@ -113,7 +133,7 @@ function aliasesOf(relations, wires) {
 }
 
 // Relationships as the picture uses them: the ends of a wire, or for containment the container and its parts.
-function relationsOf(rels, endOf, fail, note) {
+function relationsOf(rels, endOf, fail, note, parts, mode) {
   const out = [], seen = new Set();
   rels.forEach((r, i) => {
     const p = `$.relationships[${i}]`;
@@ -126,10 +146,14 @@ function relationsOf(rels, endOf, fail, note) {
     const kinds = RELATIONS.filter((k) => has(rt, k));
     if (kinds.length !== 1) fail(`${p}.relationship-type`, kinds.length ? `has ${kinds.length} relationship types` : 'has no known relationship type', `keep exactly one of ${RELATIONS.join(', ')}`);
     const type = kinds[0], body = rt[type], bp = `${p}.relationship-type.${type}`;
-    const rel = { raw: r['unique-id'], path: p, type, ends: [], container: null, members: [], wireType: wireTypeOf(r.metadata, p, note) };
+    const rel = { raw: r['unique-id'], path: p, type, ends: [], container: null, members: [], wireType: wireTypeOf(r.metadata, p, note),
+      description: text(r.description) ? flat(r.description) : '', short: protocolOf(r, mode), info: controlsOf(r.controls) };
     if (type === 'connects') {
       if (!isObj(body) || !isObj(body.source) || !isObj(body.destination)) fail(bp, 'must have a source and a destination', 'write it as { "source": { "node": "..." }, "destination": { "node": "..." } }');
       rel.ends = [[endOf(body.source.node, `${bp}.source.node`), endOf(body.destination.node, `${bp}.destination.node`)]];
+      // The interface the wire uses is the destination's; the source's is read when the destination names none.
+      const used = ['destination', 'source'].map((end) => namedInterfaces(body[end], parts.get(body[end].node), `${bp}.${end}.interfaces`, note));
+      rel.short = (used[0].length ? used[0] : used[1]).join(', ') || rel.short;
     } else if (type === 'interacts') {
       if (!isObj(body)) fail(bp, 'must be an object with actor and nodes', 'write it as { "actor": "...", "nodes": ["..."] }');
       const actor = endOf(body.actor, `${bp}.actor`);
@@ -146,12 +170,19 @@ function relationsOf(rels, endOf, fail, note) {
         return id;
       });
     } else {
-      if (!Array.isArray(body)) fail(bp, 'must be a list of options', 'write options as a list of strings');
-      note(p, `options "${rel.raw}" are not drawn`, 'none needed; the picture leaves them out');
+      rel.options = readOptions(body, bp, rel.raw, { endOf, fail, note });
     }
     out.push(rel);
   });
   return out;
+}
+
+// The short texts of the interfaces an end of a connects names (TASK-220). An id the part does not have gets a note.
+function namedInterfaces(end, part, path, note) {
+  const ids = Array.isArray(end.interfaces) ? end.interfaces.filter(text) : [];
+  if (end.interfaces !== undefined && (!Array.isArray(end.interfaces) || ids.length < end.interfaces.length)) note(path, 'interfaces must list ids; what is no id is left out', 'write the unique-ids of interfaces of the part, such as ["orders-api"]');
+  for (const id of ids) if (!part.interfaces.has(id)) note(path, `"${part.name}" has no interface "${id}"`, 'name an interface of the part, or add it to its interfaces');
+  return [...new Set(ids.map((id) => part.interfaces.get(id)).filter(Boolean))];
 }
 
 // The type of a wire, from the relationship's metadata (TASK-211): { "wire-type": "event" }, or a list of such objects, as CALM allows
@@ -163,6 +194,10 @@ function wireTypeOf(metadata, p, note) {
   note(`${p}.metadata`, 'wire-type is not a name, so the wire is drawn plain', 'write a name such as "event" or "data"');
   return null;
 }
+
+// What the relationships that put parts in a container say: their descriptions and controls, one list for each.
+const holdingInfo = (relations, container) => relations.filter((r) => r.container === container)
+  .flatMap((r) => [r.description ? [{ title: 'What it holds', items: [r.description] }] : [], r.info]);
 
 // Which container holds each part: composed-of first, then deployed-in, the first of several. A part held by another container too
 // gets a note that names it. Returns the holder of each part, the parts of each container, and the first relationship of each.
@@ -214,7 +249,7 @@ function wiresOf(relations, ids, note) {
         const first = ids.rel.get(r.raw);
         const id = k === 0 && !named.has(first) ? first : ids.wire(`${first}-${ids.part.get(b)}`);
         named.add(id);
-        w = { id, from: a, to: b, both: false, type: null, rel: r.raw, rels: [] };
+        w = { id, from: a, to: b, both: false, type: null, rel: r.raw, rels: [], label: null, texts: [], info: [] };
         byPair.set(key, w);
         list.push(w);
         made.push(w);
@@ -224,12 +259,18 @@ function wiresOf(relations, ids, note) {
         note(r.path, `relationships of types "${w.type}" and "${r.wireType}" share one wire; it is drawn as "${w.type}"`, 'none needed; all relationships between two parts are one wire, and the first type gives its look');
       }
       w.type ??= r.wireType;
-      if (!w.rels.includes(r.raw)) w.rels.push(r.raw);
+      if (!w.rels.includes(r.raw)) {
+        w.rels.push(r.raw);
+        w.label ??= labelOf(r.description, r.short);
+        w.texts.push(r.description);
+        w.info = mergeInfo(w.info, r.short ? [{ title: 'Interfaces', items: [r.short] }] : [], r.info);
+      }
       return w;
     });
   }
-  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both, type: w.type })), hasEnd,
-    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, type: w.type, rel: w.rel, rels: w.rels })) };
+  const said = (w) => ({ label: w.label, about: aboutOf(w.texts), info: w.info }); // TASK-219: what the relationships of a wire say
+  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both, type: w.type, ...said(w) })), hasEnd,
+    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, type: w.type, rel: w.rel, rels: w.rels, ...said(w) })) };
 }
 
 // The parts drawn as cards: every part but a container with no wire of its own, whose boundary stands for it.
@@ -239,7 +280,8 @@ function drawnCards(parts, holding, wires, ids) {
     const isContainer = holding.members.has(raw);
     if (isContainer && !wires.hasEnd.has(raw)) continue;
     const group = isContainer ? raw : holding.of.get(raw)?.container;
-    cards.push({ id: ids.part.get(raw), name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, group: group === undefined ? null : ids.part.get(group) });
+    cards.push({ id: ids.part.get(raw), name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, group: group === undefined ? null : ids.part.get(group),
+      technology: p.technology, tier: p.tier, info: p.info });
   }
   return cards;
 }
@@ -251,7 +293,7 @@ function sourceOf(parts, holding, wires) {
   const out = new Map();
   for (const [raw, p] of parts) {
     const container = holding.members.has(raw), ends = wires.hasEnd.has(raw), count = container ? holding.members.get(raw).length : 0;
-    out.set(raw, { name: p.name, type: p.type, description: p.description, container, card: !(container && !ends),
+    out.set(raw, { name: p.name, type: p.type, description: p.description, technology: p.technology, tier: p.tier, info: p.info, print: p.print, container, card: !(container && !ends),
       boundary: container && (count > 0 || ends), holder: holding.of.get(raw)?.container ?? null });
   }
   return { parts: out, wires: wires.ends };
@@ -262,7 +304,7 @@ function sourceOf(parts, holding, wires) {
 function flowsOf(entries, relations, { ids, archFile, noteIn }) {
   const byRaw = new Map(relations.map((r) => [r.raw, r]));
   const takenFlow = new Set(), allocFlow = allocator(takenFlow), where = new Map();
-  return entries.map(({ f, file, root, flowFile }) => {
+  const list = entries.map(({ f, file, root, flowFile }) => {
     const fail = (path, problem, fix) => { throw new Error(`Invalid CALM file ${file} at ${path}: ${problem}. Fix: ${fix}`); };
     const note = noteIn(file), own = [], p = root;
     if (!isObj(f)) fail(p, 'must be an object', 'write a flow with unique-id, name and transitions');
@@ -286,8 +328,10 @@ function flowsOf(entries, relations, { ids, archFile, noteIn }) {
       const label = CONTAINMENT.includes(r.type) ? { container: ids.part.get(r.container), members: r.members.map((m) => ids.part.get(m)) } : { relId: t.rel };
       return { n: t.n, back: t.back, desc: t.desc, path: t.path, rel: t.rel, moves, label };
     });
-    return { id: allocFlow(flowIdOf(f['unique-id'])), name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own };
+    return { id: allocFlow(flowIdOf(f['unique-id'])), raw: f['unique-id'], name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own,
+      info: mergeInfo(controlsOf(f.controls), text(f['requirement-url']) ? [{ title: 'Requirement', items: [clean(f['requirement-url'])] }] : []) };
   });
+  return Object.assign(list, { alloc: (raw) => allocFlow(flowIdOf(raw)) }); // for the stories that follow the flows
 }
 
 // A flow id keeps letters, digits and -; a name Windows reserves gets -flow (stories name files, see checkStories).
@@ -329,7 +373,8 @@ const ARCH_ONLY = /^(node "[^"]*" has no link|(node|link) "[^"]*" is in no story
 export function calmWarnings(warnings, spec) {
   const mark = spec?.[CALM];
   if (!mark) return warnings;
-  const named = (w) => ({ ...w, path: namedPath(spec, w.path) });
+  // A note that ends with "(in <file>)" has a path of that file, where $.nodes[3] is not the fourth card of the picture.
+  const named = (w) => (/ \(in [^()]+\)$/.test(w.problem) ? w : { ...w, path: namedPath(spec, w.path) });
   const fitted = (w) => (mark.timeline ? { ...w, fix: timelineFix(w.fix) } : w);
   return [...mark.notes.map(named), ...warnings.filter((w) => !ARCH_ONLY.test(w.problem)).map(named).map(fitted)];
 }
