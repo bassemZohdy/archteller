@@ -4,8 +4,9 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## State (2026-12-30)
 
-- Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- Prepared: 0.1.14 (TASK-240), with full coverage of CALM 1.4 (TASK-216 to TASK-235, plan in `docs/plans/TASK-216-calm-coverage.md`), `export --spec` (TASK-237), a Claude plugin that installs nothing (TASK-238) and two clean-ups (TASK-236, TASK-239). Its merge to `main` stages both packages; it is out when the maintainer has approved them on npmjs.com. What is left is in `TODO.md`.
+- Published: 0.1.14, on 2026-12-30 (tag `v0.1.14`, commit `6e1d5e6`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). It brings full coverage of CALM 1.4 (TASK-216 to TASK-235, plan in `docs/plans/TASK-216-calm-coverage.md`), `export --spec` (TASK-237), a Claude plugin that installs nothing (TASK-238) and two clean-ups (TASK-236, TASK-239). Nothing on `main` waits for a release.
+- 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
+- Next: submit the plugin (TASK-209), with the maintainer's yes.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -45,7 +46,7 @@ Checked on 2026-12-30 against the directory's [pre-submission checklist](https:/
 
 - **Nothing is fetched.** Packages from npm are for organizations with Verified status, and are held for a reviewer even then. So the plugin runs only what is installed (`npx --no-install archteller`), and its README tells people to install ArchTeller and names the optional tools (TASK-238). This is the checklist's own fix; it is no promise that the review accepts the plugin.
 - **README.** The plugin folder needs one of at least 40 words, or validation blocks: `skills/archteller/README.md`, copied to the listing folder.
-- **Release first.** The plugin on `main` describes 0.1.14 (decorators, C4 levels and more). People install the package from npm, so 0.1.14 has to be there before the plugin is submitted.
+- **Release first.** The plugin on `main` describes 0.1.14, which is on npm since 2026-12-30. When a later version changes what the skill says, publish that version before the plugin is submitted or updated.
 - `claude plugin validate directory/claude/archteller` checks the files; the portal's Validate checks the rest.
 - A renamed or moved plugin is a new submission: the folder of a submission cannot be changed. Each folder of a repository is its own submission, so both can be listed for a while.
 
@@ -99,7 +100,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 3. Run `node scripts/package-plugins.mjs`, then `npm test`.
 4. When the look of the pages changed since the last release, renew the pictures: `sh scripts/gifs-all.sh` for every `animation.gif` (about 10 minutes and 15 MB), `python3 scripts/verify.py examples/NN-name/spec.json examples/NN-name --shots examples/NN-name/screenshots` for the screenshots, and measure `docs/RESULT.md` again.
 5. Open a pull request, wait for green CI and merge it. **Merging a new version to `main` starts its release:** the workflow tests, tags the commit, stages both packages on npm with provenance and writes the GitHub release as a draft. It fails when the version has no dated section in `CHANGELOG.md`. Do not push the tag by hand.
-6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages. If one is rejected there, delete the draft release too.
+6. The maintainer approves both packages with 2FA on npmjs.com, under Staged Packages. If one is rejected there, delete the draft release too. An approved version may take a while to show on npm.
 7. Nothing to do: a scheduled check finds both packages on npm and publishes the draft as the latest release. It is set to run every hour, but GitHub starts it far less often (once in the first 12 hours, 2026-12-28), so this can take many hours; the packages can be installed before that. To do it at once, or to repeat a step, use Actions → release → Run workflow, from `main`, with the tag. GitHub stops the scheduled check after 60 days without activity in the repository; turn it on again on the workflow's page.
 
 To repeat a step, use the same Run workflow: a version already on npm or staged is skipped, and the release gets its notes updated. It takes the workflow from `main` and the packages from the tag, so a fix of the workflow needs no new tag; npm's provenance then names the commit of `main`.
