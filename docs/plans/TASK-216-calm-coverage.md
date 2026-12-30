@@ -61,7 +61,8 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 | decorators; the deployment and control-evaluation standards; evidence | refused | CALM | TASK-229 |
 | the C4 mapping standard 1.1, node-type icons | not read | CALM standard, looks in the second file | TASK-230 |
 | patterns | refused | used only to validate, with `calm validate -p` | TASK-231 |
-| other metadata keys of nodes, relationships, flows and the architecture | left out | metadata, one key at a time | TASK-232 |
+| metadata keys `owner`, `business-criticality`, `data-classification`, `technology`, `tier` | left out | metadata | TASK-232 |
+| any other metadata key | left out | left alone, a new key only by ADR 0001 | none |
 | the second file as a CALM decorator | no | to decide | TASK-233 |
 | several flows as sequence diagrams on one page | one flow a page | CALM, second file | TASK-234 |
 | writing a CALM file | a few lines in `references/calm.md` | FINOS's `calm` skill | TASK-235 |
@@ -80,12 +81,11 @@ Ways: **CALM** (read from the CALM file), **metadata** (a documented key in CALM
 3. TASK-220 and TASK-235.
 4. TASK-226, TASK-224, TASK-227: alternatives and history, which suit a story.
 5. TASK-223, TASK-225, TASK-228, TASK-229, TASK-230, TASK-234.
-6. TASK-231; TASK-232 and TASK-233 after their decisions.
+6. TASK-231, TASK-232; TASK-233 after its decision.
 
 ## Open for the maintainer
 
-Decided 2026-12-30: TASK-220, interfaces behind one flag, port and protocol by default; TASK-222, ADRs as links; TASK-231, patterns only to validate, never drawn.
+Decided 2026-12-30: TASK-220, interfaces behind one flag, port and protocol by default; TASK-222, ADRs as links; TASK-231, patterns only to validate, never drawn; TASK-232, the five metadata keys `owner`, `business-criticality`, `data-classification`, `technology` and `tier`.
 
 - TASK-230: copy FINOS's default C4 mapping and node-type icons into this repository with their license and notice, or have the user pass the mapping file.
-- TASK-232: which keys are architecture facts. FINOS's metadata guide already uses `owner`, `business-criticality` and `data-classification`; other candidates are a part's tier (`floors` in the 3D view, now in the second file) and technology.
 - TASK-233: whether the second file may also be written as a CALM decorator.

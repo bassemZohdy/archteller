@@ -27,6 +27,19 @@ Rules for the keys:
 - A key never holds text for the page that is not about the system, and the second file may override how a key is drawn (as `edgeKinds` does for `wire-type`), but never its value.
 - CALM does not check metadata. If a key is shared with other tools, a CALM standard or decorator schema may check it later; that is a separate decision.
 
+## Keys read
+
+| Key | On | Drawn as | Since |
+|---|---|---|---|
+| `wire-type` | relationship | the look of the wire and its legend entry | TASK-211, 2026-12-29 |
+| `owner` | node | a line in its panel | planned, TASK-232 |
+| `business-criticality` | node | a line in its panel | planned, TASK-232 |
+| `data-classification` | node | a line in its panel | planned, TASK-232 |
+| `technology` | node | a line in its panel, or the line under its title | planned, TASK-232 |
+| `tier` | node | its floor in the 3D view; `floors` in the second file orders and titles the floors | planned, TASK-232 |
+
+The maintainer chose these five on 2026-12-30. The first three are the names FINOS's metadata guide uses, so files written by FINOS's `calm` skill draw as they are.
+
 ## Consequences
 
 - The rule of 2026-12-25 "not in CALM's metadata" now holds for presentation only. Architecture facts may be read from metadata, one documented key at a time.
