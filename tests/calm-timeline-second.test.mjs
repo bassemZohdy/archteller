@@ -4,15 +4,14 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { namedPath } from '../scripts/calm.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { unknownFields } from '../scripts/unknown-fields.mjs';
 import { test, assert, parseSpec, tmp, part, wire, holds, interacts, arch, link, V, timeline, second, refused, warningsOf } from './helpers-timeline.mjs';
 import { CALM } from '../scripts/values.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'scripts/build.mjs');
 
 // The versions the tests overlay: three moments of two parts and one wire, and a boundary that holds one part.

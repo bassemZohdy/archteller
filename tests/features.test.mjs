@@ -3,18 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { format } from '../scripts/fmt.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 const base = () => example('01-monolith-to-services');
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-184-${name}-`));
+const tmp = (name) => tempDir(`asb-184-${name}-`);
 const specFile = (spec) => { const f = join(tmp('spec'), 'spec.json'); writeFileSync(f, JSON.stringify(spec)); return f; };
 const build = (args) => spawnSync(process.execPath, [BUILD, ...args], { encoding: 'utf8' });
 const pageOf = (spec, flags = []) => {

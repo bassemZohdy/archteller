@@ -5,14 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildSpec, launch, skip as noBrowser, url } from './helpers-browser.mjs';
 import { findPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GIF = join(root, 'scripts/gif.py');
 const FPS = 3, WIDTH = 400, VIEW = { width: 1280, height: 720 }, SCALE = WIDTH / VIEW.width;
 const PICTURE = [0, 15, WIDTH, 185]; // the picture of a 400 x 225 frame, without the footer
@@ -34,7 +32,7 @@ print(json.dumps({'frames': len(frames), 'ink': ink, 'diffs': diffs}))
 `;
 
 const py = findPython(['playwright', 'PIL', 'numpy']);
-const scratch = mkdtempSync(join(tmpdir(), 'asb-gif193-'));
+const scratch = tempDir('asb-gif193-');
 writeFileSync(join(scratch, 'stats.py'), STATS);
 
 const steps = (n, extra) => Array.from({ length: n }, (_, i) => ({ title: `Step ${i + 1}`, caption: `Step ${i + 1} of the story.`, ...extra?.[i] }));

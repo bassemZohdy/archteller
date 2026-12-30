@@ -2,15 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { layoutQuality } from '../scripts/quality.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const buildQuality = (specFile) => {
-  const out = mkdtempSync(join(tmpdir(), 'asb-q-'));
+  const out = tempDir('asb-q-');
   const stdout = execFileSync('node', [join(root, 'scripts/build.mjs'), specFile, out], { encoding: 'utf8' });
   return { layout: JSON.parse(readFileSync(join(out, 'verify.json'), 'utf8')).layout, stdout };
 };
@@ -37,7 +35,7 @@ test('a link running against the flow direction is counted', () => {
 });
 
 test('a link label sits beside a short line instead of cutting a stub before the arrowhead', () => {
-  const out = mkdtempSync(join(tmpdir(), 'asb-lb-'));
+  const out = tempDir('asb-lb-');
   execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples/05-refund-process-flow/spec.json'), out]);
   const edges = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges.filter((e) => e.label);
   for (const e of edges) {
@@ -49,7 +47,7 @@ test('a link label sits beside a short line instead of cutting a stub before the
 
 test('every link ends in a straight run at least as long as its arrowhead and its corner (20 px)', () => {
   for (const name of readdirSync(join(root, 'examples'))) {
-    const out = mkdtempSync(join(tmpdir(), 'asb-ar-'));
+    const out = tempDir('asb-ar-');
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
     const data = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]), edges = data.edges;
     for (const e of edges) {
@@ -63,7 +61,7 @@ test('every link ends in a straight run at least as long as its arrowhead and it
 
 test('a route has no 1-5 px step left by the layout engine', async () => {
   for (const name of readdirSync(join(root, 'examples'))) {
-    const out = mkdtempSync(join(tmpdir(), 'asb-jg-'));
+    const out = tempDir('asb-jg-');
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
     const edges = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
     for (const e of edges) e.pts.slice(1, -1).forEach((p, i) => {

@@ -4,18 +4,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
 import { solidOf } from '../scripts/scene3d.mjs';
 import { validate } from '../scripts/validate.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-185-${name}-`));
+const tmp = (name) => tempDir(`asb-185-${name}-`);
 // Builds an example from its own folder, so a spec with calm finds its CALM file beside it.
 const buildExample = (name, flags = []) => { const out = tmp('page'), r = spawnSync(process.execPath, [BUILD, join(root, 'examples', name, 'spec.json'), out, ...flags], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr + r.stdout); return { out, html: readFileSync(join(out, 'index.html'), 'utf8') }; };
 const pageOf = (name) => join(buildExample(name, ['--features', '3d']).out, 'index.html');

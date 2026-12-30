@@ -3,15 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = () => ({
   version: 1,
   diagram: 'sequence',
@@ -44,7 +42,7 @@ const spec = () => ({
 });
 
 const build = (s) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-f027-'));
+  const dir = tempDir('asb-f027-');
   const input = join(dir, 'spec.json');
   writeFileSync(input, JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), input, dir]);
@@ -175,9 +173,7 @@ test('FEAT-027 the checkout example carries one alt frame and activation bars th
 // FEAT-049: phases are named bands behind consecutive messages.
 import { validate as validatePhases } from '../scripts/validate.mjs';
 test('phases become bands that wrap their messages and appear with them', async () => {
-  const { readFileSync: rf } = await import('node:fs');
-  const { bakedData: bd } = await import('../scripts/export.mjs');
-  const d = bd(rf(new URL('../examples/09-retry-sequence/index.html', import.meta.url), 'utf8'));
+  const d = bakedData(readFileSync(new URL('../examples/09-retry-sequence/index.html', import.meta.url), 'utf8'));
   const save = d.groups.find((g) => g.id === 'save'), mail = d.groups.find((g) => g.id === 'mail');
   assert.equal(save.title, 'Save the order');
   assert.ok(save.y + save.h <= mail.y, 'phases do not overlap');
@@ -185,8 +181,7 @@ test('phases become bands that wrap their messages and appear with them', async 
   assert.ok(y('m1') > save.y && y('m3') < save.y + save.h && y('m4') > mail.y && y('m10') < mail.y + mail.h);
 });
 test('the validator names an unknown message, a shared message and a gap in a phase', async () => {
-  const { readFileSync: rf } = await import('node:fs');
-  const spec = () => JSON.parse(rf(new URL('../examples/09-retry-sequence/spec.json', import.meta.url), 'utf8'));
+  const spec = () => JSON.parse(readFileSync(new URL('../examples/09-retry-sequence/spec.json', import.meta.url), 'utf8'));
   const bad = (change, pattern) => { const s = spec(); change(s); assert.throws(() => validatePhases(s), pattern); };
   bad((s) => { s.phases[0].messages.push('zz'); }, /\$\.phases\[0\]\.messages\[3\]: unknown message "zz"/);
   bad((s) => { s.phases[1].messages.unshift('m3'); }, /message "m3" is already in another phase/);

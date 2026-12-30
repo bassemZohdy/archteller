@@ -2,14 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = (...a) => spawnSync(process.execPath, [join(root, 'bin/archteller.mjs'), ...a], { encoding: 'utf8' });
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-i-'));
+const tmp = () => tempDir('asb-i-');
 
 for (const t of ['architecture', 'streaming', 'flow', 'state', 'sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment', 'tree', 'mindmap', 'stories']) {
   test(`init ${t} writes a spec that validates and builds`, () => {

@@ -203,7 +203,7 @@ export function validate(authored, opts = {}) {
     if (n.sections) { n.sub ??= []; if (n.size === undefined && Array.isArray(n.sub)) n.size = autoSize(n); } // size follows the text unless given
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
-    ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0 && (v <= 4000 || s.diagram === 'timeline')), `${p}.size`, 'must be [width, height], each above 0 and at most 4000', 'give a [w,h] size hint in pixels');
+    ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0 && (v <= 4000 || T.ownSize)), `${p}.size`, 'must be [width, height], each above 0 and at most 4000', 'give a [w,h] size hint in pixels');
     ok(Number.isInteger(n.layer) && n.layer >= 0 && n.layer <= 1000, `${p}.layer`, 'must be a whole number from 0 to 1000', 'set the layout intent layer (column) as 0, 1, 2, ...');
     ok(n.order === undefined || Number.isFinite(n.order), `${p}.order`, 'must be a number', 'use a number that sorts the card within its layer, or omit it');
     ok(n.gap === undefined || (Number.isFinite(n.gap) && n.gap > 0 && n.gap <= 4000), `${p}.gap`, 'must be a positive number of at most 4000', 'use a row gap in pixels, or omit it');

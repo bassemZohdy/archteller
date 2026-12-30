@@ -3,18 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 const buildPage = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-card-'));
+  const dir = tempDir('asb-card-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
   return { dir, html: readFileSync(join(dir, 'index.html'), 'utf8') };

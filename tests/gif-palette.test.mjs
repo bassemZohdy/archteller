@@ -5,13 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { findPython, runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GIF = join(root, 'scripts/gif.py');
 const BUILD = join(root, 'scripts/build.mjs');
 const PALETTE_DIR = join(root, 'scripts');
@@ -74,7 +72,7 @@ const spec = () => ({
   ],
 });
 const page = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-gif-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-gif-'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec()));
   execFileSync(process.execPath, [BUILD, file, join(dir, 'page')], { encoding: 'utf8' });
   return { dir, html: join(dir, 'page', 'index.html') };

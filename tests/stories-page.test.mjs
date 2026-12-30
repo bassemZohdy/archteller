@@ -4,17 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
 import { expandStories, storyFooterHeight } from '../scripts/stories.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { runPython, findPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 
 const node = (id, extra = {}) => ({ id, kind: 'svc', title: { web: 'Web shop', api: 'API', db: 'Database' }[id] ?? id[0].toUpperCase() + id.slice(1),
@@ -71,7 +69,7 @@ const largeSpec = () => {
 };
 
 const buildPage = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-182-2-'));
+  const dir = tempDir('asb-182-2-');
   const file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(spec));
   const out = join(dir, 'out');

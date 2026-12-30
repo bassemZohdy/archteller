@@ -1,16 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(import.meta.dirname, '..');
 const example = (name = '01-monolith-to-services') => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 function build(s) {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-hop-')), file = join(dir, 'spec.json');
+  const dir = tempDir('asb-hop-'), file = join(dir, 'spec.json');
   writeFileSync(file, JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
   return bakedData(readFileSync(join(dir, 'index.html'), 'utf8'));

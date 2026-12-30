@@ -2,17 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 const build = (s) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-fix-'));
+  const dir = tempDir('asb-fix-');
   const input = join(dir, 'spec.json');
   writeFileSync(input, JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), input, dir]);

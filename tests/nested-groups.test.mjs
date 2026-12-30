@@ -7,9 +7,9 @@ import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { buildSpec, launch, root, skip, url } from './helpers-browser.mjs';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { validate } from '../scripts/validate.mjs';
+import { tempDir } from './helpers.mjs';
 
 const node = (id, title, layer, order, group) => ({ id, kind: 'svc', title, sub: [], size: [130, 44], layer, order, ...(group ? { group } : {}) });
 const spec = () => ({ version: 1, title: 'nested', kinds: { svc: { color: '#a5b4fc' } }, edgeKinds: { c: { color: '#64748b', width: 2 } },
@@ -63,7 +63,7 @@ test('a parent that is unknown, its own group or part of a loop fails in every d
   fails((s) => { s.groups[1].parent = 'a'; }, '$.groups[1].parent', 'group "a" is its own parent');
   fails((s) => { s.groups[0].parent = 'a'; }, '$.groups[0].parent', 'groups nest in a loop: os > a > os');
   fails((s) => { s.groups.forEach((g) => { delete g.spanLayers; g.layer = 0; }); s.groups[0].parent = 'a'; }, '$.groups[0].parent', 'groups nest in a loop');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-loop-'));
+  const dir = tempDir('asb-loop-');
   const s = spec(); s.groups[0].parent = 'a';
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
   const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir], { encoding: 'utf8', timeout: 30000 });

@@ -1,13 +1,13 @@
 // TASK-042: the registry is the one place a diagram type is described.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { typesDoc } from '../scripts/types-doc.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { TYPES, NAMES } from '../scripts/types.mjs';
 import { validate } from '../scripts/validate.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 test('the JSON Schema lists exactly the registered types', () => {
   const schema = JSON.parse(readFileSync(join(root, 'assets/spec.schema.json'), 'utf8'));
   assert.deepEqual([...schema.properties.diagram.enum].sort(), [...NAMES].sort());
@@ -48,7 +48,6 @@ test('the README links every template example and the CLI usage lists every temp
 });
 
 test('references/types.md is the table the registry generates', async () => {
-  const { typesDoc } = await import('../scripts/types-doc.mjs');
   assert.equal(read(path(base, 'references/types.md'), 'utf8').replace(/\r\n/g, '\n'), typesDoc(), 'run: node scripts/types-doc.mjs');
   for (const t of Object.keys(REG)) assert.ok(typesDoc().includes(t === 'layered' ? '(omit)' : `\`${t}\``), t);
 });

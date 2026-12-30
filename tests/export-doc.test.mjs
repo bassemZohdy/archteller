@@ -3,19 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
 import { renderAnimated } from '../scripts/export-doc.mjs';
 import { launch, root, skip } from './helpers-browser.mjs';
 import { findPython } from './helpers-python.mjs';
+import { tempDir } from './helpers.mjs';
 
 const python = findPython(['PIL', 'playwright']);
 
 const spec = join(root, 'examples/40-chat-agent/spec.json');
-const out = mkdtempSync(join(tmpdir(), 'asb-doc-'));
+const out = tempDir('asb-doc-');
 execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), spec, out, '--profile', 'document', '--animated']);
 const still = readFileSync(join(out, 'diagram.svg'), 'utf8'), anim = readFileSync(join(out, 'diagram-animated.svg'), 'utf8'), md = readFileSync(join(out, 'summary.md'), 'utf8');
 
@@ -51,7 +51,7 @@ test('every text of the still lies inside its picture (measured in a browser)', 
 });
 
 test('without --profile the export is unchanged and writes no document files', () => {
-  const d = mkdtempSync(join(tmpdir(), 'asb-plain-'));
+  const d = tempDir('asb-plain-');
   execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), spec, d]);
   assert.throws(() => statSync(join(d, 'diagram-animated.svg')));
 });
@@ -79,7 +79,7 @@ test('gif.py respects its size budget', { skip: skip || (!python && 'python deps
 // Spec text reaches the animated SVG as markup: a chip tone is escaped even though validation rejects such a tone (this
 // calls renderAnimated on baked data, bypassing validate), and a packet's traffic icon is drawn and its symbol defined.
 const built = (name) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-doc-built-'));
+  const dir = tempDir('asb-doc-built-');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), dir]);
   return bakedData(readFileSync(join(dir, 'index.html'), 'utf8'));
 };

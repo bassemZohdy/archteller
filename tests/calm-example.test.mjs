@@ -3,15 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { TEMPLATES, ABOUT } from '../scripts/types.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const example = join(root, 'examples/45-calm-shop');
 const pair = join(root, 'tests/fixtures/calm/pair');
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-ex45-'));
+const tmp = () => tempDir('asb-ex45-');
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const run = (args, cwd = root) => spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
 

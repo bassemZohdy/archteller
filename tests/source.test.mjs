@@ -2,15 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8'));
 const setup = (mutate) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-src-')); mkdirSync(join(dir, 'src'));
+  const dir = tempDir('asb-src-'); mkdirSync(join(dir, 'src'));
   writeFileSync(join(dir, 'src/web.js'), ''); writeFileSync(join(dir, 'src/db.js'), '');
   const s = structuredClone(base);
   s.nodes[0].source = 'src/web.js#L3'; s.nodes[1].source = 'src/db.js';

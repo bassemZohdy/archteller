@@ -3,15 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = () => ({
   version: 1,
   title: 'Step appear and ghost',
@@ -44,7 +42,7 @@ const spec = () => ({
 });
 
 const build = (s) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-t014-'));
+  const dir = tempDir('asb-t014-');
   const input = join(dir, 'spec.json');
   writeFileSync(input, JSON.stringify(s));
   const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), input, dir], { encoding: 'utf8' });

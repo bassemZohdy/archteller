@@ -1,10 +1,8 @@
 // TASK-218 to TASK-222 and TASK-232: what a CALM file says beside its parts, wires and flows, as text on the page, and what stays off it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readInterface, isWeb, clean } from '../scripts/calm-info.mjs';
 import { readCalm } from '../scripts/calm.mjs';
@@ -12,9 +10,9 @@ import { specOf } from '../scripts/calm-spec.mjs';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-info-'));
+const tmp = () => tempDir('asb-info-');
 const REQ = 'https://calm.example/requirements/';
 // One architecture with a text of every kind, at every level.
 const FULL = () => ({

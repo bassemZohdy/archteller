@@ -2,14 +2,14 @@
 // folder of their own, and the checks that read a spec. Shared by calm-timeline.test.mjs and calm-timeline-second.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseSpec } from '../scripts/read-spec.mjs';
 import { validate } from '../scripts/validate.mjs';
+import { tempDir } from './helpers.mjs';
 
 export { test, assert, parseSpec };
-export const tmp = () => mkdtempSync(join(tmpdir(), 'asb-timeline-'));
+export const tmp = () => tempDir('asb-timeline-');
 
 // ---- Architectures written in the test -----------------------------------------------------------------------------------------
 export const part = (id, type = 'service', name = id, description = '') => ({ 'unique-id': id, 'node-type': type, name, description });

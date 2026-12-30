@@ -4,11 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findPython, runPython } from './helpers-python.mjs';
 import { root, skip as noBrowser, launch as launchBrowser, buildExample, url } from './helpers-browser.mjs';
+import { tempDir } from './helpers.mjs';
 
 const scripts = join(root, 'scripts');
 const verifyPy = join(scripts, 'verify.py');
@@ -64,7 +64,7 @@ test('browser.launch: chrome gets --no-sandbox and the found path; firefox and w
 test('verify.py rejects an unknown --browser and names the allowed values', (t) => {
   const py = findPython(verifyDeps);
   if (!py) return t.skip('python deps missing');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-opera-'));
+  const dir = tempDir('asb-opera-');
   const r = spawnSync(py, [verifyPy, join(dir, 'spec.json'), dir, '--browser', 'opera'], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /invalid choice: 'opera'/);
@@ -74,9 +74,9 @@ test('verify.py rejects an unknown --browser and names the allowed values', (t) 
 test('a browser that cannot start gives one line naming it and exits 1 with no traceback', (t) => {
   const py = findPython(verifyDeps);
   if (!py) return t.skip('python deps missing');
-  const dir = mkdtempSync(join(tmpdir(), 'asb-nobrowser-'));
+  const dir = tempDir('asb-nobrowser-');
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>page</title>');
-  const noBrowsers = mkdtempSync(join(tmpdir(), 'asb-pw-empty-'));
+  const noBrowsers = tempDir('asb-pw-empty-');
   const r = spawnSync(py, [verifyPy, join(dir, 'spec.json'), dir, '--browser', 'firefox'], {
     encoding: 'utf8', env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: noBrowsers, CHROME_PATH: '' },
   });

@@ -188,11 +188,12 @@ function pruneStale(outDir, count) {
 // The baked data of a spec: the build runs into a temporary folder, which is removed again.
 export function bakeSpec(specPath) {
   const tmp = mkdtempSync(join(tmpdir(), 'archteller-export-'));
+  const clean = () => rmSync(tmp, { recursive: true, force: true });
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
-    if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }
+    if (built.status !== 0) { process.stderr.write(built.stderr); clean(); process.exit(built.status || 1); } // exit skips finally
     return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { clean(); }
 }
 
 // The story a step (0-based) belongs to in a diagram with stories (TASK-182.4), or null for a diagram with steps.

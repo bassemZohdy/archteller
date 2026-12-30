@@ -2,15 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
 const exp = (...args) => run('bin/archteller.mjs', 'export', ...args);
-const tmp = () => mkdtempSync(join(tmpdir(), 'archteller-export-spec-'));
+const tmp = () => tempDir('archteller-export-spec-');
 const page = (spec) => {
   const out = tmp(), r = run('scripts/build.mjs', spec, out);
   assert.equal(r.status, 0, r.stderr);
@@ -67,4 +65,14 @@ test('TASK-239 a failed export leaves no copy of the spec', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /unknown story "nobody"/);
   assert.ok(!existsSync(join(out, 'spec.json')));
+});
+
+test('TASK-239 a refused export leaves no temporary folder', () => {
+  const dir = tmp(), bad = join(dir, 'bad.json');
+  writeFileSync(bad, '{"title": "No nodes"}');
+  const env = { ...process.env, TMPDIR: dir, TEMP: dir, TMP: dir };
+  const r = spawnSync(process.execPath, [join(root, 'scripts/export.mjs'), bad, join(dir, 'out')], { encoding: 'utf8', env });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Fix: /);
+  assert.deepEqual(readdirSync(dir).filter((n) => n.startsWith('archteller-export-')), []);
 });

@@ -3,14 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-det-'));
+  const dir = tempDir('asb-det-');
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), spec, dir]);
   return join(dir, 'index.html');
 };

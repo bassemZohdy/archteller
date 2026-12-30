@@ -6,17 +6,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { runPython } from './helpers-python.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
 const buildPage = (spec) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-route-'));
+  const dir = tempDir('asb-route-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec));
   execFileSync(process.execPath, [BUILD, join(dir, 'spec.json'), dir]);
   return { dir, html: readFileSync(join(dir, 'index.html'), 'utf8') };

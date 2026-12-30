@@ -1,12 +1,12 @@
 // The worked examples together cover every spec feature, so a regression in one shows up in a build.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validate } from '../scripts/validate.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { parseSpec } from '../scripts/read-spec.mjs';
+import { root } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const specs = readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory())
   .map((d) => parseSpec(join(root, 'examples', d.name, 'spec.json'))); // the finished spec: a spec with calm reads its CALM file
 const any = (f) => specs.some(f);
@@ -38,7 +38,6 @@ for (const [name, f] of Object.entries(features)) test(`an example covers ${name
 // Entity-relationship and class diagrams are not a diagram type of their own: they are layered diagrams whose
 // nodes list fields or methods as sub-lines and whose link labels carry cardinality or relation names.
 test('an entity-relationship style spec and a class style spec validate and build', async () => {
-  const { validate } = await import('../scripts/validate.mjs');
   const node = (id, layer, ports, sub) => ({ id, kind: 'k', title: id, sub, size: [150, 22 + 15 * sub.length + 30], layer, order: 1, ports });
   const mk = (nodes, links) => ({ version: 1, title: 't', kinds: { k: { color: '#a5b4fc' } }, edgeKinds: { r: { color: '#64748b' } },
     traffic: { q: { color: '#38bdf8', shape: 'circle', filled: true } }, nodes, links, steps: [{ title: 'a', caption: 'b', journeys: [{ id: 'j', kind: 'q', at: 0.4, route: ['a', 'b'] }] }] });

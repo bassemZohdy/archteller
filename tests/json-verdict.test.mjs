@@ -2,17 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (script, args) => spawnSync(process.execPath, [join(root, 'scripts', script), ...args], { encoding: 'utf8' });
 const good = join(root, 'examples/01-monolith-to-services/spec.json');
 const broken = () => {
   const s = JSON.parse(readFileSync(good, 'utf8')); s.nodes[0].shape = 'hexagon';
-  const f = join(mkdtempSync(join(tmpdir(), 'asb-j-')), 'bad.json'); writeFileSync(f, JSON.stringify(s)); return f;
+  const f = join(tempDir('asb-j-'), 'bad.json'); writeFileSync(f, JSON.stringify(s)); return f;
 };
 
 test('a broken spec gives the same path and fix as the text output', () => {
@@ -24,13 +22,13 @@ test('a broken spec gives the same path and fix as the text output', () => {
 });
 
 test('build --json fails the same way for a broken spec', () => {
-  const r = run('build.mjs', [broken(), mkdtempSync(join(tmpdir(), 'asb-j-')), '--json']);
+  const r = run('build.mjs', [broken(), tempDir('asb-j-'), '--json']);
   assert.notEqual(r.status, 0);
   assert.equal(JSON.parse(r.stdout).problems[0].path, '$.nodes[0].shape');
 });
 
 test('a passing build gives ok: true with the layout counts', () => {
-  const r = run('build.mjs', [good, mkdtempSync(join(tmpdir(), 'asb-j-')), '--json']);
+  const r = run('build.mjs', [good, tempDir('asb-j-'), '--json']);
   const v = JSON.parse(r.stdout);
   assert.equal(v.ok, true);
   for (const k of ['crossings', 'againstFlow', 'bends', 'groupPass']) assert.equal(typeof v.layout[k], 'number');

@@ -2,14 +2,13 @@
 // span-layers group leaves room for the badge of a member card so the badge never covers the group title.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (over) => ({ version: 1, title: 't', kinds: { k: { color: '#a5b4fc' } }, edgeKinds: { e: { color: '#64748b' } },
   traffic: { q: { color: '#38bdf8', shape: 'circle', filled: true } },
   nodes: [
@@ -18,7 +17,7 @@ const spec = (over) => ({ version: 1, title: 't', kinds: { k: { color: '#a5b4fc'
   links: [{ id: 'l', from: 'a', to: 'b', kind: 'e' }],
   steps: [{ title: 's', caption: 'c', journeys: [{ id: 'j', kind: 'q', at: 0.4, route: ['a', 'b'] }] }], ...over });
 const build = (s) => {
-  const dir = mkdtempSync(join(tmpdir(), 'asb-chk-'));
+  const dir = tempDir('asb-chk-');
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
   const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir], { encoding: 'utf8' });
   return { r, html: r.status === 0 ? readFileSync(join(dir, 'index.html'), 'utf8') : '' };
@@ -98,10 +97,8 @@ test('TASK-115 a span-layers boundary whose members are narrower than its title 
 
 // TASK-117: a swimlane has no layer/order hints; its label error names gap.
 test('a swimlane label that touches a card tells the author to raise gap', async () => {
-  const { execFileSync } = await import('node:child_process'); const { mkdtempSync, writeFileSync, readFileSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
   const s = JSON.parse(readFileSync(new URL('./fixtures/swimlane-triage.json', import.meta.url), 'utf8'));
   s.gap = 30; s.links.find((l) => l.label).label = 'needs review by the doctor';
-  const dir = mkdtempSync(join(tmpdir(), 'asb-sw-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+  const dir = tempDir('asb-sw-'); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
   assert.throws(() => execFileSync('node', [fileURLToPath(new URL('../scripts/build.mjs', import.meta.url)), join(dir, 's.json'), dir], { stdio: 'pipe' }), (e) => /raise gap/.test(String(e.stderr)));
 });

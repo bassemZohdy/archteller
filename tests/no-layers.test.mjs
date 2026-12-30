@@ -3,18 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validate } from '../scripts/validate.mjs';
 import { expandStories } from '../scripts/stories.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { root, tempDir } from './helpers.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(root, 'scripts/build.mjs');
 const VALIDATE = join(root, 'scripts/validate.mjs');
-const tmp = (name) => mkdtempSync(join(tmpdir(), `asb-186-1-${name}-`));
+const tmp = (name) => tempDir(`asb-186-1-${name}-`);
 
 const card = (id, extra = {}) => ({ id, kind: 'svc', title: id.toUpperCase(), sub: [], size: [120, 44], ...extra });
 const link = (from, to) => ({ id: `${from}_${to}`, from, to, kind: 'wire' });
