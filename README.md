@@ -249,14 +249,14 @@ For a CALM file, `export --spec` also writes the spec made from it as `spec.json
 The npm package ships a CLI, so no clone is needed (Node 22 or later):
 
 ```bash
-npx archteller@0.1.13 init flow spec.json   # a worked spec to start from; `types` lists the templates
-npx archteller@0.1.13 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
-npx archteller@0.1.13 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
-npx archteller@0.1.13 fmt spec.json [--check]   # reading-order keys, two-space indent
-npx archteller@0.1.13 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
-npx archteller@0.1.13 types   # the diagram types and their init templates
-npx archteller@0.1.13 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx archteller@0.1.13 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--spec] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx archteller@0.1.14 init flow spec.json   # a worked spec to start from; `types` lists the templates
+npx archteller@0.1.14 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
+npx archteller@0.1.14 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
+npx archteller@0.1.14 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx archteller@0.1.14 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
+npx archteller@0.1.14 types   # the diagram types and their init templates
+npx archteller@0.1.14 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
+npx archteller@0.1.14 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--spec] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. The other commands exit 0 on success, 1 on a problem in the spec or a failed gate, and 2 on wrong usage or a missing tool. `verify` and `export --png` use `python3` (or the interpreter named in `ARCHTELLER_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
@@ -271,11 +271,11 @@ ArchTeller is the new name of arch-storyboard; the last release under the old na
 | OpenCode package | `opencode-arch-storyboard` | `opencode-archteller` |
 | Python for `verify` and `export --png` | `ARCH_STORYBOARD_PYTHON` | `ARCHTELLER_PYTHON` |
 
-- **npm:** `npm uninstall arch-storyboard`, then `npm install --save-dev --save-exact archteller@0.1.13`. The old command and variable have no fallback, so change them in scripts and CI too.
+- **npm:** `npm uninstall arch-storyboard`, then `npm install --save-dev --save-exact archteller@0.1.14`. The old command and variable have no fallback, so change them in scripts and CI too.
 - **Claude Code:** an install from this repository's marketplace moves by itself: after a marketplace update, the next session loads it as `archteller`. For a clean install under the new marketplace name, run `/plugin marketplace remove arch-storyboard` (this also uninstalls the old plugin), then the install line [below](#install-the-claude-code-plugin). The skill is now `/archteller:archteller`.
 - **OpenCode:** change the package name in the `plugins` list of your configuration; the command is now `/archteller`.
 
-The number went down from 1.7.0 to 0.1.12 on purpose: the project is still under development, and 1.x read as if it were stable. 0.1.12 was the twelfth release, and it and every later 0.1.x are newer than 1.7.0. Pin the exact version, because `^0.1.13` accepts every later 0.1.x, breaking changes included.
+The number went down from 1.7.0 to 0.1.12 on purpose: the project is still under development, and 1.x read as if it were stable. 0.1.12 was the twelfth release, and it and every later 0.1.x are newer than 1.7.0. Pin the exact version, because `^0.1.14` accepts every later 0.1.x, breaking changes included.
 
 ## Review a storyboard change
 

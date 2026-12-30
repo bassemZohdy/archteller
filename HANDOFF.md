@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-30)
 
 - Published: 0.1.13, on 2026-12-30 (tag `v0.1.13`, commit `debd3e1`; `archteller` and `opencode-archteller` on npm, GitHub release from the changelog). 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- On `main`, not released: full coverage of CALM 1.4 (TASK-216 to TASK-235, pull request 25, plan in `docs/plans/TASK-216-calm-coverage.md`), the clean-up after it (TASK-236), `export --spec` (TASK-237), a Claude plugin that installs nothing (TASK-238) and a second clean-up of code and documents (TASK-239). What it brings is under `[Unreleased]` in `CHANGELOG.md`. No version is bumped: the release is planned as 0.1.14 in `TODO.md` (TASK-240) and waits for the maintainer.
+- Prepared: 0.1.14 (TASK-240), with full coverage of CALM 1.4 (TASK-216 to TASK-235, plan in `docs/plans/TASK-216-calm-coverage.md`), `export --spec` (TASK-237), a Claude plugin that installs nothing (TASK-238) and two clean-ups (TASK-236, TASK-239). Its merge to `main` stages both packages; it is out when the maintainer has approved them on npmjs.com. What is left is in `TODO.md`.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -45,7 +45,7 @@ Checked on 2026-12-30 against the directory's [pre-submission checklist](https:/
 
 - **Nothing is fetched.** Packages from npm are for organizations with Verified status, and are held for a reviewer even then. So the plugin runs only what is installed (`npx --no-install archteller`), and its README tells people to install ArchTeller and names the optional tools (TASK-238). This is the checklist's own fix; it is no promise that the review accepts the plugin.
 - **README.** The plugin folder needs one of at least 40 words, or validation blocks: `skills/archteller/README.md`, copied to the listing folder.
-- **Release first.** The plugin on `main` describes what is not on npm yet (decorators, C4 levels and more from `[Unreleased]`). People install the package from npm, so publish that version before the plugin is submitted.
+- **Release first.** The plugin on `main` describes 0.1.14 (decorators, C4 levels and more). People install the package from npm, so 0.1.14 has to be there before the plugin is submitted.
 - `claude plugin validate directory/claude/archteller` checks the files; the portal's Validate checks the rest.
 - A renamed or moved plugin is a new submission: the folder of a submission cannot be changed. Each folder of a repository is its own submission, so both can be listed for a while.
 

@@ -2,7 +2,7 @@
   "name": "archteller",
   "displayName": "ArchTeller",
   "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target, C4 levels, or from a FINOS CALM file), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states.",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "author": {
     "name": "Bassem Reda Zohdy"
   },

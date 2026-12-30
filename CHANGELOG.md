@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-30
+
 ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text beside the picture, or named in a warning.
 
 ### Added
@@ -52,6 +54,7 @@ ArchTeller covers CALM 1.4: every field of a CALM file is drawn, shown as text b
 ### Internal
 
 - **TASK-239** — Five rounds of clean-up and five of documentation, each reviewed. Small helpers that many scripts repeated are in `scripts/values.mjs`; the tests share `tests/helpers.mjs` and leave no temporary files (a full run left about 22,600). The dev dependencies have no known advisory again, and CI may only read the repository. The README, the skill, the references and the plugin texts are checked against the code, and a test holds the sizes in the README's tables of examples.
+- **TASK-240** — The GIFs of all examples are new and show the Spread button. Everything that built with 0.1.13 was built again with this version: its 38 examples and 146 random specs, with no new refusal.
 - **TASK-236** — Clean-up after the CALM work: unused variables and imports left the scripts and the tests, and the README, the handoff, the plan, the references and the test guide say what is true now. The steps of a release are in `HANDOFF.md` only. The contact sheets of the examples (96 images) and the November 2026 history in `docs/RESULT.md` and `docs/plans/PROJECT.md` are gone; `verify --shots` still writes a contact sheet.
 - **TASK-216** — CI runs FINOS's `calm validate` on every CALM file under `examples/`.
 
