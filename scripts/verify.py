@@ -404,8 +404,8 @@ JS_STORY_STEP = """(k) => {
 }"""
 JS_STORY_MENU = """(st) => {
   const opts = [...document.querySelectorAll('#story option')], s = DATA.stories.find((x) => x.id === st.id);
-  return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify(['', ...DATA.stories.map((x) => x.id)])
-      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify(['None (all wires)', ...DATA.stories.map((x) => x.title)]),
+  return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify([...(DATA.apart ? [] : ['']), ...DATA.stories.map((x) => x.id)])
+      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify([...(DATA.apart ? [] : ['None (all wires)']), ...DATA.stories.map((x) => x.title)]),
     selected: document.getElementById('story').value === st.id,
     steps: document.querySelectorAll('#dots button').length === s.count,
     list: document.querySelectorAll('#addlist li').length === s.count };

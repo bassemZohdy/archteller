@@ -22,7 +22,7 @@ import { parseSpec } from './read-spec.mjs';
 import { CALM, timelineFix } from './calm.mjs';
 import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
-import { expandStories, tooLargeFix, storyFooterHeight } from './stories.mjs';
+import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -139,6 +139,7 @@ const data = {
 };
 if (spec.info?.length) data.info = spec.info;
 if (above) data.up = above.up;
+if (isApart(spec)) data.apart = true; // no view of all wires: the stories of a sequence share their rows
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
 if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);

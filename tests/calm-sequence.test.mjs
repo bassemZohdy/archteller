@@ -210,10 +210,9 @@ test('TASK-195 frames and phases pass through and name messages by id', () => {
 });
 
 test('TASK-195 each refusal gives its path, the problem and the way out', () => {
-  refused(() => load(PAIR, { diagram: 'sequence' }), /^Invalid spec at \$\.stories: .*2 flows \(place-an-order, send-the-mail\).*\. Fix: .*stories/);
-  refused(() => load(PAIR, { diagram: 'sequence', steps: [{ transitions: [1] }] }), /^Invalid spec at \$\.steps: .*2 flows/);
-  refused(() => load(PAIR, { diagram: 'sequence', stories: [{ id: PLACE, steps: [{ transitions: [1] }] }, { id: flowIdOf(PAIR.flows[1]['unique-id']) }] }),
-    /^Invalid spec at \$\.stories: .*lists 2 stories/);
+  refused(() => load(PAIR, { diagram: 'sequence', steps: [{ transitions: [1] }] }), /^Invalid spec at \$\.steps: .*2 flows \(place-an-order, send-the-mail\).*\. Fix: .*stories/);
+  refused(() => load(PAIR, { diagram: 'sequence', stories: [{ id: PLACE, steps: [{ transitions: [1] }] }, { id: PLACE }] }),
+    /^Invalid spec at \$\.stories\[1\]\.id: the flow "place-an-order" is written twice/);
   refused(() => load(PAIR, { diagram: 'sequence', stories: [{ id: 'The shop', title: 'Shop', steps: [{ title: 'S', caption: 'c' }] }] }),
     /^Invalid spec at \$\.stories\[0\]\.id: .*is not a flow/);
   refused(() => load(PAIR, { diagram: 'sequence', stories: [{ id: 'place-an-ordr' }] }), /^Invalid spec at \$\.stories\[0\]\.id: .*"place-an-ordr" is not a flow.*place-an-order/);

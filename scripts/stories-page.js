@@ -20,7 +20,7 @@ $('#title').title = DATA.title;
 
 // The menu: stories in spec order, under an optgroup per group (the spec keeps the groups together).
 const sel = html('select', { id: 'story', title: 'Choose a story', 'aria-label': 'Story' }, null);
-html('option', { value: '' }, sel, 'None (all wires)'); // every card and wire, whatever story uses them; no story id is empty
+if (!DATA.apart) html('option', { value: '' }, sel, 'None (all wires)'); // every card and wire, whatever story uses them; no story id is empty
 let parent = sel;
 ST.forEach((st, i) => {
   if (i === 0 || st.group !== ST[i - 1].group) parent = st.group ? html('optgroup', { label: st.group }, sel) : sel;
@@ -29,7 +29,7 @@ ST.forEach((st, i) => {
 $('#title').after(sel);
 sel.onchange = () => (sel.value ? goStory(sel.value) : showAll());
 const WHOLE = { title: 'All parts and wires', caption: 'Nothing plays here. Choose a story in the menu, or press Play, to go back to one.' };
-const showAll = () => go(cur, WHOLE);
+const showAll = () => { if (!DATA.apart) go(cur, WHOLE); };
 
 // The footer lists the steps of the chosen story under the heading "Steps", with the story's about above them.
 $('#adds').hidden = false;
@@ -80,7 +80,7 @@ HOOK.chrome = (i) => {
 // Hooks the runtime calls: the story of a step, the cards and links a story does not use, and the step a link opens.
 HOOK.span = (i) => { const k = storyAt(i); return k < 0 ? null : [ST[k].start, ST[k].start + ST[k].count - 1]; };
 HOOK.away = (item, i) => !all && !(item.in || []).includes(storyAt(i));
-const none = q.get('story') === 'none' && !ST.some((st) => st.id === 'none'); // ?story=none; a story with that id wins
+const none = !DATA.apart && q.get('story') === 'none' && !ST.some((st) => st.id === 'none'); // ?story=none; a story with that id wins
 HOOK.whole = () => (none ? WHOLE : null);
 HOOK.start = () => {
   if (!q.has('story')) return undefined; // without a story the link counts over all steps, as before

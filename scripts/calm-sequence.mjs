@@ -25,9 +25,10 @@ const pick = (all, keep, authored) => Object.fromEntries(Object.entries(all).fil
 const refuseKeys = (e, p, table) => { for (const k of Object.keys(table)) if (Object.hasOwn(e, k)) fail(`${p}.${k}`, table[k][0], table[k][1]); };
 
 // Every message of the flow, in its order: its id, sequence number, description, whether it is an answer, and the ends of the move.
-export function flowMessages(flow) {
+// before: the flow id and a hyphen when the page plays several flows (TASK-234), so "t4" of two flows are two messages.
+export function flowMessages(flow, before = '') {
   return runsOf(flow.transitions).flatMap((run) => messageIdsOf(run).map(({ id, t, m }) => ({
-    id, n: t.n, back: !!t.back, desc: t.desc, from: m.from, to: m.to, wire: m.wire,
+    id: before + id, own: id, n: t.n, back: !!t.back, desc: t.desc, from: m.from, to: m.to, wire: m.wire,
   })));
 }
 
@@ -46,6 +47,10 @@ function checkJourneyLinks(steps, path, known) {
     });
   });
 }
+
+// With several flows a journey names its message as the flow does ("t4") or in full ("place-an-order-t4"); the page holds the full id.
+const fullLinks = (steps, known, before) => (before === '' ? steps : steps.map((st) => (!Array.isArray(st?.journeys) ? st : { ...st,
+  journeys: st.journeys.map((j) => (!Array.isArray(j?.links) ? j : { ...j, links: j.links.map((id) => (!known.has(id) && known.has(before + id) ? before + id : id)) })) })));
 
 // A step can put a chip, a badge, an appearance or a journey's route on a part only when a message reaches it. A part of the CALM
 // file that no message reaches is named; an id that is no part at all is left to validate, which names it as unknown.
@@ -112,29 +117,33 @@ function linkOverlays(list, known, drawn) {
 // in calm.mjs is the precedent); a note about a flow is shown only for the flow played, found by identity (each flow keeps its own
 // notes, so a flow file's notes follow it), and notes about options and interacts stay.
 const NOT_IN_SEQUENCE = /^(part "[^"]*" is in two containers|container "[^"]*" has no parts and no wire)/;
-function notesOfPicture(arch, flow) {
-  const others = new Set(arch.flows.filter((f) => f !== flow).flatMap((f) => f.notes ?? []));
+function notesOfPicture(arch, played) {
+  const others = new Set(arch.flows.filter((f) => !played.includes(f)).flatMap((f) => f.notes ?? []));
   return arch.notes.filter((n) => !others.has(n) && !NOT_IN_SEQUENCE.test(n.problem));
 }
 
-// The spec of a sequence diagram. arch: the CALM file as read (readCalm). play: the flow, its steps (already made), the sequence
-// numbers the steps use, the path of the steps, the notes so far and the second file's entries (nodes, links, kinds, edgeKinds,
+// The spec of a sequence diagram. arch: the CALM file as read (readCalm). play: plays, one entry for each flow (its steps, already made,
+// the sequence numbers they use, their path, and the story's title and texts; TASK-234: several are the stories of the page), the notes so far and the second file's entries (nodes, links, kinds, edgeKinds,
 // traffic, legend, presentation, title). Returns the spec, marked with the CALM file's name and its notes.
 export function sequenceSpec(arch, play) {
-  const { flow, used, path, notes, presentation = {} } = play;
-  const all = flowMessages(flow);
-  const known = new Set(all.map((m) => m.id));
-  checkJourneyLinks(play.steps, path, known);
-  const handIds = new Set(play.steps.flatMap((st) => (Array.isArray(st?.journeys) ? st.journeys : []).flatMap((j) => (Array.isArray(j?.links) ? j.links : []))));
-  const drawn = all.filter((m) => used.has(m.n) || handIds.has(m.id));
-  ok(drawn.length > 0, path, `the steps of "${flow.name}" draw no message, so there is no sequence to draw`,
-    'name a transition whose relationship joins two parts in a step, or write journeys with links');
+  const { notes, presentation = {} } = play, several = play.plays.length > 1;
+  const plays = play.plays.map((one) => {
+    const { flow, used, path } = one, before = several ? `${flow.id}-` : '';
+    const all = flowMessages(flow, before), ids = new Set(all.map((m) => m.id)), steps = fullLinks(one.steps, ids, before);
+    checkJourneyLinks(steps, path, ids);
+    const handIds = new Set(steps.flatMap((st) => (Array.isArray(st?.journeys) ? st.journeys : []).flatMap((j) => (Array.isArray(j?.links) ? j.links : []))));
+    const drawn = all.filter((m) => used.has(m.n) || handIds.has(m.id));
+    ok(drawn.length > 0, path, `the steps of "${flow.name}" draw no message, so there is no sequence to draw`,
+      'name a transition whose relationship joins two parts in a step, or write journeys with links');
+    return { ...one, steps: steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)), all, drawn };
+  });
+  const known = new Set(plays.flatMap((x) => x.all.map((m) => m.id))), drawn = plays.flatMap((x) => x.drawn), { flow } = plays[0];
 
   // Participants: the parts at the ends of the drawn messages, in order of first appearance.
   const at = new Map();
   for (const m of drawn) for (const p of [m.from, m.to]) if (!at.has(p)) at.set(p, at.size);
   const parts = new Set(arch.cards.map((c) => c.id));
-  checkPartRefs(play.steps, path, at, parts);
+  for (const x of plays) checkPartRefs(x.steps, x.path, at, parts);
   const ov = nodeOverlays(play.nodes, parts);
   for (const o of ov) ok(at.has(o.id), `${o.path}.id`, `part "${o.id}" is in no message of this sequence, so it is no participant`, 'write a message to or from it, or remove the entry');
   const overlay = new Map(ov.map((o) => [o.id, o.rest]));
@@ -168,22 +177,21 @@ export function sequenceSpec(arch, play) {
     const rest = { ...said.get(m.wire), ...(authoredLinks.get(m.id) ?? {}) };
     return { id: m.id, from: m.from, to: m.to, kind: m.back ? 'answer' : 'link', ...(rest.label === undefined ? { label: labelOf(m) } : {}), ...rest };
   });
-  if (arch.decisions.length) notes.push({ path: '$.diagram', problem: `a sequence diagram draws a flow, so the decisions of the CALM file are not on it: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the layered picture to see the options' });
+  if (arch.decisions.length) notes.push({ path: '$.diagram', problem: `a sequence diagram draws flows, so the decisions of the CALM file are not on it: ${arch.decisions.map((d) => `"${d.id}"`).join(', ')}`, fix: 'none needed; build the layered picture to see the options' });
   if (tooLong.length) notes.push({ path: '$.links', problem: `descriptions too long for their arrows: ${tooLong.join(', ')}; those arrows show their sequence numbers`,
     fix: 'write short labels under links in the second file, by message id, such as { "id": "t4", "label": "keep the goods" }' });
 
   const usedKinds = new Set(messages.map((l) => l.kind));
   const edgeKinds = pick(laidMap(EDGE, play.edgeKinds ?? {}), usedKinds, new Set(Object.keys(play.edgeKinds ?? {})));
-  const steps = play.steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s));
-  const { traffic, legend } = trafficFor(steps, play.traffic, play.legend);
+  const { traffic, legend } = trafficFor(plays.flatMap((x) => x.steps), play.traffic, play.legend);
   const usedNodeKinds = new Set(nodes.map((n) => n.kind));
   const out = {
-    version: 1, ...pageInfo(arch, flow), ...presentation, diagram: 'sequence',
+    version: 1, ...pageInfo(arch, several ? null : flow), ...presentation, diagram: 'sequence',
     title: play.title,
     kinds: pick(kinds, usedNodeKinds, new Set(Object.keys(play.kinds ?? {}))),
     edgeKinds, traffic, legend,
-    nodes, links: messages, steps,
+    nodes, links: messages, ...(several ? { stories: plays.map(({ flow: f, texts, steps }) => ({ id: f.id, title: f.name, ...(f.about ? { about: f.about } : {}), ...(f.info?.length ? { info: f.info } : {}), ...texts, steps })) } : { steps: plays[0].steps }),
   };
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes: [...notesOfPicture(arch, flow), ...notes], unusedDrawn: false, pages: (arch.pages ?? []).filter((x) => at.has(x.id)), beside: arch.beside ?? [] }, enumerable: true });
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes: [...notesOfPicture(arch, plays.map((x) => x.flow)), ...notes], unusedDrawn: false, pages: (arch.pages ?? []).filter((x) => at.has(x.id)), beside: arch.beside ?? [] }, enumerable: true });
   return out;
 }
