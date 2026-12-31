@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 248.
+Ids continue from the changelog. The next free id is 249.
 
 ## Open
 
@@ -13,6 +13,7 @@ Ids continue from the changelog. The next free id is 248.
 - [ ] **TASK-208** (chore): Update links to the old name in the maintainer's other repositories. Check: a search of clones of those repositories finds none.
 - [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. The plugin on `main` describes right-to-left pages, which 0.1.14 does not have, so 0.1.15 has to be on npm first; then it can go when the maintainer says yes. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
 - [ ] **TASK-245** (feat, optional): The page's own words in Persian, Hebrew and Urdu (now English there), and the headings that are made from a CALM file (Facts, Controls, Interfaces) in Arabic as well; or a field in the spec that gives them for any language. Check: a page in Persian shows no English button.
+- [ ] **TASK-248** (feat, not started; the maintainer wants to discuss it first): Draw a CALM file that has no flow and no decision, in place of refusing it: a static page, or pages, with the architecture and its descriptions and no steps. Asked for by the maintainer on 2026-12-31. It changes the decision of 2026-12-25 (TASK-186) that such a file is refused, and makes an exception to "Static diagrams with no story in steps" below. To settle: one page or several; what the page shows in place of the step controls and the caption; what `export` and `verify` do with it; whether a second file can ask for it. The page of a detailed architecture without a flow already shows all its parts in one step, which may be a start. Check: `build` of a CALM file without flows or decisions writes a page with all its parts and descriptions.
 
 ## Not planned
 
