@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 249.
+Ids continue from the changelog. The next free id is 250.
 
 ## Open
 
@@ -14,6 +14,12 @@ Ids continue from the changelog. The next free id is 249.
 - [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. The plugin on `main` describes right-to-left pages, which 0.1.14 does not have, so 0.1.15 has to be on npm first; then it can go when the maintainer says yes. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
 - [ ] **TASK-245** (feat, optional): The page's own words in Persian, Hebrew and Urdu (now English there), and the headings that are made from a CALM file (Facts, Controls, Interfaces) in Arabic as well; or a field in the spec that gives them for any language. Check: a page in Persian shows no English button.
 - [ ] **TASK-248** (feat, not started; the maintainer wants to discuss it first): Draw a CALM file that has no flow and no decision, in place of refusing it: a static page, or pages, with the architecture and its descriptions and no steps. Asked for by the maintainer on 2026-12-31. It changes the decision of 2026-12-25 (TASK-186) that such a file is refused, and makes an exception to "Static diagrams with no story in steps" below. To settle: one page or several; what the page shows in place of the step controls and the caption; what `export` and `verify` do with it; whether a second file can ask for it. The page of a detailed architecture without a flow already shows all its parts in one step, which may be a start. Check: `build` of a CALM file without flows or decisions writes a page with all its parts and descriptions.
+- [ ] **TASK-249** (feat, not started; the maintainer decides first): Longer wires. A wire between neighbours is 34 px, of which the arrowhead takes 14, and a wire that bends often ends 24 px after its last corner. Measured on 2026-12-31 on 35 layered pages (examples and fixtures): 96 of 170 straight wires under 40 px, 113 of 175 bent ones with an end under 30 px. Until now the agent raised `gap`, `gapNode`, `gapLayer` or `size` after looking at the screenshots; a CALM file built directly has no such round. Work:
+  1. `layout.mjs` sets `spacing.edgeNodeBetweenLayers` and `spacing.edgeEdgeBetweenLayers` without `layered.` in the name, so ELK ignores both and takes its own 10 px. Correct the names.
+  2. Lay out with more room and keep the widest that costs nothing: from 34 / 10 up to 72 / 32 px (`nodeNodeBetweenLayers` / `edgeNodeBetweenLayers`), never one that drops a label, adds a crossing, fails a check or makes a page scroll that fits now; a page that scrolls already takes up to 48 / 32. A trial left 19 of 170 and 36 of 175. More room without these limits made example 52 worse (it lost labels). An authored `gapLayer` stays as it is.
+  3. A CALM file is always drawn `DOWN` (`calm-spec.mjs`), where the height of the screen leaves no room. Try both directions when the second file names none, and keep the one with the longer wires that fits. Examples 45 and 53 fit at 48 / 32 to the right, not downwards; the `DOWN` pages of files that people have already would change.
+  4. The test for the ends of wires skips straight ones (`layout-quality.test.mjs`): measure them too, and give the shortest wire in the verdict of `build --json`.
+  No use in the trial: `spacing.edgeNode` 44 and `BRANDES_KOEPF` (three examples fail each), `POLYLINE` (six fail), `spacing.edgeEdge` and `spacing.portPort` (almost no change). A step after the layout exists (`lengthenEnd`, 24 px) and cannot do more while the gap is 34. To decide: whether 3 is wanted, and whether a full page may scroll to get longer wires (proposed: no). Check: the same count on all examples, looked at by eye; left-to-right pages change, so all are rebuilt, verified and recorded again.
 
 ## Not planned
 
