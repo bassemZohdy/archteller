@@ -3,6 +3,7 @@
 // dir="rtl". The page's code is written for left to right; the few places that know a side are swapped here, for these pages only, so a
 // left-to-right page does not change by a byte. Each swap must match exactly once: a change of the runtime that breaks one fails the build.
 import { pageWords, badgeWords, docWords, frameWords } from './words.mjs';
+import { calmWords } from './languages.mjs';
 import { textWidth } from './metrics.mjs';
 
 const RTL_LANGS = ['ar', 'fa', 'he', 'ur'];
@@ -20,6 +21,12 @@ export function mirror(data, lang, made = false) {
   for (const f of data.frames) f.kind = frameWords(lang)[f.kind] || f.kind;
   data.rtl = lang || 'rtl';
   if (made) data.steps = data.steps.map((s) => ({ ...s, title: (s.title.includes(' → ') ? '\u200f' : '') + s.title.replaceAll(' → ', ' \u200f←\u200f ').replace(/ and (\d+) more$/, (_, n) => docWords(lang).more(n)) }));
+  if (made) { // the headings and step texts that the reader of the CALM file wrote (TASK-245)
+    const say = calmWords(lang), told = (x) => (x.info ? { ...x, info: say.info(x.info) } : x);
+    for (const key of ['nodes', 'edges', 'groups', 'steps', 'stories']) if (data[key]) data[key] = data[key].map(told);
+    if (data.info) data.info = say.info(data.info);
+    data.steps = data.steps.map((s) => ({ ...s, title: say.text(s.title), caption: say.text(s.caption) }));
+  }
   const words = badgeWords(lang);
   for (const k of Object.keys(data.badgeLabels)) if (words[k]) { data.badgeLabels[k] = words[k]; data.badgeW[k] = Math.min(data.badgeW[k], textWidth(words[k], 12) + 14); }
   return data;

@@ -330,10 +330,11 @@ test('TASK-186.2 a file with one flow plays its steps with focus; a file with tw
   assert.equal('about' in two.stories[1], false);
 });
 
-test('TASK-186.2 a file without a flow is refused in specOf at $.flows, with a fix; reading it is fine', () => {
+test('TASK-248 a file without a flow is one step in which nothing moves, with every part', () => {
   const json = arch([part('a', 'actor', 'A'), part('b', 'service', 'B')], [wire('w', 'a', 'b')], []);
   assert.equal(readCalm(json, 'arch.architecture.json').flows.length, 0);
-  refused(() => specOf(readCalm(json, 'arch.architecture.json')), /^Invalid CALM file arch\.architecture\.json at \$\.flows: the architecture has no flow, so there is nothing to play\. Fix: add a flow to the CALM file/);
+  const spec = specOf(readCalm(json, 'arch.architecture.json'));
+  assert.deepEqual([spec.nodes.length, spec.links.length, spec.steps.length, spec.steps[0].journeys], [2, 1, 1, []]);
 });
 
 test('TASK-186.2 a file whose relationships draw no wire is refused in specOf at $.relationships', () => {

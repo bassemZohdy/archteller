@@ -25,7 +25,7 @@ import { shownList } from './calm-info.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, isApart, tooLargeFix, storyFooterHeight } from './stories.mjs';
 import { makeDir } from './main.mjs';
-import { CALM } from './values.mjs';
+import { CALM, atRest } from './values.mjs';
 import { isRtl, mirror, turnPage } from './rtl.mjs';
 
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -46,7 +46,7 @@ if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 }
 const [specPath, outDir] = pos;
 const t0 = performance.now();
-let spec = Object.assign(parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces, overview: true } : {}), above?.text); // text: the language and direction of the page above
+let spec = Object.assign(parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces } : {}), above?.text); // text: the language and direction of the page above
 // A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
 if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
@@ -140,7 +140,7 @@ const data = {
   }),
 };
 if (spec.info?.length) data.info = spec.info;
-if (above) data.up = above.up;
+Object.assign(data, above ? { up: above.up } : {}, atRest(spec) ? { still: true } : {});
 if (isApart(spec)) data.apart = true; // no view of all wires: the stories of a sequence share their rows
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
@@ -154,7 +154,7 @@ const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
 // info-page.js (TASK-220) comes after stories-page.js, only when there is something to show beside the cards' own texts.
 const hasInfo = above || [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
-const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '');
+const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '') + (data.still ? text('still-page.js') : ''); // still-page.js (TASK-248): nothing moves
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
 const strip = (code) => code.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/[ \t]*\/\/ [^\r\n'"`\/]*(?=\r?$)/gm, '').replace(/^[ \t]+/gm, '');

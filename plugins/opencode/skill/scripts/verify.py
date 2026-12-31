@@ -227,6 +227,14 @@ def pause_check(pg):
             'running_while_paused': running, 'resume_diff': diff(b, c)}
 
 
+def still_check(pg):
+    """A page with nothing to play stands still from the start; reported as pause_check does."""
+    pg.mouse.move(2, 2); pg.wait_for_timeout(650)
+    a = shot(pg); pg.wait_for_timeout(1200)
+    moved, running = diff(a, shot(pg)), pg.evaluate('__storyboard.animations()')
+    return {'frozen': moved < .0005 and running == 0 and not pg.evaluate('__storyboard.playing()'), 'paused_diff': moved, 'running_while_paused': running}
+
+
 def durations(pg, N, first=0):
     playing(pg, False)
     d = pg.evaluate("""([first, N])=>{const s=window.__storyboard,out=[];
@@ -468,7 +476,13 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
         initial_mode = pg.evaluate('window.__storyboard.mode()')
         r['console_errors'] = errs[:3]; r['external_requests'] = ext[:3]
         stories = stories_of(pg)
-        if stories is None:
+        still = pg.evaluate('DATA.still === true')
+        if still:  # nothing to play (TASK-248): no player, no loop, and the picture must stand still
+            r['still'] = True
+            r['controls_playing'] = {'movement': 'n/a (nothing moves)', 'no_player': not pg.locator('#pp').is_visible() and not pg.locator('#dots').is_visible()}
+            r['pause'] = still_check(pg)
+            r['durations'] = flat = durations(pg, N)
+        elif stories is None:
             r['controls_playing'] = controls(pg, N)
             r['pause'] = pause_check(pg)
             r['durations'] = durations(pg, N)
@@ -478,7 +492,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
             r['stories'] = [story_run(pg, k, st) for k, st in enumerate(stories)]
             flat = [x for entry in r['stories'] for x in entry['durations']]
         r['boundaries'] = boundaries_check(pg)
-        r['follow'] = follow_check(pg, flat)
+        r['follow'] = {'applies': False} if still else follow_check(pg, flat)
         first = stories[0] if stories else None
         r['text'] = text_check(pg, first['count'], first['start']) if stories else text_check(pg, N)
         if stories is None:

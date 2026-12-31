@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-248** — A CALM file without a flow or a decision is no longer refused: its page is a picture at rest, with every part, its wires and its texts, and no player. Details lists the parts with their descriptions, the document export lists them too, and `verify` checks that the page stands still. Parts that no wire connects are drawn as well.
+- **TASK-245** — The page's own words, the badges and the texts of the exports are in Persian, Hebrew and Urdu on a page in that language. The headings and step texts that ArchTeller makes from a CALM file are translated too, in Arabic as well.
+- **TASK-207** — A workflow that puts the examples and their list on GitHub Pages, started by hand.
+
 ### Changed
 
 - **TASK-249** — Longer wires. The build now does what the agent did by hand after a look at the screenshots, so a page is the same with the skill or without it: it tries more room between the cards and keeps the widest that fits the screen and costs no label or crossing. A picture from a CALM file turns from left to right when that is clearer, unless the second file names a `direction`. A page scrolls for this only when no picture on one screen has clear wires. `build --json` gives `shortestWire`, `layerGap` and `direction`. Pages built again can look different.
@@ -14,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **TASK-249** — Two spacing settings had a name ELK does not know, so it ignored them.
+- **TASK-249** — A build lays the same picture out once, not each time its searches come back to it.
 
 ## [0.1.15] - 2026-12-31
 

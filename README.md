@@ -59,7 +59,7 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards with the icons and colours of FINOS's CALM Hub, its containers boundaries, and each of its flows and decisions a story; the build places everything. A file without a flow or decision is refused, because there is nothing to play; flow documents beside the file that name it are found and played.
+Its parts become cards with the icons and colours of FINOS's CALM Hub, its containers boundaries, and each of its flows and decisions a story; the build places everything. A file without a flow or decision becomes a still page: all parts, with their descriptions, and no player. Flow documents beside the file that name it are found and played.
 
 For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. `"metadata": { "wire-type": "event" }` on a relationship gives its wire the look of that type (`sync`, `async`, `event`, `stream`, `data`, `batch` or a name of your own).
 
@@ -204,7 +204,7 @@ Click a card, or focus it and press Enter or Space, to open its panel: what the 
 
 The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
 
-A spec in Arabic, Persian, Hebrew or Urdu (`"lang": "ar"`, `"fa"`, `"he"`, `"ur"`) gives a page that runs from right to left: the flow, the cards, the time axis, the 3D floors, the buttons, the arrow keys and the exports. Only places are mirrored, never a letter. The buttons and badges of an Arabic page are in Arabic; the other three keep the English words. `"dir": "ltr"` or `"rtl"` overrides the direction.
+A spec in Arabic, Persian, Hebrew or Urdu (`"lang": "ar"`, `"fa"`, `"he"`, `"ur"`) gives a page that runs from right to left: the flow, the cards, the time axis, the 3D floors, the buttons, the arrow keys and the exports. Only places are mirrored, never a letter. The buttons, the badges and the headings made from a CALM file are in the language of the page. `"dir": "ltr"` or `"rtl"` overrides the direction.
 
 Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a second, three-dimensional diagram (layered and deployment diagrams), and the page opens in it. It is a stack: the flow goes down through floors such as Channels, Services and Data, boundaries are boxes on the floors, and each part is a solid of its kind (server racks, database drums, queue pipes, screens, people, robots). Name the floors with `floors` in the spec, or let the build make them. The **2D view** button, key `3` or `?view=2d` shows the flat diagram. Exports show the flat one; `gif.py --view 3d` records the 3D one.
 

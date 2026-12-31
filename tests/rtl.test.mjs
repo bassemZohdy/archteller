@@ -6,7 +6,7 @@ import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bakedData } from '../scripts/export.mjs';
 import { textWidth } from '../scripts/metrics.mjs';
-import { badgeWords } from '../scripts/words.mjs';
+import { badgeWords, pageWords } from '../scripts/words.mjs';
 import { MORE_LABELS } from '../scripts/more-badges.mjs';
 import { tempDir } from './helpers.mjs';
 import { buildSpec, launch, root, skip, url } from './helpers-browser.mjs';
@@ -34,18 +34,37 @@ test('Persian, Hebrew and Urdu turn too, with a region or without; every other l
   assert.doesNotMatch(own({ lang: 'ar', dir: 'ltr' }), /dir="rtl"/);
   assert.match(own({ dir: 'rtl' }), /<html lang="en" dir="rtl"/);
   assert.throws(() => own({ dir: 'right' }), /Invalid spec at \$\.dir: must be "rtl" or "ltr"/);
-  const fa = page(buildSpec({ ...example('01-monolith-to-services'), lang: 'fa' }));
-  assert.match(fa, /&#9654; Back</);
-  assert.match(fa, />Next &#9664;</);
+  assert.match(own({ dir: 'rtl' }), /&#9654; Back</); // no words for the language: the English ones, with the arrows turned
+  assert.match(page(buildSpec({ ...example('01-monolith-to-services'), lang: 'fa' })), /&#9654; قبلی</);
 });
 
-test('no Arabic badge is wider than the room the layout kept for the English one', { skip }, async () => {
-  const english = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE', ...MORE_LABELS }, words = badgeWords('ar');
-  assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort());
+test('TASK-245 the words are whole in every language: no Arabic word is left on a Hebrew page, and the headings of a CALM file are translated', () => {
+  const all = pageWords('ar');
+  for (const lang of ['fa', 'he', 'ur-PK']) { const own = pageWords(lang); assert.equal(own.length, all.length); assert.deepEqual(own.map((r) => r[0]), all.map((r) => r[0])); assert.ok(own.every((r) => !/[\u0001\u0002]/.test(r[1]))); }
+  assert.ok(pageWords('he').every((r) => !/[\u0600-\u06ff]/.test(r[1])));
+  const dir = tempDir('asb-rtl-words-');
+  cpSync(join(root, 'examples/51-calm-clinic'), dir, { recursive: true });
+  for (const lang of ['ar', 'fa', 'he', 'ur']) {
+    writeFileSync(join(dir, 'spec.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'spec.json'), 'utf8')), lang }));
+    execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), join(dir, 'out')]);
+    const titles = [], walk = (o) => { if (o && typeof o === 'object') { if (Array.isArray(o.info)) titles.push(...o.info.map((s) => s.title)); Object.values(o).forEach(walk); } };
+    walk(bakedData(page(join(dir, 'out'))));
+    assert.ok(titles.length > 5);
+    assert.deepEqual(titles.filter((x) => /[A-Za-z]/.test(x)), [], lang);
+  }
+});
+
+test('no badge of another language is wider than the room the layout kept for the English one', { skip }, async () => {
+  const english = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE', ...MORE_LABELS };
   const browser = await launch(); // measured as drawn: letters that join are narrower than the build's estimate
   try {
-    const p = await browser.newPage(), wide = await p.evaluate((ws) => { const c = document.createElement('canvas').getContext('2d'); c.font = '700 12px Arial,Helvetica,sans-serif'; return ws.map((w) => c.measureText(w).width); }, Object.values(words));
-    Object.keys(words).forEach((k, i) => assert.ok(wide[i] <= textWidth(english[k], 12) + 6, `${k}: ${wide[i]} in ${textWidth(english[k], 12) + 14}`));
+    const p = await browser.newPage();
+    for (const lang of ['ar', 'fa', 'he', 'ur']) {
+    const words = badgeWords(lang);
+    assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort());
+    const wide = await p.evaluate((ws) => { const c = document.createElement('canvas').getContext('2d'); c.font = '700 12px Arial,Helvetica,sans-serif'; return ws.map((w) => c.measureText(w).width); }, Object.values(words));
+    Object.keys(words).forEach((k, i) => assert.ok(wide[i] <= textWidth(english[k], 12) + 6, `${lang} ${k}: ${wide[i]} in ${textWidth(english[k], 12) + 14}`));
+    }
   } finally { await browser.close(); }
 });
 
@@ -74,11 +93,11 @@ const TEXT = new Set(['title', 'caption', 'label', 'about', 'text', 'watch', 'gr
 const arabic = (v, key) => (Array.isArray(v) ? v.map((x) => arabic(x, key === 'sub' || key === 'labels' ? 'title' : null))
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, arabic(x, k)])) : typeof v === 'string' && TEXT.has(key) ? 'نص' : v);
 
-test('an Arabic page has no English word of its own, and its keys, cards and panel are turned', { skip }, async () => {
+for (const lang of ['ar', 'fa', 'he', 'ur']) test(`a page in ${lang} has no English word of its own, and its keys, cards and panel are turned`, { skip }, async () => {
   const browser = await launch();
   try {
     for (const [name, features] of [['44-shop-stories', ['voice']], ['04-smart-city-agent', ['3d']], ['07-checkout-sequence', []], ['55-nightly-data', []]]) {
-      const src = example(name), spec = { ...arabic(src), nodes: src.nodes.map((n) => ({ ...arabic(n), group: n.group })), lang: 'ar', features };
+      const src = example(name), spec = { ...arabic(src), nodes: src.nodes.map((n) => ({ ...arabic(n), group: n.group })), lang, features };
       const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = [];
       p.on('pageerror', (e) => errors.push(e.message));
       await p.goto(url(buildSpec(spec), '?paused'));

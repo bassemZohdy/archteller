@@ -26,7 +26,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `groups` | no | group definitions (see below) |
 | `badgeRules` | no | `[{from: step, kinds: [...], badge: '…'}]` applies badges from a step onward |
 | `nodes` | yes, not with `calm` | cards |
-| `links` | yes, not with `calm` | connections between node ports |
+| `links` | yes, not with `calm` | connections between node ports; may be `[]` in an architecture diagram with one step in which nothing moves |
 | `steps` | yes, or `stories`; neither with `calm` when all its flows are to play | storyboard |
 | `stories` | no | several stories on one diagram, in place of `steps`; see "Several stories" below |
 | `checklist` | no | `[{label, step}]`; each item jumps to its step |

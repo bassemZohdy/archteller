@@ -22,7 +22,7 @@ export const readSpecText = (file) => {
   try { return readFileSync(file, 'utf8'); }
   catch (e) { throw new Error(`Cannot read ${file}: ${{ ENOENT: 'the file does not exist', EISDIR: 'it is a folder' }[e.code] ?? e.message}. Fix: pass the path of an existing spec file`); }
 };
-// page: what a page above this one passes on (TASK-223): { chain, overview, interfaces }.
+// page: what a page above this one passes on (TASK-223): { chain, interfaces }.
 export const parseSpec = (file, text = readSpecText(file), page = {}) => {
   let json;
   try { json = JSON.parse(stripBom(text)); }

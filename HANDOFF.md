@@ -4,10 +4,10 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## State (2026-12-31)
 
-- Released last: 0.1.15 (TASK-247): right-to-left pages with Arabic words, recordings of the 3D view and four other examples (TASK-241 to TASK-246). Merging its pull request stages `archteller` and `opencode-archteller` on npm; nobody can install them until the maintainer approves both (Releasing, step 6). Before it: 0.1.14, on 2026-12-30 (tag `v0.1.14`, commit `6e1d5e6`), with full coverage of CALM 1.4. On `main` and not released: longer wires and CALM pictures that pick their direction (TASK-249).
+- Released last: 0.1.15, on npm since 2026-12-31 (tag `v0.1.15`): right-to-left pages with Arabic words, recordings of the 3D view and four other examples (TASK-241 to TASK-246). On `main` and not released: longer wires and CALM pictures that pick their direction (TASK-249), still pages for CALM files without a flow (TASK-248), the page's words in Persian, Hebrew and Urdu (TASK-245).
 - 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`).
-- Next: the maintainer approves 0.1.15 on npmjs.com. The plugin (TASK-209) waits for 0.1.16, which needs a separate yes of the maintainer before anything of it is prepared.
-- The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-208, TASK-209).
+- Next: 0.1.16. The plugin (TASK-209) waits for 0.1.16, which needs a separate yes of the maintainer before anything of it is prepared.
+- The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-206, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ### Where the CALM code is
@@ -46,7 +46,7 @@ Checked on 2026-12-30 against the directory's [pre-submission checklist](https:/
 
 - **Nothing is fetched.** Packages from npm are for organizations with Verified status, and are held for a reviewer even then. So the plugin runs only what is installed (`npx --no-install archteller`), and its README tells people to install ArchTeller and names the optional tools (TASK-238). This is the checklist's own fix; it is no promise that the review accepts the plugin.
 - **README.** The plugin folder needs one of at least 40 words, or validation blocks: `skills/archteller/README.md`, copied to the listing folder.
-- **Release first.** The plugin on `main` describes the room for the wires and the direction the build picks (TASK-249), which 0.1.15 does not have: 0.1.16 has to be on npm first (`npm view archteller version`). The same holds for every later version that changes what the skill says.
+- **Release first.** The plugin on `main` describes the room for the wires and the direction the build picks (TASK-249) and still pages (TASK-248), which 0.1.15 does not have: 0.1.16 has to be on npm first (`npm view archteller version`). The same holds for every later version that changes what the skill says.
 - `claude plugin validate directory/claude/archteller` checks the files; the portal's Validate checks the rest.
 - A renamed or moved plugin is a new submission: the folder of a submission cannot be changed. Each folder of a repository is its own submission, so both can be listed for a while.
 
@@ -72,7 +72,9 @@ The open tasks are in [`TODO.md`](TODO.md). ArchTeller is submitted as a new plu
 - After a change of `assets/spec.schema.json` run `node scripts/decorator-schema.mjs`: the decorator form of a second file has its own schema, made from it.
 - CI's `calm` job runs FINOS's `calm validate` on every CALM file under `examples/` (`node tests/calm-validate.mjs <report-dir>`). An example with a decision needs its pattern beside it, since the tool (1.78.1) stops without one.
 - A step can start while the story is paused (reduced motion always does). Anything a step opens with must then show at once: `go()` drops the opening fades (`openers`) and puts the camera at its target. An explicit `t` in the URL still shows the exact frame, which `gif.py` and `verify.py` rely on.
-- `scripts/spacing.mjs` (TASK-249) is what `build.mjs` calls for its picture. It asks `picture.mjs` for the picture with the least room, then with more, and keeps the widest that costs nothing; a CALM spec that says it may turn (`turns`, `calm-spec.mjs`) is tried both ways. Every try starts from a copy, since the layout writes into the spec. ELK options need their full name (`layered.spacing…`): ELK ignores a wrong one without a word.
+- A page at rest (TASK-248): `atRest` in `scripts/values.mjs` says when nothing moves, `build.mjs` then bakes `DATA.still` and adds `scripts/still-page.js`, which hides the player. For a CALM file `overviewOf` in `scripts/calm-spec.mjs` makes the one step.
+- `scripts/words.mjs` has the Arabic words with the code around them; `scripts/languages.mjs` (TASK-245) has the Persian, Hebrew and Urdu ones, one row for each Arabic phrase. A new phrase needs a row there, or the build of a page in those languages fails. It also has the headings made from a CALM file, in all four.
+- `scripts/spacing.mjs` (TASK-249) is what `build.mjs` calls for its picture. It asks `picture.mjs` for the picture with the least room, then with more, and keeps the widest that costs nothing; a CALM spec that says it may turn (`turns`, `calm-spec.mjs`) is tried both ways. Every try starts from a copy, since the layout writes into the spec. `scripts/elk-run.mjs` remembers finished layouts, since the tries often repeat one. ELK options need their full name (`layered.spacing…`): ELK ignores a wrong one without a word.
 - `scripts/room.mjs` gives the boxes of boundaries their space. Along the flow it moves cards in the finished picture; across the flow it raises the `gap` of the cards and lays out again, only where two boxes really overlap, so a picture that was right stays the same to the byte. It also slides the title of a box past a wire that would run through it (`titleX` in the page data); where the box has no free spot, the title stays.
 - After a change of the layout or of a build check, build many random specs with the last release and with the new code: what built before must still build. In TASK-182 this found what 760 tests had not.
 - Stop only processes you started, by the id you got when you started them, never by name or pattern. On 2026-12-24 a test clean-up stopped a program of the maintainer that way.
@@ -107,7 +109,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 
 To repeat a step, use the same Run workflow: a version already on npm or staged is skipped, and the release gets its notes updated. It takes the workflow from `main` and the packages from the tag, so a fix of the workflow needs no new tag; npm's provenance then names the commit of `main`.
 
-One-time setup: the repository secret `NPM_TOKEN` holds a granular npm token with read and write access to both packages. It needs to be allowed to stage only, not to publish.
+One-time setup: the repository secret `NPM_TOKEN` holds a granular npm token with read and write access to both packages. It needs to be allowed to stage only, not to publish. It expires: a release run that npm refuses in the staging step means that it did or that it lost access. The maintainer then makes a new one and updates the secret. Trusted publishing would replace it; it is set up on the settings page of an existing package and must be used within 2 days.
 
 ## Gotchas
 
