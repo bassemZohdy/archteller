@@ -178,6 +178,7 @@ export function metadataOf(metadata, path, note) {
 export function shownList(spec, beside = [], more = []) {
   const found = new Map(), all = [spec, ...spec.nodes, ...spec.links, ...(spec.groups ?? []), ...(spec.stories ?? []), ...spec.steps];
   for (const x of all) for (const { title = 'More', items } of x.info ?? []) {
+    if (title === 'Parts' && x === spec) continue; // names and descriptions of a picture at rest (TASK-248)
     const list = found.get(title) ?? new Set();
     for (const it of items) list.add(it.text ?? it);
     found.set(title, list);

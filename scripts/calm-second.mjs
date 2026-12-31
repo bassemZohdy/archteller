@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
-import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok } from './calm-spec.mjs';
+import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, nothingToPlay, overviewOf, fail, ok } from './calm-spec.mjs';
 import { pathProblem, flowsBeside, flowNotes, openDetails } from './calm-files.mjs';
 import { decisionStory } from './calm-options.mjs';
 import { INTERFACES } from './calm-info.mjs';
@@ -344,7 +344,10 @@ function playOf(second, arch, notes) {
     ok(list.length > 0, '$.stories', 'lists no story', 'list the stories to play, in order, or leave stories out');
     stories = list.map((e, i) => (decisionById.has(e?.id) ? decisionFrom(e, i, decisionById.get(e.id), cards) : storyFrom(e, i, flowById, names, notes)));
   } else {
-    ok(flows.length + decisions.length > 0, '$.stories', 'the CALM file has no flow, so there is nothing to play', 'add a flow to the CALM file, or write steps or stories in this file, or list a flow file under flows');
+    if (nothingToPlay(arch)) { // the picture at rest (TASK-248)
+      ok(second.parts !== 'used', '$.parts', 'the CALM file has no flow and this file writes no steps, so no part is used', 'remove parts to draw every part, or write steps');
+      return overviewOf(arch);
+    }
     stories = [...flows.map((f) => flowStory(f, names)), ...decisions.map((d) => decisionStory(d, cards))];
   }
   if (stories.length === 1) {

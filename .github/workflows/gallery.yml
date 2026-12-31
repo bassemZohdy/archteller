@@ -1,0 +1,38 @@
+# The examples as a website on GitHub Pages (TASK-207). It runs only when the maintainer starts it (Actions, gallery, Run workflow).
+# Once before the first run: Settings, Pages, Source "GitHub Actions". The address archteller.bassem.dev is set on the same page and
+# needs a DNS record of the maintainer (HANDOFF.md).
+name: gallery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gallery
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Put the examples and their list in one folder
+        run: |
+          cp -r examples _site
+          node scripts/gallery.mjs _site _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

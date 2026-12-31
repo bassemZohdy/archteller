@@ -18,7 +18,7 @@ import { checkClosed } from './closed-check.mjs';
 import { checkApart, checkStories, expandStories, storyOfLink, storyWarnings, stepTotal, locate } from './stories.mjs';
 import { namedPath, calmWarnings } from './calm.mjs';
 import { textRoom } from './sections.mjs';
-import { CALM, isObj, TONES } from './values.mjs';
+import { atRest, CALM, isObj, TONES } from './values.mjs';
 
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -131,7 +131,7 @@ export function validate(authored, opts = {}) {
   });
   const unknown = unknownFields(authored); // read as the author wrote it, before prep and the checks below add generated fields
   T.prep?.(s); // defaults first: a type may derive its links
-  for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
+  for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && (TYPES[s.diagram]?.emptyLinks || atRest(s)))), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
   const flat = T.flat, seq = s.diagram === 'sequence';
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};

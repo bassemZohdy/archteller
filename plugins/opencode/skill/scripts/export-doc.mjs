@@ -165,6 +165,12 @@ function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
   const story = storyOf(data, a0), title = [data.title, story?.title].filter(Boolean).join(' – ');
   const out = [`# ${md(title)}`, '', `![${md(title)}](${files.still})`, ''];
   if (files.animated) out.push(`${data.rtl ? docWords(data.rtl).animated : 'Animated'}: [${files.animated}](${files.animated}) (${docWords(data.rtl).note}).`, '');
+  // A picture at rest (TASK-248) has no steps to list: its caption, then what the page says about the architecture.
+  if (data.still) {
+    out.push(md(data.steps[0].caption));
+    for (const s of data.info || []) out.push('', ...(s.title ? [`## ${md(s.title)}`, ''] : []), ...s.items.map((it) => `- ${md(it.text || it)}${it.badge ? ` (${md(it.badge)})` : ''}`));
+    return out.join('\n') + '\n';
+  }
   out.push(docWords(data.rtl).takes(a1 - a0), '');
   for (let i = a0; i < a1; i++) {
     const s = data.steps[i], flow = flowOf(data, i);

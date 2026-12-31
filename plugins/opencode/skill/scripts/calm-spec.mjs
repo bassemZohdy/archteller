@@ -57,8 +57,8 @@ const OTHER_FIX = {
 };
 
 // The file as a spec, or the error for a CALM document that is not an architecture.
-// at: { folder: where the file is, interfaces, overview: a file without a flow gets one step, for a detail page, chain: the pages above }.
-export function specFromCalm(json, file, { folder, chain = [], overview = false, interfaces } = {}) {
+// at: { folder: where the file is, interfaces, chain: the pages above }.
+export function specFromCalm(json, file, { folder, chain = [], interfaces } = {}) {
   const kind = calmKind(json);
   if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: ${OTHER_FIX[kind]?.(file) ?? 'pass the architecture file, the one with nodes and relationships'}`);
   if (folder === undefined) return specOf(readCalm(json, file));
@@ -66,11 +66,17 @@ export function specFromCalm(json, file, { folder, chain = [], overview = false,
   arch.notes.push(...found);
   arch.pages = openDetails(arch, full, chain, { interfaces });
   arch.beside = flowFiles.map((x) => x.file);
-  return overview && !arch.flows.length && !arch.decisions.length ? assemble(arch, { steps: [overviewStep(arch)] }) : specOf(arch);
+  return specOf(arch);
 }
 
-// The one step of a detailed architecture without a flow (TASK-223): the whole picture, with nothing dimmed.
-const overviewStep = (arch) => ({ title: 'All parts', caption: `The parts of ${arch.title} and how they connect.`, journeys: [] });
+// An architecture without a flow or a decision has nothing to play (TASK-248): its page is the whole picture at rest, in one step with nothing
+// dimmed, and the Details list its parts with their descriptions. overviewOf gives the fields of the layer for assemble.
+export const nothingToPlay = (arch) => !arch.flows.length && !arch.decisions.length;
+export function overviewOf(arch) {
+  const items = [...arch.boundaries, ...arch.cards].map((p) => [p.name, (p.description ?? p.about ?? '').replace(/\s+/g, ' ').trim()]).filter(([, said]) => said).map((p) => p.join(': '));
+  return { still: true, parts: 'all', stillInfo: items.length ? [{ title: 'Parts', items }] : [],
+    steps: [{ title: 'All parts', caption: `The parts of ${arch.title}${arch.wires.length ? ' and how they connect' : ''}.`, journeys: [] }] };
+}
 
 // The size of a card from its texts, measured as validate measures them: the widest single line (the title at 13 px, every other
 // line at 12 px, sections included) must fit the room of the card's look, at least 130 px in steps of 10 px. The height holds the
@@ -329,7 +335,7 @@ export function assemble(arch, layer = null) {
   const authoredSize = new Set((L.nodes ?? []).filter((e) => Object.hasOwn(e.rest, 'size')).map((e) => e.id));
   const kinds = laidMap(draft.kinds, L.kinds ?? {}), edgeKinds = laidMap(draft.edgeKinds, wireLooks(draft.wireTypes, L.edgeKinds ?? {}));
   const nodes = laid(draft.nodes, L.nodes ?? []), links = laid(draft.links, L.links ?? []), groups = laid(draft.groups, L.groups ?? []);
-  const body = L.steps !== undefined ? { steps: L.steps, ...infoOf({ info: L.flowInfo }) }
+  const body = L.steps !== undefined ? { steps: L.steps, stillInfo: L.stillInfo, ...infoOf({ info: L.flowInfo }) }
     : L.stories !== undefined ? { stories: L.stories }
       : flowBody(arch);
   const steps = body.steps ?? body.stories.flatMap((st) => st.steps);
@@ -360,14 +366,14 @@ export function assemble(arch, layer = null) {
   // The labels the reader made from descriptions and interfaces: the build may drop one that finds no room; one the author wrote stays.
   const written = new Set((L.links ?? []).filter((e) => Object.hasOwn(e.rest, 'label')).map((e) => e.id));
   const autoLabels = new Set(fit.links.filter((l) => l.label && !written.has(l.id)).map((l) => l.id));
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels, turns: L.presentation?.direction === undefined, pages: arch.pages ?? [], beside: arch.beside ?? [] }, enumerable: true });
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline && !L.still, timeline: L.timeline === true, autoLabels, turns: L.presentation?.direction === undefined, pages: arch.pages ?? [], beside: arch.beside ?? [] }, enumerable: true });
   return out;
 }
 
 // What the page says about the architecture as a whole; a flow played as plain steps has no story to say it under, so it is said here too.
 export function pageInfo(arch, body) {
   const flow = body?.info?.map((x) => ({ ...x, title: `${x.title} of the flow` })) ?? [];
-  return infoOf({ info: [...(arch.info ?? []), ...flow] });
+  return infoOf({ info: [...(body?.stillInfo ?? []), ...(arch.info ?? []), ...flow] });
 }
 
 // Without a second file: one flow gives the steps (each focused); two or more give a story each.
@@ -378,9 +384,9 @@ function flowBody(arch) {
   return { stories };
 }
 
-// The spec of the CALM file alone (TASK-186.2). Without a flow there is nothing to play; without a wire there is nothing to draw.
+// The spec of the CALM file alone (TASK-186.2). Without a flow it is a picture at rest; a flow without a wire has nothing to move along.
 export function specOf(arch) {
-  if (!arch.flows.length && !arch.decisions.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md), or list a flow file under flows in that second file`);
+  if (nothingToPlay(arch)) return assemble(arch, overviewOf(arch));
   if (!arch.wires.length) throw new Error(`Invalid CALM file ${arch.file} at $.relationships: no relationship connects parts, so there is no wire to draw. Fix: add a connects or interacts relationship between two parts`);
   return assemble(arch, null);
 }

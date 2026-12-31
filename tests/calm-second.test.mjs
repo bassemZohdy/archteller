@@ -328,12 +328,10 @@ test('TASK-186.3 plain steps replace all flows; with one flow they are its only 
   assert.equal(plain.nodes.length, 4, 'the parts of the CALM file are still drawn');
 });
 
-test('TASK-186.3 a file with no flow and no steps is refused, and the message names both ways out', () => {
+test('TASK-248 a file with no flow and no steps shows every part at rest, with a second file or without', () => {
   const alone = join(tmp(), 'arch.architecture.json');
   writeFileSync(alone, JSON.stringify(NOFLOW()));
-  refused(() => parseSpec(alone),
-    /^Invalid CALM file arch\.architecture\.json at \$\.flows: .*add a flow to the CALM file, or write steps in a second file that names this one in its calm field \(references\/calm\.md\)/);
-  refused(() => load(NOFLOW(), withCalm({})), /^Invalid spec at \$\.stories: .*add a flow to the CALM file, or write steps or stories in this file/);
+  for (const spec of [parseSpec(alone), load(NOFLOW(), withCalm({}))]) assert.deepEqual([spec.steps.length, spec.steps[0].journeys, spec.nodes.length], [1, [], 4]);
 });
 
 test('TASK-186.3 steps and stories together are refused as in any spec; a story of its own without a title is refused', () => {

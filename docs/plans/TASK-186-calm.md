@@ -44,7 +44,7 @@ What the files hold decides the rest of the design:
 
 The definitions we would read are the same in all five published versions, 1.0 to 1.4, with one slip: the 1.0 schema does not enforce the required fields of a transition. Our own check has to.
 
-A file without a flow has no story, and still pictures are out of scope. The build says so and names the two ways out: add a flow to the CALM file, or write steps in the second file.
+(Changed on 2026-12-31 by TASK-248: the page of such a file is a picture at rest.) A file without a flow has no story, and still pictures are out of scope. The build says so and names the two ways out: add a flow to the CALM file, or write steps in the second file.
 
 ## The second file
 

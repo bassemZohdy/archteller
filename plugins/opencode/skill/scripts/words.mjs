@@ -1,6 +1,8 @@
 // The words of the page itself (TASK-243): the buttons, the headings, the badges and what a screen reader hears, in the language of the
 // spec. An arrow stands between two marks (U+200F), so it runs right to left between Latin names as well. English is what the files
 // say; a language here gives [what the file says, what the page says], and false at the end marks words in a file that not every page has.
+import { BADGES, DOCS, FRAMES, LANGS, translated } from './languages.mjs';
+
 const AR = [
   ['&#9664; Back<', '&#9654; السابق<'], ['>Next &#9654;<', '>التالي &#9664;<'], ['>Pause</button>', '>إيقاف</button>'], ['>Loop: on</button>', '>تكرار: نعم</button>'],
   ['>Fit</button>', '>ملاءمة</button>'], ['type="button">Close</button>', 'type="button">إغلاق</button>'],
@@ -53,9 +55,10 @@ const EN = { step: (n) => `Step ${n}`, flow: 'Flow', then: ' → ', needed: ' (i
   inside: 'Inside', open: (name) => `Open the inside of ${name}`, more: (n) => ` and ${n} more` };
 const DOC_AR = { step: (n) => `الخطوة ${n}`, flow: 'المسار', then: ' \u200f←\u200f ', needed: ' (عند الحاجة)', animated: 'متحرك', parts: (n) => `عدد الأجزاء: ${n}`, takes: (n) => `عدد خطوات القصة: ${n}`, note: 'يعمل كصورة، ويظهر ثابتًا لمن يطلب حركة أقل',
   inside: 'الداخل', open: (name) => `افتح داخل ${name}`, more: (n) => ` و${n} غيرها` };
-const WORDS = { ar: [AR, BADGES_AR, FRAMES_AR, DOC_AR] };
+// Persian, Hebrew and Urdu (TASK-245) come from the Arabic table, phrase by phrase, when a page asks for them.
+const WORDS = { ar: [AR, BADGES_AR, FRAMES_AR, DOC_AR], ...Object.fromEntries(LANGS.map((l) => [l, [null, BADGES[l], FRAMES[l], DOCS[l]]])) };
 const of = (lang) => WORDS[String(lang ?? '').split('-')[0]] || [[], {}, {}, EN];
-export const pageWords = (lang) => of(lang)[0];
+export const pageWords = (lang) => of(lang)[0] ?? translated(AR, String(lang).split('-')[0]);
 export const badgeWords = (lang) => of(lang)[1];
 export const frameWords = (lang) => of(lang)[2];
 export const docWords = (lang) => of(lang)[3];

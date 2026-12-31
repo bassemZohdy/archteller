@@ -34,7 +34,7 @@ archteller build shop.architecture.json out/
 
 The build places the cards. Nothing else is needed.
 
-- **A file without a flow or a decision is refused.** It has nothing to play. Put its flow documents beside it (see "Flows kept in files of their own"), add a flow to the CALM file, or write steps in a second file.
+- **A file without a flow or a decision is a picture at rest.** The page shows every part and its wires and has no player. **Details** lists the parts with their descriptions, and a click on a part opens its own text. Parts that no wire connects are drawn too. To get something that plays, put flow documents beside the file (see "Flows kept in files of their own"), add a flow to it, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. With several flows the page draws the wires of the chosen one; **None (all wires)** in the menu shows every part and wire at once, also the wires no flow uses.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
 - **Give each connection a type** in its metadata, and the wires differ by type (see below).
@@ -85,7 +85,7 @@ A relationship of type `options` is a decision. It plays as a story after the fl
 When a node has `details.detailed-architecture` with the path of another CALM architecture (from the folder of the file that names it), the build makes a page of it at `details/<id>/index.html` beside the main page, and the panel of the card links to it. That page links back.
 
 - **Share the folder, not only `index.html`**, or the link has no page behind it.
-- An architecture without a flow is refused as an input, but not here: it shows all its parts in one step. The `interfaces` setting of the second file holds for these pages too. Up to four pages go below each other.
+- One without a flow is a picture at rest here as well. The `interfaces` setting of the second file holds for these pages too. Up to four pages go below each other.
 - A web address is not opened. That, a missing file or a broken one is a warning; the picture is built without the link.
 - `details.required-pattern` is named in the panel, as text.
 

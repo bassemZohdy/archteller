@@ -14,8 +14,8 @@ const LEVELS = [{ layers: 72, wires: 32 }, { layers: 60, wires: 32 }, { layers: 
 const LEAST = { layers: 34, wires: 10 }; // what layout.mjs takes when nobody asks for more
 const SCROLLED = 48;    // a picture that scrolls anyway takes no more than this between its layers
 const CLEAR = 10;       // pixels of line that must show behind an arrowhead
-const MOST = 8;         // layouts one try may spend on crossings
-const TANGLED = 2;      // after so many levels whose wires still cross then, the others of that direction are not tried
+const MOST = 4;         // layouts one try may spend on crossings
+const TANGLED = 1;      // after so many levels whose wires still cross then, the others of that direction are not tried
 const SMALLEST = 0.6;   // build.mjs refuses a picture that would open smaller than this
 
 const len = ([a, b], [c, d]) => Math.hypot(c - a, d - b);
