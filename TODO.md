@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 246.
+Ids continue from the changelog. The next free id is 247.
 
 ## Open
 
@@ -11,8 +11,8 @@ Ids continue from the changelog. The next free id is 246.
 - [ ] **TASK-206** (chore, maintainer): Deprecate `arch-storyboard` and `opencode-arch-storyboard` on npm with a message that names the new packages; do not unpublish them, because the live plugin runs the old one. The maintainer said yes on 2026-12-30. It needs their npm login: the token of the repository may only stage. Check: `npm view arch-storyboard deprecated` shows the message, and the package still works.
 - [ ] **TASK-207** (feat, optional): Put the examples gallery at `archteller.bassem.dev`. Check: the page and three examples open there.
 - [ ] **TASK-208** (chore): Update links to the old name in the maintainer's other repositories. Check: a search of clones of those repositories finds none.
-- [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. 0.1.14, which the plugin describes, is on npm since 2026-12-30, so it can go when the maintainer says yes. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
-- [ ] **TASK-245** (feat, optional): The page's own words in Persian, Hebrew and Urdu (now English there), or a field in the spec that gives them for any language. Check: a page in Persian shows no English button.
+- [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. The plugin on `main` describes right-to-left pages, which 0.1.14 does not have, so 0.1.15 has to be on npm first; then it can go when the maintainer says yes. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
+- [ ] **TASK-245** (feat, optional): The page's own words in Persian, Hebrew and Urdu (now English there), and the headings that are made from a CALM file (Facts, Controls, Interfaces) in Arabic as well; or a field in the spec that gives them for any language. Check: a page in Persian shows no English button.
 
 ## Not planned
 

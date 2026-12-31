@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **TASK-242** — Pages in Arabic, Persian, Hebrew and Urdu run from right to left as a whole: the diagram in every type, the 3D view, the buttons, the seek bar, the panel, the arrow keys and swipes, and the SVG, PNG and document exports. Only places are mirrored; letters and arrowheads never are. `"dir"` in the spec overrides the direction. Pages in other languages have not changed.
 - **TASK-243** — The page's own words, the badges and the texts for screen readers are Arabic on an Arabic page.
+- **TASK-246** — A page made from a CALM file can be right to left too: `lang` or `dir` in the second file also reaches the pages inside its parts, and step titles made from two names read right to left. English sentences, dates and labels on a right-to-left page keep their own order. CI checks right-to-left pages in Firefox and WebKit.
 - **TASK-244** — Four examples: `57-arabic-checkout`, a sequence in Arabic; `54-lost-region`, a deployment told as stories; `55-nightly-data`, a data pipeline with a bad file and a load that stops; `56-incident-review`, an outage as a timeline.
 
 ### Changed

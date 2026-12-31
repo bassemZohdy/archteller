@@ -9,6 +9,7 @@ The test inputs are the worked examples in `../examples/`; this folder holds onl
 - `calm-validate.mjs` — not a test file: runs FINOS's `calm validate` on every CALM file of the examples, and on a broken copy that must fail. It fetches the tool through npx: `node tests/calm-validate.mjs <report-dir>`.
 - `helpers.mjs`, `helpers-*.mjs`, `page_browser.py` — shared by the tests: the repository's folder, temporary folders that are removed at the end, starting a browser, running Python, writing a CALM timeline.
 - `fixtures/swimlane-triage.json` — a swimlane with four lanes, for the message about a label that touches a card.
+- `fixtures/oauth-login.json`, `fixtures/ticketing-model.json` — two former examples that tests still build: a sequence and an entity diagram.
 - `change-test.py` — spec-only change to `04-smart-city-agent` (sixth service/proxy, seventh step), rebuilt and verified.
 - `change-test-output/` — what `change-test.py` wrote: the changed spec, its page and the verifier result. Generated; never edit by hand. `step-7.png` is a screenshot of its new step, taken separately.
 
@@ -31,7 +32,7 @@ export CHROME_PATH=/path/to/chrome    # optional: else an installed Chrome or Ch
 npm test
 ```
 
-A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies two examples, one of them from a CALM file, and the large fixture in Chrome. A third job verifies four examples, the large fixture and the 3D view in Firefox (Linux) and in WebKit (macOS), and a fourth runs `calm-validate.mjs`.
+A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies two examples, one of them from a CALM file, and the large fixture in Chrome. A third job verifies five examples (one in Arabic), the large fixture, the 3D view and right-to-left text in Firefox (Linux) and in WebKit (macOS), and a fourth runs `calm-validate.mjs`.
 
 To rebuild and re-verify an example (run verifications one after another on macOS, where concurrent Chrome instances contend; four at once are fine on Linux):
 ```bash

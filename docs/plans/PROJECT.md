@@ -14,6 +14,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Decisions
 
+- Decision taken 2026-12-30 (TASK-242, TASK-243): a page in Arabic, Persian, Hebrew or Urdu runs from right to left. The finished picture is mirrored as numbers and the texts are drawn after that, so the layout, its checks and every left-to-right page stay as they are. The words of the page are Arabic for Arabic only, until someone needs another language (TASK-245).
 - Decision taken 2026-12-30 (TASK-238): the Claude plugin runs the ArchTeller that the user installed and never fetches a package. It costs people one install, and it is what the plugin directory asks of a plugin without Verified status.
 - Decision taken 2026-12-30 (TASK-216, ADR 0001): ArchTeller aims to cover all of CALM 1.4; every feature is drawn, shown as text or named in a warning. What CALM has no field for goes in CALM's `metadata` when it is about the architecture, one documented key at a time, and in the second file when it is about the telling. This widens the decisions of 2026-12-25 and 2026-12-29, which read only `wire-type`. What FINOS ships is reused before anything is built: its command line for checks and patterns, its `calm` skill for writing CALM files, its schema for tests; no more of FINOS is copied than ADR 0002 allows. The spec stays the step between a CALM file and the page. Interfaces show behind one flag, port and protocol by default; ADRs show as links; patterns only validate; five metadata keys are read beside `wire-type` (ADR 0001); FINOS's C4 mapping and icons are copied with their license (ADR 0002); a CALM decorator is an optional form of the second file. The rule is `docs/adr/0001-calm-extras-metadata-or-second-file.md`, the plan `docs/plans/TASK-216-calm-coverage.md`.
 - Decision taken 2026-12-29 (TASK-215): an example stays only when it shows something no other does. Twelve that repeated others were removed and five were added for cases without one. The numbers are not reused, so links to the others keep working. Seldom used fields (`titleTop`, `gapNode`, `parts`) are covered by tests, not by an example.
@@ -31,6 +32,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Revisions
 
+- 2026-12-31 · Right-to-left pages, recordings of the 3D view and four other examples on `main`, not released (TASK-241 to TASK-244), then checked and documented (TASK-246); the scope change is the decision of 2026-12-30 above.
 - 2026-12-30 · Version 0.1.14 prepared (TASK-240): full coverage of CALM 1.4, `export --spec`, a Claude plugin that installs nothing; the decisions of 2026-12-30 above.
 - 2026-12-30 · Five rounds of clean-up and five of documentation before 0.1.14 (TASK-239); no scope change.
 - 2026-12-30 · Full coverage of CALM 1.4 on `main`, not released (TASK-216 to TASK-235), then a clean-up of the repository and its documents (TASK-236); the scope change is the decision of 2026-12-30 above.
