@@ -24,22 +24,22 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.05737
+    "resume_diff": 0.05168
   },
   "durations": [
     5.0,
     5.0,
-    12.916,
+    12.569,
     6.34
   ],
   "loop": {
-    "sum_1x_s": 29.3,
-    "measured_8x_to_1x_s": 31.1,
+    "sum_1x_s": 28.9,
+    "measured_8x_to_1x_s": 29.5,
     "in_45_90": false,
     "per_step_s": [
       5.0,
       5.0,
-      12.9,
+      12.6,
       6.3
     ]
   },
@@ -50,8 +50,8 @@
       {
         "group": "shop",
         "closed_box": true,
-        "expanded_px": 394,
-        "folded_px": 394,
+        "expanded_px": 292,
+        "folded_px": 292,
         "expanded": true,
         "folded": true,
         "cards_hidden": 8,
@@ -98,7 +98,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.08,
+    "baked_scale": 1.03,
     "readable_natural": {
       "chars": 909,
       "small": 0,
@@ -118,7 +118,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 246.5,
+      "mean_grey": 246.4,
       "controls": {
         "back": 215.4,
         "pp": 221.0,
@@ -133,7 +133,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 24.1,
+      "mean_grey": 23.7,
       "controls": {
         "back": 62.0,
         "pp": 57.3,
@@ -154,10 +154,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "40c2ad42006c",
+    "original": "479612ca656e",
     "rebuilds": [
-      "40c2ad42006c",
-      "40c2ad42006c"
+      "479612ca656e",
+      "479612ca656e"
     ],
     "identical": true
   },
@@ -167,6 +167,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 6,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 32,
+    "layerGap": 40,
+    "direction": "RIGHT"
   }
 }

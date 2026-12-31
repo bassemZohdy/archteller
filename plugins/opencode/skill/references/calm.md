@@ -57,6 +57,7 @@ A click on a card opens its panel, with what the CALM file says about the part a
 | `adrs` of the architecture | Details, section Decision records. An `http` or `https` address is a link that opens in a new tab; anything else is text |
 
 - The build opens no address, and neither does the page on its own. `config`, `config-url` and `definition-url` stay in the CALM file, with a warning where they are left out.
+- The picture runs from top to bottom, or from left to right when that gives clearer wires on one screen. `direction` in a second file fixes it.
 - A label that finds no room is left off its wire, with a warning, and its text stays in the panels. For more labels write short ones in a second file.
 
 **Interfaces hide the host.** `interfaces` in a second file decides how much of them a page shows:

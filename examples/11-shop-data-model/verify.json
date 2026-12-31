@@ -1,5 +1,5 @@
 {
-  "label": "11-shop-data-model",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 81.4,
@@ -24,21 +24,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02118
+    "resume_diff": 0.02119
   },
   "durations": [
-    18.857,
-    13.127,
-    14.527
+    19.057,
+    13.26,
+    14.66
   ],
   "loop": {
-    "sum_1x_s": 46.5,
-    "measured_8x_to_1x_s": 47.0,
+    "sum_1x_s": 47.0,
+    "measured_8x_to_1x_s": 47.9,
     "in_45_90": true,
     "per_step_s": [
-      18.9,
-      13.1,
-      14.5
+      19.1,
+      13.3,
+      14.7
     ]
   },
   "boundaries": {
@@ -85,7 +85,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.88,
+    "baked_scale": 1.87,
     "readable_natural": {
       "chars": 749,
       "small": 0,
@@ -120,7 +120,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 27.5,
+      "mean_grey": 27.4,
       "controls": {
         "back": 62.0,
         "pp": 57.3,
@@ -141,10 +141,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "0e2c570bf9c6",
+    "original": "9e05723cff53",
     "rebuilds": [
-      "0e2c570bf9c6",
-      "0e2c570bf9c6"
+      "9e05723cff53",
+      "9e05723cff53"
     ],
     "identical": true
   },
@@ -154,6 +154,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 2,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 32,
+    "layerGap": 72,
+    "direction": "RIGHT"
   }
 }

@@ -14,7 +14,7 @@
       "steps": 3,
       "durations": [
         4.83,
-        6.755,
+        6.934,
         5.99
       ],
       "controls_playing": {
@@ -35,15 +35,15 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00694
+        "resume_diff": 0.00642
       },
       "loop": {
-        "sum_1x_s": 17.6,
-        "measured_8x_to_1x_s": 18.1,
+        "sum_1x_s": 17.8,
+        "measured_8x_to_1x_s": 19.6,
         "in_45_90": false,
         "per_step_s": [
           4.8,
-          6.8,
+          6.9,
           6.0
         ]
       },
@@ -62,9 +62,9 @@
       "first": 4,
       "steps": 3,
       "durations": [
-        7.335,
+        7.409,
         5.23,
-        10.459
+        10.827
       ],
       "controls_playing": {
         "next": true,
@@ -84,16 +84,16 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00331
+        "resume_diff": 0.00433
       },
       "loop": {
-        "sum_1x_s": 23.0,
-        "measured_8x_to_1x_s": 24.6,
+        "sum_1x_s": 23.5,
+        "measured_8x_to_1x_s": 24.5,
         "in_45_90": false,
         "per_step_s": [
-          7.3,
+          7.4,
           5.2,
-          10.5
+          10.8
         ]
       },
       "visible": {
@@ -112,7 +112,7 @@
       "steps": 2,
       "durations": [
         6.26,
-        8.315
+        8.494
       ],
       "controls_playing": {
         "next": true,
@@ -131,15 +131,15 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00508
+        "resume_diff": 0.00594
       },
       "loop": {
-        "sum_1x_s": 14.6,
-        "measured_8x_to_1x_s": 15.1,
+        "sum_1x_s": 14.8,
+        "measured_8x_to_1x_s": 16.3,
         "in_45_90": false,
         "per_step_s": [
           6.3,
-          8.3
+          8.5
         ]
       },
       "visible": {
@@ -192,7 +192,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.11,
+    "baked_scale": 1.0,
     "readable_natural": {
       "chars": 919,
       "small": 0,
@@ -212,7 +212,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.1,
+      "mean_grey": 243.3,
       "controls": {
         "story": 223.6,
         "back": 213.2,
@@ -228,7 +228,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.2,
+      "mean_grey": 20.8,
       "controls": {
         "story": 54.7,
         "back": 64.0,
@@ -250,10 +250,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "c62b98619fdf",
+    "original": "cac69496e61b",
     "rebuilds": [
-      "c62b98619fdf",
-      "c62b98619fdf"
+      "cac69496e61b",
+      "cac69496e61b"
     ],
     "identical": true
   },
@@ -263,6 +263,9 @@
     "crossings": 0,
     "againstFlow": 1,
     "bends": 6,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 24,
+    "layerGap": 40,
+    "direction": "DOWN"
   }
 }

@@ -24,29 +24,29 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01135
+    "resume_diff": 0.01282
   },
   "durations": [
     5.0,
-    8.014,
+    8.342,
     5.0,
     5.0,
-    8.015,
+    8.342,
     5.0,
-    6.124
+    6.306
   ],
   "loop": {
-    "sum_1x_s": 42.2,
-    "measured_8x_to_1x_s": 43.1,
+    "sum_1x_s": 43.0,
+    "measured_8x_to_1x_s": 44.3,
     "in_45_90": false,
     "per_step_s": [
       5.0,
-      8.0,
+      8.3,
       5.0,
       5.0,
-      8.0,
+      8.3,
       5.0,
-      6.1
+      6.3
     ]
   },
   "boundaries": {
@@ -93,7 +93,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.1,
+    "baked_scale": 1.0,
     "readable_natural": {
       "chars": 746,
       "small": 0,
@@ -113,7 +113,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.9,
+      "mean_grey": 244.0,
       "controls": {
         "back": 215.4,
         "pp": 221.0,
@@ -128,7 +128,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 19.7,
+      "mean_grey": 19.5,
       "controls": {
         "back": 62.0,
         "pp": 57.3,
@@ -149,10 +149,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "d66853bfd6b7",
+    "original": "c0ed3ca126b2",
     "rebuilds": [
-      "d66853bfd6b7",
-      "d66853bfd6b7"
+      "c0ed3ca126b2",
+      "c0ed3ca126b2"
     ],
     "identical": true
   },
@@ -162,6 +162,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 12,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 32,
+    "layerGap": 40,
+    "direction": "RIGHT"
   }
 }

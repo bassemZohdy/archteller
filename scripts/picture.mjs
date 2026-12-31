@@ -21,11 +21,12 @@ export const said = (x) => ({ ...(x.about ? { about: x.about } : {}), ...(x.info
 // The stories that use a link or card (TASK-182.2), for a spec that has stories.
 export const storiesOf = (use, map, id) => (use ? { in: use[map][id] || [] } : {});
 
-// most: the layouts the search for a picture without crossings may spend; when links still cross then, there is no picture (null).
-export async function pictureOf(spec, { most } = {}) {
+// most: the layouts the search for a picture without crossings may spend; when more than `crossings` links still cross then, there is no
+// picture (null). room: the space for the wires (spacing.mjs).
+export async function pictureOf(spec, { most, crossings = 0, room } = {}) {
   const type = typeOf(spec), warnings = [];
-  const geo = await layout(spec, { most });
-  if (most && total(geo, spec)) return null;
+  const geo = await layout(spec, { most, room });
+  if (most && total(geo, spec) > crossings) return null;
   const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
   const badgesFor = (n) => badgesOf(spec, n);
   const badgesOn = (n) => badgesFor(n).size > 0;
@@ -57,7 +58,7 @@ export async function pictureOf(spec, { most } = {}) {
   const layerOf = new Map(spec.nodes.map((n) => [n.id, n.layer]));
   const roomCtx = { flow: flowAxis(spec.direction || 'RIGHT'), boxes: boxSpanning, members: (g) => members[g], layer: (id) => layerOf.get(id),
     related: (a, b) => chainOf(spec.groups, a).includes(b) || chainOf(spec.groups, b).includes(a) };
-  if (!ownGeometry(spec)) await makeRoomAcross(geo, roomCtx, spec.nodes, () => layout(spec));
+  if (!ownGeometry(spec)) await makeRoomAcross(geo, roomCtx, spec.nodes, () => layout(spec, { room }));
   const overlap = ownGeometry(spec) ? null : makeRoom(geo, roomCtx);
   if (overlap) warnings.push({ path: '$.groups', problem: `boundaries ${overlap[0]} and ${overlap[1]} overlap`, fix: 'put one of them in another layer, or nest one inside the other' });
   const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
@@ -90,14 +91,21 @@ export async function pictureOf(spec, { most } = {}) {
   const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
     rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
     rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
-  return { geo, edges, use, chipW, badgeW, view, members, warnings };
+  return { geo, edges, use, chipW, badgeW, view, members, warnings, crossings: ownGeometry(spec) ? 0 : total(geo, spec) };
 }
 
 // The scale of the picture on a 1280x720 screen; below 1 it opens at natural size and scrolls (build.mjs has the same stage).
 const stageOf = (spec) => (spec.stories ? 676 - storyFooterHeight(spec) : 588);
-const fitOf = ({ spec, view }) => Math.min(1272 / view[2], stageOf(spec) / view[3]);
+export const fitOf = ({ spec, view }) => Math.min(1272 / view[2], stageOf(spec) / view[3]);
 const UNTANGLE = 8; // layouts one try may spend on crossings that its labels brought
 const LABEL_TRIES = 60; // layouts tried; the labels after that stay in the panels
+
+// The layout writes into the spec (ports, the order of the cards), so each try starts from a copy; the mark is a symbol, copied by hand.
+export function copyOf(spec) {
+  const copy = structuredClone({ ...spec, [CALM]: undefined });
+  if (spec[CALM]) Object.defineProperty(copy, CALM, { value: spec[CALM], enumerable: true });
+  return copy;
+}
 
 // Returns the picture and the spec it was made from. When all the labels the reader made find room, all are drawn. Otherwise they come one
 // by one, in the order of the links, and each stays that the checks accept and that keeps a picture that fits the screen on it. A picture
@@ -105,11 +113,9 @@ const LABEL_TRIES = 60; // layouts tried; the labels after that stay in the pane
 export async function pictureWithLabels(spec) {
   const auto = spec[CALM]?.autoLabels;
   if (!auto?.size) return { spec, ...await pictureOf(spec) };
-  // The layout writes into the spec (ports, the order of the cards), so each try starts from a copy; the mark is a symbol, copied by hand.
   const drawn = async (labels, how) => {
-    const copy = structuredClone({ ...spec, [CALM]: undefined });
+    const copy = copyOf(spec);
     copy.links.forEach((l) => { if (auto.has(l.id) && !labels.has(l.id)) delete l.label; });
-    Object.defineProperty(copy, CALM, { value: spec[CALM], enumerable: true });
     const p = await pictureOf(copy, how);
     return p && { spec: copy, ...p };
   };
@@ -123,7 +129,7 @@ export async function pictureWithLabels(spec) {
   };
   if (!await attempt(new Set(auto))) for (const id of [...auto].slice(0, LABEL_TRIES)) await attempt(new Set([...kept, id]));
   const out = [...auto].filter((id) => !kept.has(id));
-  if (out.length) made.warnings.push({ path: '$.links', problem: `${out.length} of ${auto.size} descriptions found no room as a label on their wire and are in the panels only: ${out.map((id) => `"${id}"`).join(', ')}`,
+  if (out.length) made.warnings.push(made.left = { path: '$.links', problem: `${out.length} of ${auto.size} descriptions found no room as a label on their wire and are in the panels only: ${out.map((id) => `"${id}"`).join(', ')}`,
     fix: 'none needed; write a shorter "label" under links in a second file to try again, or "label": "" to leave it out' });
   return made;
 }

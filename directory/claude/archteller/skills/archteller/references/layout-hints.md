@@ -1,6 +1,6 @@
 # Layout hints and ELK behaviour
 
-The build translates the spec to one ELK layered graph, calls ELK **once**, and flattens the result. No hand-typed positions or routes exist anywhere in the spec or the runtime.
+The build translates the spec to an ELK layered graph, lays it out with more and less room for the wires, and flattens the clearest result (see **Room for the wires**). No hand-typed positions or routes exist anywhere in the spec or the runtime.
 
 ## Hints that work
 
@@ -17,7 +17,18 @@ The build translates the spec to one ELK layered graph, calls ELK **once**, and 
 | `group` | ELK compound for a single-layer group; `spanLayers` group is computed from member cards in the build |
 | `size: [w,h]` | node dimensions; also the text-fit check's budget |
 
-Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNodeBetweenLayers=16`, node spacing 26, layer spacing 34, padding 10, `json.shapeCoords=ROOT`, `json.edgeCoords=ROOT`. Compound groups use padding `[top=26,left=10,bottom=padBottom,right=10]` (default 28) and node spacing `gapNode` (default 42), so status chips and badges clear the next row and the group title sits below the last card. Stage height budget is 588 px at 1280×720.
+Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, node spacing 26, layer spacing 34 to 72 and `layered.spacing.edgeNodeBetweenLayers` 10 to 32 (the build picks both), padding 10, `json.shapeCoords=ROOT`, `json.edgeCoords=ROOT`. Compound groups use padding `[top=26,left=10,bottom=padBottom,right=10]` (default 28) and node spacing `gapNode` (default 42), so status chips and badges clear the next row and the group title sits below the last card. Stage height budget is 588 px at 1280×720.
+
+## Room for the wires
+
+`spacing.mjs` does this on every build, with the skill or without it:
+
+1. It draws the picture with the least room (34 px between layers; 56 to 70 in deployment, class and entity diagrams), then tries 72, 60, 48 and 40 px, with up to 32 px of straight run at an arrowhead. It keeps the widest that still opens on one screen and costs no label, crossing, wire against the flow, wire through a box or new warning. A picture that scrolls anyway takes at most 48.
+2. A wire is **clear** when at least 10 px of line show behind its arrowhead. A thick wire has a longer arrowhead, so it needs a longer run.
+3. A picture from a CALM file whose second file names no `direction` is tried both ways, and turns only when that is clearer: one screen first, then fewer unclear wires, then fewer crossings, and never with fewer labels.
+4. Scrolling is the last resort: only when no picture on one screen has clear wires, the page takes the least room that clears them all, and scrolls.
+
+What you write stays: `direction`, and `gapLayer` of a boundary. `build --json` gives `layerGap` (the room it took), `direction` and `shortestWire` (px). To get more room in a full picture, shorten labels, take parts out, or turn it with `direction`.
 
 ## Lessons paid for (do not re-discover)
 

@@ -5,7 +5,7 @@ description: Build a self-contained animated diagram as one offline HTML file th
 
 # ArchTeller
 
-One HTML file, no network, no runtime libraries. ELK runs once at build time; a vanilla Web Animations player reads the baked geometry and the spec data.
+One HTML file, no network, no runtime libraries. ELK runs at build time only; a vanilla Web Animations player reads the baked geometry and the spec data.
 
 ## When to use / not use
 - Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts; a process or activity flow, a state machine, a call sequence or a project timeline told in steps.
@@ -15,7 +15,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
 2. **Write** `spec.json` (start one with `archteller init <template> spec.json`; `types` lists the templates for each diagram type) (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
 3. **Validate** (also `fmt` to tidy a spec, `diff old.json new.json --full --json` to compare story content and order as well as the diagram, `types` to list the diagram types): `node scripts/validate.mjs spec.json` — names the failing JSON path and the fix. `--json` prints one verdict (`ok` plus each problem's `path`, `problem` and `fix`) for a program to read; `--strict` makes warnings fail; `--root DIR` checks each `source` path.
-4. **Build**: `node scripts/build.mjs spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`. `--json` prints the verdict with the layout counts (`crossings`, `againstFlow`, `bends`, `groupPass`).
+4. **Build**: `node scripts/build.mjs spec.json out/` — validates, lays out with ELK, gives the wires the widest room that costs nothing, checks geometry and text, writes `out/index.html`. `--json` prints the verdict with the layout counts (`crossings`, `againstFlow`, `bends`, `groupPass`, `shortestWire`).
 5. **Verify**: `python3 scripts/verify.py spec.json out/ --shots shots/` — headless Chrome at 1280 px (`--browser firefox|webkit` for another engine); writes `verify.json` and exits 1 when a hard gate fails, naming the gates under `failed`; see `references/quality-gates.md`.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
