@@ -15,6 +15,7 @@ const LEAST = { layers: 34, wires: 10 }; // what layout.mjs takes when nobody as
 const SCROLLED = 48;    // a picture that scrolls anyway takes no more than this between its layers
 const CLEAR = 10;       // pixels of line that must show behind an arrowhead
 const MOST = 8;         // layouts one try may spend on crossings
+const TANGLED = 2;      // after so many levels whose wires still cross then, the others of that direction are not tried
 const SMALLEST = 0.6;   // build.mjs refuses a picture that would open smaller than this
 
 const len = ([a, b], [c, d]) => Math.hypot(c - a, d - b);
@@ -43,15 +44,19 @@ const costsNothing = (p, was) => p.labels >= was.labels && p.crossings <= was.cr
 const fits = (p) => p.fit >= 1;
 
 // One way to draw the spec: its narrow picture `was`, and what more room makes of it. A level is drawn once, however often it is asked for.
-async function wayOf(spec) {
-  const was = judged(await pictureWithLabels(copyOf(spec)), LEAST), made = new Map();
+// drawn: that narrow picture.
+async function wayOf(drawn) {
+  const was = judged(drawn, LEAST), made = new Map();
+  let tangled = 0;
   // The picture of one level, or null when it costs something. It starts from the spec as it was drawn: its labels are those that found
   // room, its ports and order are sorted out.
   const at = async (level) => {
     if (made.has(level)) return made.get(level);
+    if (tangled >= TANGLED) return null;
     let out = null;
     try {
       const copy = copyOf(was.spec), p = await pictureOf(copy, { most: MOST, crossings: was.crossings, room: level });
+      if (!p) tangled++;
       const j = p && judged({ ...p, spec: copy, left: was.left, warnings: was.left ? [...p.warnings, was.left] : p.warnings }, level);
       if (j && costsNothing(j, was)) out = j;
     } catch (e) { if (!expected(e)) throw e; } // the checks refuse it: this room is not for this picture
@@ -78,10 +83,13 @@ function clearer(a, b) {
 
 export async function clearPicture(spec) {
   if (ownGeometry(spec)) return pictureWithLabels(spec);
-  const ways = [await wayOf(spec)];
+  const ways = [await wayOf(await pictureWithLabels(copyOf(spec)))];
   const first = ways[0].best;
   if (spec[CALM]?.turns && (!fits(first) || first.tight || first.crossings)) try {
-    const turned = await wayOf(Object.assign(copyOf(spec), { direction: spec.direction === 'DOWN' ? 'RIGHT' : 'DOWN' }));
+    // The other way has to hold the same labels, so they are not searched for again.
+    const other = Object.assign(copyOf(spec), { direction: spec.direction === 'DOWN' ? 'RIGHT' : 'DOWN' }), kept = new Set(first.edges.filter((e) => e.label).map((e) => e.id));
+    other.links.forEach((l) => { if (!kept.has(l.id)) delete l.label; });
+    const p = await pictureOf(other), turned = await wayOf({ ...p, spec: other, left: first.left, warnings: first.left ? [...p.warnings, first.left] : p.warnings });
     ways[clearer(turned.best, first) ? 'unshift' : 'push'](turned);
   } catch (e) { if (!expected(e)) throw e; }
   const { best } = ways[0];
