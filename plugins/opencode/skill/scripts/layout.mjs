@@ -208,7 +208,7 @@ function tangles(geo, spec) {
 
 async function elkLayout(spec, room) {
   // elkjs is loaded here, not at the top: validate and types import this module but never lay out, and the engine is big.
-  const { default: ELK } = await import('elkjs/lib/elk.bundled.js');
+  const { runElk } = await import('./elk-run.mjs');
   const mkNode = (n) => {
     const ports = n.ports.map((p) => {
       const [side, name] = p.split(':');
@@ -230,7 +230,7 @@ async function elkLayout(spec, room) {
   const roots = [], top = [];
   for (const g of spec.groups || []) if (!g.spanLayers) (compounds[g.parent] ? compounds[g.parent].children : top).push(compounds[g.id]); // nested groups sit inside their parent
   for (const n of ordered(spec.nodes)) (compounds[n.group] ? compounds[n.group].children : roots).push(mkNode(n));
-  const res = await new ELK().layout({ id: 'root',
+  const res = await runElk({ id: 'root',
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
       o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', typeOf(spec).nested ? 'false' : 'true'),
       ...(bundled(spec) ? [o('layered.mergeEdges', 'true')] : []),

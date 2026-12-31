@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **TASK-249** — Two spacing settings had a name ELK does not know, so it ignored them.
+- **TASK-249** — A build lays the same picture out once, not each time its searches come back to it.
 
 ## [0.1.15] - 2026-12-31
 
