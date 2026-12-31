@@ -1,6 +1,6 @@
 # TASK-216: full coverage of CALM 1.4
 
-Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; built the same day (TASK-216 to TASK-235, see `[Unreleased]` in the changelog). The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks were taken one at a time; what each one brought is in the changelog.
+Plan, written 2026-12-30 and revised the same day to reuse what FINOS ships; built the same day (TASK-216 to TASK-235, released in 0.1.14, see the changelog). The aim, set by the maintainer: ArchTeller supports whatever CALM supports. Each CALM feature is drawn, shown as text, or named in a warning; none is left out without a word. Where CALM has no field for something, [ADR 0001](../adr/0001-calm-extras-metadata-or-second-file.md) says where it goes. The tasks were taken one at a time; what each one brought is in the changelog.
 
 ## The schema
 

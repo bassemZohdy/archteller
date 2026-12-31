@@ -221,7 +221,7 @@ The second file may also be a CALM decorator, for a team that keeps everything i
 }
 ```
 
-The page is the same from both forms. The form above this one is the main one: use a decorator only when the user asks for it. `applies-to` is required by CALM and has no effect here. `assets/archteller.decorator.schema.json` in the package describes it. `calm validate -p assets/archteller.decorator.schema.json -a <file>` checks `data` with it, but always ends with two errors of its own (`architecture-has-nodes-relationships` and `pattern-has-no-empty-properties`), because it takes the file for an architecture; use `archteller validate` for a yes or no.
+The page is the same from both forms. The form above this one is the main one: use a decorator only when the user asks for it. `applies-to` is optional in CALM 1.4 (required before) and has no effect here. `assets/archteller.decorator.schema.json` in the package describes it. `calm validate -p assets/archteller.decorator.schema.json -a <file>` checks `data` with it, but always ends with two errors of its own (`architecture-has-nodes-relationships` and `pattern-has-no-empty-properties`), because it takes the file for an architecture; use `archteller validate` for a yes or no.
 
 ### Over a timeline
 

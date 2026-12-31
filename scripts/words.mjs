@@ -47,7 +47,7 @@ const AR = [
 const BADGES_AR = { new: 'جديد', changed: 'تغيّر', unchanged: 'بلا تغيير', ghost: 'ليس بعد', failed: 'تعطّل', gone: 'أُزيل',
   proposed: 'مقترح', rejected: 'مرفوض', pending: 'منتظر', 'in-progress': 'قيد التنفيذ', completed: 'نُشر', 'rolled-back': 'تم التراجع' };
 // The word on the tab of a sequence frame.
-const FRAMES_AR = { alt: 'بديل', opt: 'اختياري', loop: 'تكرار', par: 'بالتوازي' };
+const FRAMES_AR = { alt: 'بديل', opt: 'اختياري', loop: 'تكرار' };
 // The words of the exports and of the sign over a folded boundary in 3D.
 const EN = { step: (n) => `Step ${n}`, flow: 'Flow', then: ' → ', needed: ' (if needed)', animated: 'animated', parts: (n) => `${n} parts`, takes: (n) => `The story takes ${n} step${n > 1 ? 's' : ''}:`, note: 'plays as an image; reduced motion shows the still',
   inside: 'Inside', open: (name) => `Open the inside of ${name}`, more: (n) => ` and ${n} more` };
