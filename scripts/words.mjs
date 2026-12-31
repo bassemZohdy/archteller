@@ -1,6 +1,6 @@
 // The words of the page itself (TASK-243): the buttons, the headings, the badges and what a screen reader hears, in the language of the
-// spec. English is what the files say; a language here gives [what the file says, what the page says], and false at the end marks words
-// in a file that not every page has.
+// spec. An arrow stands between two marks (U+200F), so it runs right to left between Latin names as well. English is what the files
+// say; a language here gives [what the file says, what the page says], and false at the end marks words in a file that not every page has.
 const AR = [
   ['&#9664; Back<', '&#9654; السابق<'], ['>Next &#9654;<', '>التالي &#9664;<'], ['>Pause</button>', '>إيقاف</button>'], ['>Loop: on</button>', '>تكرار: نعم</button>'],
   ['>Fit</button>', '>ملاءمة</button>'], ['type="button">Close</button>', 'type="button">إغلاق</button>'],
@@ -21,9 +21,9 @@ const AR = [
   ["natural ? 'Fit' : 'Natural size'", "natural ? 'ملاءمة' : 'الحجم الطبيعي'"], ["`About ${title}`", "`عن ${title}`"], ["`About ${n.title}`", "`عن ${n.title}`", false], ["`In ${b.title || b.id}`", "`داخل ${b.title || b.id}`"],
   ["c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'", "c.to && c.from ? 'إلى ومن' : c.to ? 'إلى' : 'من'"],
   ["title: 'The route of this step in words (R)'", "title: 'مسار هذه الخطوة بالكلمات (R)'"], ["null, 'Route');", "null, 'المسار');"], ["'Nothing moves in this step.'", "'لا شيء يتحرك في هذه الخطوة.'"],
-  ["{ t: '; then ' }", "{ t: '؛ ثم ' }"], ["{ t: ' → ' }", "{ t: ' ← ' }"], ["{ t: 'itself' }", "{ t: 'نفسه' }"], ["', and back'", "'، ثم العودة'"], ["{ t: ', only sometimes' }", "{ t: '، أحيانًا فقط' }"],
+  ["{ t: '; then ' }", "{ t: '؛ ثم ' }"], ["{ t: ' → ' }", "{ t: ' \u200f←\u200f ' }"], ["{ t: 'itself' }", "{ t: 'نفسه' }"], ["', and back'", "'، ثم العودة'"], ["{ t: ', only sometimes' }", "{ t: '، أحيانًا فقط' }"],
   ["`Jump to ${c.label} (${(c.ms / 1000).toFixed(1)} s)${c.optional ? ', only sometimes' : ''}`", "`إلى ${c.label} (${(c.ms / 1000).toFixed(1)} ث)${c.optional ? '، أحيانًا فقط' : ''}`"], ["`Jump to ${c.label}${c.optional ? ' (optional)' : ''}`", "`إلى ${c.label}${c.optional ? ' (اختياري)' : ''}`"], ["', but it does not arrive'", "'، لكنه لا يصل'"],
-  ["`Route: ${ws.map((w) => w.replace(/ → /g, ' to ')).join('. ')}.`", "`المسار: ${ws.map((w) => w.replace(/ ← /g, ' إلى ')).join('. ')}.`"],
+  ["`Route: ${ws.map((w) => w.replace(/ → /g, ' to ')).join('. ')}.`", "`المسار: ${ws.map((w) => w.replace(/ \\u200f←\\u200f /g, ' إلى ')).join('. ')}.`"],
   ["'More room between the parts, or the compact picture (key S)'", "'مسافة أكبر بين الأجزاء أو صورة متقاربة (S)'", false], ["null, 'Spread');", "null, 'توسيع');", false], ["wide ? 'Compact' : 'Spread'", "wide ? 'تقريب' : 'توسيع'", false],
   // the picture in words, for a screen reader, and the titles of the boundaries
   ["' (dimmed)'", "' (باهت)'"], ["' (failed)'", "' (تعطّل)'"], ["' (gone)'", "' (أُزيل)'"], ["' (collapsed)'", "' (مطوي)'"], ['`${who(e.a)} to ${who(e.b)}', '`${who(e.a)} إلى ${who(e.b)}'],
@@ -38,7 +38,7 @@ const AR = [
   ['`Back to ${DATA.up}`', '`العودة إلى ${DATA.up}`', false], ["title: 'What the diagram says beside the picture (D)'", "title: 'ما يقوله المخطط بجانب الصورة (D)'", false], ["null, 'Details');", "null, 'تفاصيل');", false],
   ["'Details \\u2022' : 'Details'", "'تفاصيل \\u2022' : 'تفاصيل'", false], ["'Details, with some about this step' : 'Details'", "'تفاصيل، وفيها ما يخص هذه الخطوة' : 'تفاصيل'", false], ["ph.textContent = 'Details';", "ph.textContent = 'تفاصيل';", false],
   ['`Step: ${st.title}`', '`الخطوة: ${st.title}`', false], ['`Story: ${story.title}`', '`القصة: ${story.title}`', false], ["'Nothing more is said about this step. Open a part to read about it.'", "'لا مزيد عن هذه الخطوة. افتح جزءًا لتقرأ عنه.'", false],
-  ["'What the connections are for'", "'الغرض من الوصلات'", false], ['`${who(ed.a)} \\u2192 ${who(ed.b)}`', '`${who(ed.a)} \\u2190 ${who(ed.b)}`', false],
+  ["'What the connections are for'", "'الغرض من الوصلات'", false], ['`${who(ed.a)} \\u2192 ${who(ed.b)}`', '`\u200f${who(ed.a)} \u200f\u2190\u200f ${who(ed.b)}`', false],
   // voice.js and view3d.js
   ["title: 'Speak each step with a local voice (V)'", "title: 'قراءة كل خطوة بصوت من جهازك (V)'", false], ["null, 'Voice: off');", "null, 'الصوت: لا');", false], ["VC.on ? 'Voice: on' : 'Voice: off'", "VC.on ? 'الصوت: نعم' : 'الصوت: لا'", false],
   ["title: 'Switch between the 3D and the flat diagram (key 3)'", "title: 'تبديل بين المخطط المجسم والمسطح (3)'", false], ["null, '3D view');", "null, 'ثلاثي الأبعاد');", false], ["on3 ? '2D view' : '3D view'", "on3 ? 'مسطح' : 'ثلاثي الأبعاد'", false],
@@ -47,10 +47,12 @@ const AR = [
 const BADGES_AR = { new: 'جديد', changed: 'تغيّر', unchanged: 'بلا تغيير', ghost: 'ليس بعد', failed: 'تعطّل', gone: 'أُزيل',
   proposed: 'مقترح', rejected: 'مرفوض', pending: 'منتظر', 'in-progress': 'قيد التنفيذ', completed: 'نُشر', 'rolled-back': 'تم التراجع' };
 // The word on the tab of a sequence frame.
-const FRAMES_AR = { alt: 'بديل', opt: 'اختياري', loop: 'تكرار', par: 'بالتوازي' };
+const FRAMES_AR = { alt: 'بديل', opt: 'اختياري', loop: 'تكرار' };
 // The words of the exports and of the sign over a folded boundary in 3D.
-const EN = { step: (n) => `Step ${n}`, flow: 'Flow', then: ' → ', needed: ' (if needed)', animated: 'animated', parts: (n) => `${n} parts`, takes: (n) => `The story takes ${n} step${n > 1 ? 's' : ''}:`, note: 'plays as an image; reduced motion shows the still' };
-const DOC_AR = { step: (n) => `الخطوة ${n}`, flow: 'المسار', then: ' ← ', needed: ' (عند الحاجة)', animated: 'متحرك', parts: (n) => `عدد الأجزاء: ${n}`, takes: (n) => `عدد خطوات القصة: ${n}`, note: 'يعمل كصورة، ويظهر ثابتًا لمن يطلب حركة أقل' };
+const EN = { step: (n) => `Step ${n}`, flow: 'Flow', then: ' → ', needed: ' (if needed)', animated: 'animated', parts: (n) => `${n} parts`, takes: (n) => `The story takes ${n} step${n > 1 ? 's' : ''}:`, note: 'plays as an image; reduced motion shows the still',
+  inside: 'Inside', open: (name) => `Open the inside of ${name}`, more: (n) => ` and ${n} more` };
+const DOC_AR = { step: (n) => `الخطوة ${n}`, flow: 'المسار', then: ' \u200f←\u200f ', needed: ' (عند الحاجة)', animated: 'متحرك', parts: (n) => `عدد الأجزاء: ${n}`, takes: (n) => `عدد خطوات القصة: ${n}`, note: 'يعمل كصورة، ويظهر ثابتًا لمن يطلب حركة أقل',
+  inside: 'الداخل', open: (name) => `افتح داخل ${name}`, more: (n) => ` و${n} غيرها` };
 const WORDS = { ar: [AR, BADGES_AR, FRAMES_AR, DOC_AR] };
 const of = (lang) => WORDS[String(lang ?? '').split('-')[0]] || [[], {}, {}, EN];
 export const pageWords = (lang) => of(lang)[0];

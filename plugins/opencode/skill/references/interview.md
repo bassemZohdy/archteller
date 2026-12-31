@@ -18,8 +18,9 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 - One story or several? Several requests over the same parts (a normal one, a hard one, one at night, one that fails) are one diagram with `stories`: ask for their names, what each one shows, and what breaks. A system that changes from today to a target is one story with `steps`.
 - One story, one diagram type. A story that needs two (the architecture and then the call order) is two specs.
 - Does it read left to right (the default, and it fits more) or top to bottom (about four rows fit)?
+- In which language is the text? Arabic, Persian, Hebrew and Urdu run from right to left, the diagram included.
 
-→ `diagram` (omit it for architecture, flows and state machines; else `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment` or `tree`), `direction`. Sections 1 to 6 apply to all types; section 7 says what changes for each.
+→ `diagram` (omit it for architecture, flows and state machines; else `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment` or `tree`), `direction`, `lang`. Sections 1 to 6 apply to all types; section 7 says what changes for each.
 
 ## 1. Entities (nodes)
 

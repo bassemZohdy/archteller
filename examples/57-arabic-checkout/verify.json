@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 79.7,
+  "html_kb": 79.8,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00549
+    "resume_diff": 0.00548
   },
   "durations": [
     16.394,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 51.7,
-    "measured_8x_to_1x_s": 52.4,
+    "measured_8x_to_1x_s": 53.5,
     "in_45_90": true,
     "per_step_s": [
       16.4,
@@ -58,7 +58,7 @@
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 1245,
+      "chars": 1259,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -66,7 +66,7 @@
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 1245,
+      "chars": 1259,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -87,14 +87,14 @@
     "initial": "fit",
     "baked_scale": 1.13,
     "readable_natural": {
-      "chars": 1237,
+      "chars": 1251,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 36
     },
     "readable_fit": {
-      "chars": 1244,
+      "chars": 1258,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -139,10 +139,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "9dd262aa29e8",
+    "original": "60ab9d1423bb",
     "rebuilds": [
-      "9dd262aa29e8",
-      "9dd262aa29e8"
+      "60ab9d1423bb",
+      "60ab9d1423bb"
     ],
     "identical": true
   },

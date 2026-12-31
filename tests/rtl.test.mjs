@@ -2,12 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bakedData } from '../scripts/export.mjs';
 import { textWidth } from '../scripts/metrics.mjs';
 import { badgeWords } from '../scripts/words.mjs';
 import { MORE_LABELS } from '../scripts/more-badges.mjs';
+import { tempDir } from './helpers.mjs';
 import { buildSpec, launch, root, skip, url } from './helpers-browser.mjs';
 
 const example = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
@@ -109,4 +110,22 @@ test('a wide Arabic picture at natural size opens at its right side', { skip }, 
     const [card, stage] = await p.evaluate(() => [document.querySelector('.node[data-id=patient] .card'), document.querySelector('#stage')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
     assert.ok(card[0] >= stage[0] && card[1] <= stage[1], `${card} in ${stage}`);
   } finally { await browser.close(); }
+});
+
+test('a page inside a part speaks the language of the page above it, and the titles CALM gives point left between Arabic names', () => {
+  const dir = tempDir('asb-rtl-calm-'), out = join(dir, 'out');
+  cpSync(join(root, 'examples/51-calm-clinic'), dir, { recursive: true });
+  const file = join(dir, 'clinic.architecture.json'), arch = JSON.parse(readFileSync(file, 'utf8')), names = { patient: 'المريض', portal: 'صفحة الحجز' };
+  for (const n of arch.nodes) n.name = names[n['unique-id']] ?? n.name;
+  writeFileSync(file, JSON.stringify(arch));
+  writeFileSync(join(dir, 'spec.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'spec.json'), 'utf8')), lang: 'ar' }));
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), out]);
+  const inner = readdirSync(join(out, 'details'));
+  assert.ok(inner.length);
+  for (const d of inner) assert.match(page(join(out, 'details', d)), /<html lang="ar" dir="rtl"/);
+  const titles = bakedData(page(out)).steps.map((s) => s.title);
+  assert.ok(titles.includes('\u200fالمريض \u200f←\u200f صفحة الحجز'), titles.join(' | '));
+  assert.ok(titles.includes('\u200fBooking \u200f←\u200f Calendar'), titles.join(' | '));
+  assert.ok(!titles.some((x) => x.includes('→')));
+  assert.match(page(out), /#panel :is\([^)]*\.inf li[^)]*\)\{unicode-bidi:plaintext/, 'an English fact or date in the panel keeps its own order');
 });

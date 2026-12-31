@@ -2,7 +2,7 @@
 // gave it, and the texts are drawn after that, so no letter and no arrowhead is ever flipped. The page around the picture turns with
 // dir="rtl". The page's code is written for left to right; the few places that know a side are swapped here, for these pages only, so a
 // left-to-right page does not change by a byte. Each swap must match exactly once: a change of the runtime that breaks one fails the build.
-import { pageWords, badgeWords, frameWords } from './words.mjs';
+import { pageWords, badgeWords, docWords, frameWords } from './words.mjs';
 import { textWidth } from './metrics.mjs';
 
 const RTL_LANGS = ['ar', 'fa', 'he', 'ur'];
@@ -10,7 +10,8 @@ export const isRtl = (spec) => (spec.dir ? spec.dir === 'rtl' : RTL_LANGS.includ
 const rnd = (v) => Math.round(v * 10) / 10;
 
 // The baked data of a page, mirrored about the middle of its view. A text that starts at x now starts at its right edge.
-export function mirror(data, lang) {
+// made: the titles of the steps come from a CALM file, as From → To: here that arrow points left, whatever script the names are in.
+export function mirror(data, lang, made = false) {
   const [vx, , vw] = data.view, at = (x) => rnd(2 * vx + vw - x), box = (o) => { o.x = at(o.x + o.w); };
   for (const g of data.groups) { g.titleX = at(g.titleX ?? g.x + 12); box(g); if (g.label) g.label.x = at(g.label.x); }
   for (const n of data.nodes) { box(n); n.cx = at(n.cx); for (const l of n.lines) l.x = rnd(n.w - l.x); }
@@ -18,6 +19,7 @@ export function mirror(data, lang) {
   for (const o of [...data.frames, ...data.bars]) box(o);
   for (const f of data.frames) f.kind = frameWords(lang)[f.kind] || f.kind;
   data.rtl = lang || 'rtl';
+  if (made) data.steps = data.steps.map((s) => ({ ...s, title: (s.title.includes(' → ') ? '\u200f' : '') + s.title.replaceAll(' → ', ' \u200f←\u200f ').replace(/ and (\d+) more$/, (_, n) => docWords(lang).more(n)) }));
   const words = badgeWords(lang);
   for (const k of Object.keys(data.badgeLabels)) if (words[k]) { data.badgeLabels[k] = words[k]; data.badgeW[k] = Math.min(data.badgeW[k], textWidth(words[k], 12) + 14); }
   return data;
@@ -43,6 +45,9 @@ const SIDES = [
   ["set(e.querySelector('.head use'), { x, y: o.y + 5 })", "set(e.querySelector('.head use'), { x: x - 15, y: o.y + 5 })", false],
   ["x: g.icon ? x + 20 : x, y: o.titleY", "x: g.icon ? x - 20 : x, y: o.titleY", false],
   ["{ x: r - 26, y: o.titleY }", "{ x: o.x + 26, y: o.titleY }", false], ["`translate(${r - 20} ${stripOf[g.id] + 12})`", "`translate(${o.x + 20} ${stripOf[g.id] + 12})`", false],
+  // a label of a wire inside a sentence reads in its own direction
+  ["` (${c.labels.join(', ')})`", "` (\u2068${c.labels.join(', ')}\u2069)`"], ["`: ${ed.label.text}` : ` (${ed.label.text})`", "`: \u2068${ed.label.text}\u2069` : ` (\u2068${ed.label.text}\u2069)`"],
+  ["ed.about ? `: ${ed.about}`", "ed.about ? `: \u2068${ed.about}\u2069`", false],
   // a queue's open end is where its text begins; a step that is wider than the stage starts at its right side
   ["ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`", "ZM${r} 0A${r} ${m} 0 0 1 ${r} ${h}`"], ["dx = axis(r.left, r.right, s.left, s.right)", "dx = -axis(-r.right, -r.left, -s.right, -s.left)"],
   // the 3D diagram (scene3d.mjs lays its columns from the right): the names of the floors and the titles painted on the boxes
@@ -53,11 +58,11 @@ const SIDES = [
   ["flatP(p.title + k,", "flatP(p.title - k,", false], ["h, level, title + a]", "h, level, title + b]", false],
 ];
 // The arrows in the words, for a language that words.mjs has no words for: its page keeps the English ones.
-const ARROWS = [['&#9664; Back<', '&#9654; Back<'], ['>Next &#9654;<', '>Next &#9664;<'], ["{ t: ' → ' }", "{ t: ' ← ' }"], ['w.replace(/ → /g', 'w.replace(/ ← /g'], ['`${who(ed.a)} \\u2192 ${who(ed.b)}`', '`${who(ed.a)} \\u2190 ${who(ed.b)}`', false]];
+const ARROWS = [['&#9664; Back<', '&#9654; Back<'], ['>Next &#9654;<', '>Next &#9664;<'], ["{ t: ' → ' }", "{ t: ' \u200f←\u200f ' }"], ['w.replace(/ → /g', 'w.replace(/ \\u200f←\\u200f /g'], ['`${who(ed.a)} \\u2192 ${who(ed.b)}`', '`\u200f${who(ed.a)} \u200f\u2190\u200f ${who(ed.b)}`', false]];
 
 // Letters of these scripts join, so no space goes between them; a text reads in the direction of its own first letter.
 const CSS = `text{unicode-bidi:plaintext}h3,#capmeta,.group text,.node .sh{letter-spacing:0}#addlist button,.pbtn{text-align:start}
-#capmeta{margin:0 0 0 8px}#clk{text-align:left;direction:ltr}#cps li+li::before{content:"\\2190"}select{padding:5px 9px 5px 22px;background-position:left 7px center,left 12px center}
+#capmeta{margin:0 0 0 8px}#panel :is(p,h2,h3,.inf li,.pbtn){unicode-bidi:plaintext;text-align:right}#clk{text-align:left;direction:ltr}#cps li+li::before{content:"\\2190"}select{padding:5px 9px 5px 22px;background-position:left 7px center,left 12px center}
 #addlist li{border-left:0;border-right:3px solid transparent}#addlist li.cur{border-right-color:var(--new)}#prlist{padding:0 18px 0 0}
 #panel ul.inf{padding:0 16px 0 0}#panel .inf b{margin:0 6px 0 0}html[dir=rtl] .scene .group .open text{letter-spacing:0}
 #panel{right:auto;left:0;border-left:0;border-right:1px solid var(--line)}@media(min-width:901px){#panel.left{right:auto;left:0}#panel.right{left:auto;right:0;border-right:0;border-left:1px solid var(--line)}}

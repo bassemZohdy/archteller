@@ -45,7 +45,7 @@ if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 }
 const [specPath, outDir] = pos;
 const t0 = performance.now();
-let spec = parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces, overview: true } : {});
+let spec = Object.assign(parseSpec(specPath, undefined, above ? { chain: above.chain, interfaces: above.interfaces, overview: true } : {}), above?.text); // text: the language and direction of the page above
 // A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
 if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
@@ -146,7 +146,7 @@ if (spec.stories) data.stories = spec.stories; // the story menu: id, title, gro
 // The 3D diagram has a layout of its own (TASK-210); the flat one stays as it is.
 if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds[n.kind]?.shape, n.icon || kinds[n.kind]?.icon]);
 const rtl = isRtl(spec);
-if (rtl) mirror(data, spec.lang); // rtl.mjs (TASK-242)
+if (rtl) mirror(data, spec.lang, !!spec[CALM]); // rtl.mjs (TASK-242)
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.

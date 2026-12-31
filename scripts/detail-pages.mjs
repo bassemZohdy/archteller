@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { CALM } from './values.mjs';
+import { docWords } from './words.mjs';
 
 const inside = (id) => `details/${id}/index.html`;
 
@@ -13,7 +14,7 @@ export function buildDetails(spec, outDir, builder) {
   for (const d of spec[CALM]?.pages ?? []) {
     const at = [...spec.nodes, ...(spec.groups ?? [])].find((x) => x.id === d.id);
     if (!at) { warnings.push({ path: '$.nodes', problem: `"${d.name}" is not drawn, so its detailed architecture is not opened`, fix: 'draw every part with "parts": "all" in a second file, or build that architecture on its own' }); continue; }
-    const page = JSON.stringify({ chain: d.chain, interfaces: d.interfaces, up: spec.title });
+    const page = JSON.stringify({ chain: d.chain, interfaces: d.interfaces, up: spec.title, text: { lang: spec.lang, dir: spec.dir } });
     const r = spawnSync(process.execPath, [builder, d.path, join(outDir, 'details', d.id), '--json', '--page', page], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     let out;
     try { out = JSON.parse(r.stdout); } catch { out = { ok: false, problems: [{ problem: 'the build ended without a message', fix: 'build that architecture on its own to see why' }] }; }
@@ -23,7 +24,7 @@ export function buildDetails(spec, outDir, builder) {
       continue;
     }
     for (const w of out.warnings) warnings.push({ ...w, problem: `${w.problem}${w.problem.includes(`in ${d.file})`) ? '' : ` (on the page inside "${d.name}")`}` });
-    at.info = [{ title: 'Inside', items: [{ text: `Open the inside of ${d.name}`, href: inside(d.id) }] }, ...(at.info ?? [])];
+    at.info = [{ title: docWords(spec.lang).inside, items: [{ text: docWords(spec.lang).open(d.name), href: inside(d.id) }] }, ...(at.info ?? [])];
     shown.push(`page ${inside(d.id)}`, ...(out.shown ?? []).map((s) => `on that page: ${s}`));
   }
   return { warnings, shown };

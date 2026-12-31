@@ -24,7 +24,7 @@ The same command updates it. Then add the plugin, when you do not have it yet:
 /plugin install archteller --marketplace bassemZohdy/archteller
 ```
 
-ArchTeller has one dependency, `elkjs` (the layout engine), and together they take about 9 MB. The package is published from [its public repository](https://github.com/bassemZohdy/archteller) with npm provenance.
+ArchTeller has one dependency, `elkjs` (the layout engine), and together they take about 10 MB. The package is published from [its public repository](https://github.com/bassemZohdy/archteller) with npm provenance.
 
 ## What the plugin runs
 

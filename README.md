@@ -101,7 +101,6 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/53-calm-c4`](examples/53-calm-c4) | The shop of `45` as **C4 levels** from FINOS's C4 mapping, then its two flows | 11 nodes, 4 steps |
 | [`examples/48-cloud-move`](examples/48-cloud-move) | Made for the **3D view**: four named floors and two boundaries, while a data centre empties and the cloud fills; retired parts are marked GONE | 11 nodes, 4 steps |
 | [`examples/49-arabic-clinic`](examples/49-arabic-clinic) | A page in **Arabic** (`lang: "ar"`): the diagram, the buttons and the badges run from right to left; with the **voice** feature, which reads each step aloud | 5 nodes, 3 steps |
-| [`examples/57-arabic-checkout`](examples/57-arabic-checkout) | A **sequence in Arabic**: the shopper stands on the right, calls go left and replies come back | 5 participants, 10 messages, 3 steps |
 | [`examples/50-event-contracts`](examples/50-event-contracts) | Cards with **sections** (the events a service sends and hears), own arrow ends, and own colours for the light theme | 5 nodes, 3 steps |
 
 ### Sequence
@@ -111,6 +110,7 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, two phases, a self-message, and activation bars: a failed email is retried | 4 participants, 10 messages, 3 steps |
 | [`examples/47-calm-sequence`](examples/47-calm-sequence) | Two **CALM flows** drawn as sequences on one page; each flow is kept in a file of its own, and chips mark the price and the payment | 6 participants, 15 messages, 7 steps |
+| [`examples/57-arabic-checkout`](examples/57-arabic-checkout) | A **sequence in Arabic**: the shopper stands on the right, calls go left and replies come back | 5 participants, 10 messages, 3 steps |
 
 ### Timeline
 
@@ -188,7 +188,7 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 
 | Key | Does |
 |---|---|
-| Left, Right | previous, next step |
+| Left, Right | previous, next step (the other way round on a right-to-left page) |
 | Home, End | first, last step (of the chosen story) |
 | Space | play or pause |
 | `r` | the route of the step in words |
@@ -321,7 +321,7 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `ma
 |---|---|
 | `test` | the Node tests on Node 22 and 24 and on Windows, and that the generated plugin copies have not drifted; browser and PNG tests skip themselves here |
 | `verify` | builds two examples, one of them from a CALM file, and a large fixture, and runs `scripts/verify.py` on them in Chrome |
-| `browsers` | the same gates on five pages, and the 3D view, in Firefox and in WebKit |
+| `browsers` | the same gates on six pages (one of them in Arabic), the 3D view and right-to-left text, in Firefox and in WebKit |
 | `calm` | FINOS's `calm validate` on every CALM file of the examples |
 
 A new version in `package.json` on `main` starts a release (`.github/workflows/release.yml`), and a version that has its tag already starts nothing. The maintainer approves both npm packages before anyone can install them. The steps are in [`HANDOFF.md`](HANDOFF.md#releasing). The Claude plugin needs no publishing: it installs from this repository.
@@ -341,6 +341,6 @@ A new version in `package.json` on `main` starts a release (`.github/workflows/r
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
-- Every example is verified in headless Chrome; five pages also in Firefox and in WebKit, the engine of Safari, on every push. Safari itself, and phones, are not tested. Free-form graphs beyond the examples are not claimed as verified.
+- Every example is verified in headless Chrome; six pages also in Firefox and in WebKit, the engine of Safari, on every push. Safari itself, and phones, are not tested. Free-form graphs beyond the examples are not claimed as verified.
 - A spec is data, and the build treats it as untrusted: text is escaped, colours must be `#rrggbb` and kind names plain identifiers, so spec text cannot add markup or script to the page.
 - Open tasks are in [`TODO.md`](TODO.md); finished work is in [`CHANGELOG.md`](CHANGELOG.md).

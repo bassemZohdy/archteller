@@ -142,7 +142,7 @@ button,select{white-space:nowrap}
 
 #route{height:20px;padding:0 8px;line-height:16px}#prlist{margin:6px 0 0;padding-left:18px}#prlist li{margin:0 0 6px;overflow-wrap:anywhere}.rk{color:var(--mute)}#prlist .rn{font:inherit;font-size:12px;line-height:16px;min-height:0;padding:0 5px;margin:0 1px}
 text{unicode-bidi:plaintext}h3,#capmeta,.group text,.node .sh{letter-spacing:0}#addlist button,.pbtn{text-align:start}
-#capmeta{margin:0 0 0 8px}#clk{text-align:left;direction:ltr}#cps li+li::before{content:"\2190"}select{padding:5px 9px 5px 22px;background-position:left 7px center,left 12px center}
+#capmeta{margin:0 0 0 8px}#panel :is(p,h2,h3,.inf li,.pbtn){unicode-bidi:plaintext;text-align:right}#clk{text-align:left;direction:ltr}#cps li+li::before{content:"\2190"}select{padding:5px 9px 5px 22px;background-position:left 7px center,left 12px center}
 #addlist li{border-left:0;border-right:3px solid transparent}#addlist li.cur{border-right-color:var(--new)}#prlist{padding:0 18px 0 0}
 #panel ul.inf{padding:0 16px 0 0}#panel .inf b{margin:0 6px 0 0}html[dir=rtl] .scene .group .open text{letter-spacing:0}
 #panel{right:auto;left:0;border-left:0;border-right:1px solid var(--line)}@media(min-width:901px){#panel.left{right:auto;left:0}#panel.right{left:auto;right:0;border-right:0;border-left:1px solid var(--line)}}
@@ -857,7 +857,7 @@ if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.e
 const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
 c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
 }
-return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'إلى ومن' : c.to ? 'إلى' : 'من'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'إلى ومن' : c.to ? 'إلى' : 'من'} ${nodeById[o].title}${c.labels.length ? ` (⁨${c.labels.join(', ')}⁩)` : ''}` }));
 }
 function renderPanel() {
 const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && (all || groupShown(x, cur + 1))), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
@@ -972,8 +972,8 @@ const ed = edgeById[id], from = dir === 1 ? ed.a : ed.b, to = dir === 1 ? ed.b :
 if (last === null) out.push(stop(from));
 else if (!same(last, from)) out.push({ t: '؛ ثم ' }, stop(from));
 last = to;
-out.push({ t: ' ← ' }, ed.a === ed.b ? { t: 'نفسه' } : stop(to));
-if (ed.label) out.push({ t: hops.length === 1 ? `: ${ed.label.text}` : ` (${ed.label.text})` });
+out.push({ t: ' ‏←‏ ' }, ed.a === ed.b ? { t: 'نفسه' } : stop(to));
+if (ed.label) out.push({ t: hops.length === 1 ? `: ⁨${ed.label.text}⁩` : ` (⁨${ed.label.text}⁩)` });
 }
 if (j.roundTrip) out.push({ t: '، ثم العودة' });
 if (j.optional) out.push({ t: '، أحيانًا فقط' });
@@ -985,7 +985,7 @@ const chipTokens = (c) => (hiddenNode(c.node) ? null : [stop(c.node), { t: ': ' 
 const entries = () => stepStarts.map(({ item }) => (item.hops ? journeyTokens(item) : chipTokens(item))).filter(Boolean);
 function render() {
 const list = entries(), ws = list.map(words);
-rtext.textContent = ws.length ? `المسار: ${ws.map((w) => w.replace(/ ← /g, ' إلى ')).join('. ')}.` : '';
+rtext.textContent = ws.length ? `المسار: ${ws.map((w) => w.replace(/ \u200f←\u200f /g, ' إلى ')).join('. ')}.` : '';
 if (!on) return;
 ph.textContent = DATA.steps[cur].title;
 meta.textContent = $('#capmeta').textContent;
