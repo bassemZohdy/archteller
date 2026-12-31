@@ -1,6 +1,6 @@
 {
   "name": "opencode-archteller",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "type": "module",
   "description": "OpenCode plugin exposing the ArchTeller skill as /archteller",
   "license": "MIT",

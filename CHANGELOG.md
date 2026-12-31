@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-31
+
+Pages in Arabic, Persian, Hebrew and Urdu run from right to left, diagram included, and an Arabic page speaks Arabic.
+
 ### Added
 
 - **TASK-242** — Pages in Arabic, Persian, Hebrew and Urdu run from right to left as a whole: the diagram in every type, the 3D view, the buttons, the seek bar, the panel, the arrow keys and swipes, and the SVG, PNG and document exports. Only places are mirrored; letters and arrowheads never are. `"dir"` in the spec overrides the direction. Pages in other languages have not changed.
