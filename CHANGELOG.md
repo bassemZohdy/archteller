@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **TASK-248** — A CALM file without a flow or a decision is no longer refused: its page is a picture at rest, with every part, its wires and its texts, and no player. Details lists the parts with their descriptions, the document export lists them too, and `verify` checks that the page stands still. Parts that no wire connects are drawn as well.
-- **TASK-245** — The page's own words, the badges and the texts of the exports are in Persian, Hebrew and Urdu on a page in that language. The headings and step texts that ArchTeller makes from a CALM file are translated too, in Arabic as well.
+- **TASK-245** — The page's own words, the badges and the texts of the exports are in Persian, Hebrew and Urdu on a page in that language. The headings and step texts that ArchTeller makes from a CALM file are translated too, in Arabic as well, and so is what opens the caption of a moment of a timeline, such as "Now, since 2026-01-20", and the key of the picture for requests, answers and the known types of wires.
 - **TASK-207** — A workflow that puts the examples and their list on GitHub Pages, started by hand.
 
 ### Changed

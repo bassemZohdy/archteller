@@ -54,6 +54,26 @@ test('TASK-245 the words are whole in every language: no Arabic word is left on 
   }
 });
 
+test('TASK-245 when a moment of a CALM timeline was, and why it was decided, is said in the language of the page', () => {
+  const dir = tempDir('asb-rtl-moments-'), open = { ar: 'من ', fa: 'از ', he: 'החל מ-', ur: 'آغاز ' };
+  cpSync(join(root, 'examples/52-calm-branches'), dir, { recursive: true });
+  const spec = JSON.parse(readFileSync(join(dir, 'spec.json'), 'utf8'));
+  const captions = (lang) => {
+    writeFileSync(join(dir, 'spec.json'), JSON.stringify({ ...spec, lang }));
+    execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), join(dir, 'out')]);
+    const data = bakedData(page(join(dir, 'out')));
+    assert.deepEqual(data.legend.filter((k) => /[A-Za-z]/.test(k.label)).length, lang === 'en' ? 4 : 0, `${lang}: the key`);
+    return data.steps.map((s) => s.caption);
+  };
+  assert.equal(captions('en')[0], 'From 2024-03-01. Every reader waits for the desk.');
+  for (const [lang, from] of Object.entries(open)) {
+    const said = captions(lang);
+    assert.equal(said[0], `${from}\u20662024-03-01\u2069. Every reader waits for the desk.`);
+    assert.equal(said[1], 'What a reader waits for.', 'the words of the author stay');
+    assert.deepEqual(said.filter((c) => /^(Now|Planned|Proposed|Rejected|From|An alternative)\b|Why: /.test(c)), [], lang);
+  }
+});
+
 test('no badge of another language is wider than the room the layout kept for the English one', { skip }, async () => {
   const english = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE', ...MORE_LABELS };
   const browser = await launch(); // measured as drawn: letters that join are narrower than the build's estimate

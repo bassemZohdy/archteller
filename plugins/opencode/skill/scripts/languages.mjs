@@ -86,15 +86,31 @@ const TEXTS = [
 const ENDS = [
   [' Its containers and what they talk to.', ' حاوياته وما تتصل به.', ' کانتینرهای آن و آنچه با آن گفت‌وگو می‌کنند.', ' המכולות שלה ועם מה הן מדברות.', ' اس کے کنٹینر اور ان کے رابطے۔'], [' Its components.', ' مكوناته.', ' مؤلفه‌های آن.', ' הרכיבים שלה.', ' اس کے اجزائے ترکیبی۔'],
 ];
-// Returns { info(sections), text(string) }: the same things in the language, and unknown ones as they are.
+// What opens the caption of a moment of a timeline (LEAD in calm-moments.mjs), alone and before a date.
+const LEADS = [
+  ['Now', 'الآن', 'اکنون', 'עכשיו', 'اب'], ['Now, since', 'الآن، منذ', 'اکنون، از', 'עכשיו, מאז', 'اب، آغاز'],
+  ['Planned', 'مخطَّط', 'برنامه‌ریزی‌شده', 'מתוכנן', 'منصوبہ'], ['Planned, from', 'مخطَّط، من', 'برنامه‌ریزی‌شده، از', 'מתוכנן, החל מ-', 'منصوبہ، آغاز'],
+  ['Proposed', 'مقترَح', 'پیشنهادشده', 'מוצע', 'تجویز'], ['Proposed, from', 'مقترَح، من', 'پیشنهادشده، از', 'מוצע, החל מ-', 'تجویز، آغاز'],
+  ['Rejected', 'مرفوض', 'ردشده', 'נדחה', 'مسترد'], ['Rejected, planned from', 'مرفوض، كان مخطَّطًا من', 'ردشده، برنامه از', 'נדחה, תוכנן החל מ-', 'مسترد، طے شدہ آغاز'],
+  ['An alternative', 'بديل', 'یک جایگزین', 'חלופה', 'ایک متبادل'], ['An alternative, from', 'بديل، من', 'یک جایگزین، از', 'חלופה, החל מ-', 'ایک متبادل، آغاز'],
+  ['From', 'من', 'از', 'החל מ-', 'آغاز'], ['Why', 'السبب', 'دلیل', 'הסיבה', 'وجہ'],
+];
+// The key of the picture: what moves, and the known types of wires.
+const KEY = [
+  ['Request', 'طلب', 'درخواست', 'בקשה', 'درخواست'], ['Answer', 'رد', 'پاسخ', 'תשובה', 'جواب'], ['Sync', 'متزامن', 'همگام', 'סינכרוני', 'ہم وقت'], ['Async', 'غير متزامن', 'ناهمگام', 'אסינכרוני', 'غیر ہم وقت'],
+  ['Event', 'حدث', 'رویداد', 'אירוע', 'واقعہ'], ['Data', 'بيانات', 'داده', 'נתונים', 'ڈیٹا'], ['Batch', 'دفعات', 'دسته‌ای', 'אצווה', 'بیچ'], ['Stream', 'تدفق', 'جریان', 'זרם', 'مسلسل بہاؤ'],
+];
+const OPENING = new RegExp(`^(${LEADS.map((r) => r[0]).sort((a, b) => b.length - a.length).join('|')})(?: (\\d{4}-\\d\\d-\\d\\d))?\\.(?= |$)`);
+// Returns { info(sections), text(string), key(string) }: the same things in the language, and unknown ones as they are.
 export function calmWords(lang) {
   const at = ['ar', ...LANGS].indexOf(String(lang ?? '').split('-')[0]) + 1;
-  if (!at) return { info: (x) => x, text: (x) => x };
+  if (!at) return { info: (x) => x, text: (x) => x, key: (x) => x };
   const of = (rows, s) => rows.find((r) => r[0] === s)?.[at];
   const heading = (t) => of(HEADINGS, t) ?? (t?.endsWith(' of the flow') && of(HEADINGS, t.slice(0, -12)) ? `${of(HEADINGS, t.slice(0, -12))} (${['المسار', 'مسیر', 'מסלול', 'راستہ'][at - 1]})` : t);
   const named = (s) => { const i = s.indexOf(': '), n = of(NAMES, s.slice(0, i)); return i > 0 && n ? n + s.slice(i) : s; };
   const item = (it, facts) => (!facts ? it : typeof it === 'string' ? named(it) : { ...it, text: named(it.text) });
   return {
+    key: (s) => of(KEY, s) ?? s,
     info: (list) => list.map((s) => ({ ...s, title: heading(s.title), items: s.items.map((it) => item(it, ['Facts', 'Follows'].includes(s.title))) })),
     text: (s) => {
       for (const r of TEXTS) {
@@ -102,7 +118,9 @@ export function calmWords(lang) {
         if (b === undefined ? s === a : s.startsWith(a) && s.endsWith(b) && s.length > a.length + b.length) return r[at].replace('{}', () => s.slice(a.length, s.length - b.length));
       }
       for (const r of ENDS) if (` ${s}`.endsWith(r[0])) return (` ${s}`.slice(0, -r[0].length) + r[at]).trim();
-      return s;
+      // The date stands on its own (U+2066, U+2069): between letters that run from the right its parts would change places.
+      return s.replace(OPENING, (_, lead, date) => `${of(LEADS, lead)}${date ? ` \u2066${date}\u2069` : ''}.`.replace('- ', '-'))
+        .replace(/(^|[.!?] )Why: /, (_, before) => `${before}${of(LEADS, 'Why')}: `);
     },
   };
 }

@@ -56,11 +56,11 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 | Limit | Target | Now |
 |---|---|---|
 | Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 2000 (1995 in 0.1.14) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 9243 |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 9262 |
 | `SKILL.md` | ≤ 150 lines | 64 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–85.9 s; six short ones are under 45 s (46, 49, 50, 52, 53, 56); the stories of 44, 45, 47, 51, 54 and 55 are short on purpose |
-| Node tests | all pass | 1159 of 1159, with Python, Playwright and Chromium at hand |
+| Node tests | all pass | 1160 of 1160, with Python, Playwright and Chromium at hand |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 
