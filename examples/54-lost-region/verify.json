@@ -14,7 +14,7 @@
       "steps": 2,
       "durations": [
         6.95,
-        6.454
+        6.501
       ],
       "controls_playing": {
         "next": true,
@@ -33,11 +33,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00502
+        "resume_diff": 0.0051
       },
       "loop": {
-        "sum_1x_s": 13.4,
-        "measured_8x_to_1x_s": 14.7,
+        "sum_1x_s": 13.5,
+        "measured_8x_to_1x_s": 14.8,
         "in_45_90": false,
         "per_step_s": [
           7.0,
@@ -60,7 +60,7 @@
       "steps": 3,
       "durations": [
         6.06,
-        6.542,
+        6.589,
         6.78
       ],
       "controls_playing": {
@@ -81,15 +81,15 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00925
+        "resume_diff": 0.00878
       },
       "loop": {
         "sum_1x_s": 19.4,
-        "measured_8x_to_1x_s": 19.7,
+        "measured_8x_to_1x_s": 21.2,
         "in_45_90": false,
         "per_step_s": [
           6.1,
-          6.5,
+          6.6,
           6.8
         ]
       },
@@ -108,8 +108,8 @@
       "first": 6,
       "steps": 2,
       "durations": [
-        6.654,
-        7.732
+        6.701,
+        7.779
       ],
       "controls_playing": {
         "next": true,
@@ -128,15 +128,15 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00582
+        "resume_diff": 0.00574
       },
       "loop": {
-        "sum_1x_s": 14.4,
-        "measured_8x_to_1x_s": 14.8,
+        "sum_1x_s": 14.5,
+        "measured_8x_to_1x_s": 14.7,
         "in_45_90": false,
         "per_step_s": [
           6.7,
-          7.7
+          7.8
         ]
       },
       "visible": {
@@ -217,7 +217,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.03,
+    "baked_scale": 1.01,
     "readable_natural": {
       "chars": 900,
       "small": 0,
@@ -237,7 +237,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 240.7,
+      "mean_grey": 240.8,
       "controls": {
         "story": 220.7,
         "back": 213.2,
@@ -253,7 +253,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 24.0,
+      "mean_grey": 23.8,
       "controls": {
         "story": 57.3,
         "back": 64.0,
@@ -275,10 +275,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "01a563dd0db1",
+    "original": "1667cd0efce9",
     "rebuilds": [
-      "01a563dd0db1",
-      "01a563dd0db1"
+      "1667cd0efce9",
+      "1667cd0efce9"
     ],
     "identical": true
   },
@@ -288,6 +288,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 4,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 32,
+    "layerGap": 56,
+    "direction": "RIGHT"
   }
 }

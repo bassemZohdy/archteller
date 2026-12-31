@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 97.0,
+  "html_kb": 97,
   "steps": 18,
   "console_errors": [],
   "external_requests": [],
@@ -35,17 +35,17 @@
       },
       "pause": {
         "frozen": true,
-        "paused_diff": 0.0,
+        "paused_diff": 0,
         "running_while_paused": 0,
         "resume_diff": 0.00953
       },
       "loop": {
         "sum_1x_s": 21.6,
-        "measured_8x_to_1x_s": 23.0,
+        "measured_8x_to_1x_s": 23,
         "in_45_90": false,
         "per_step_s": [
           4.3,
-          5.0,
+          5,
           6.7,
           2.3,
           3.2
@@ -87,18 +87,18 @@
       },
       "pause": {
         "frozen": true,
-        "paused_diff": 0.0,
+        "paused_diff": 0,
         "running_while_paused": 0,
         "resume_diff": 0.00528
       },
       "loop": {
         "sum_1x_s": 16.3,
-        "measured_8x_to_1x_s": 18.0,
+        "measured_8x_to_1x_s": 18,
         "in_45_90": false,
         "per_step_s": [
           3.1,
           6.9,
-          4.0,
+          4,
           2.3
         ]
       },
@@ -138,7 +138,7 @@
       },
       "pause": {
         "frozen": true,
-        "paused_diff": 0.0,
+        "paused_diff": 0,
         "running_while_paused": 0,
         "resume_diff": 0.00571
       },
@@ -150,7 +150,7 @@
           3.4,
           5.3,
           2.3,
-          2.0
+          2
         ]
       },
       "visible": {
@@ -190,7 +190,7 @@
       },
       "pause": {
         "frozen": true,
-        "paused_diff": 0.0,
+        "paused_diff": 0,
         "running_while_paused": 0,
         "resume_diff": 0.00606
       },
@@ -203,7 +203,7 @@
           4.3,
           4.6,
           2.9,
-          2.0
+          2
         ]
       },
       "visible": {
@@ -293,7 +293,7 @@
         "pp": 218.5,
         "next": 214.1,
         "loop": 219.3,
-        "fit": 215.0,
+        "fit": 215,
         "spread": 215.6,
         "theme": 217.3,
         "rate": 227.3
@@ -305,7 +305,7 @@
       "mean_grey": 22.6,
       "controls": {
         "story": 50.2,
-        "back": 64.0,
+        "back": 64,
         "pp": 59.7,
         "next": 62.4,
         "loop": 59.1,
@@ -337,6 +337,9 @@
     "crossings": 0,
     "againstFlow": 2,
     "bends": 24,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 24,
+    "layerGap": 34,
+    "direction": "DOWN"
   }
 }

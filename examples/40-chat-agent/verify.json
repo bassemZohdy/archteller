@@ -1,5 +1,5 @@
 {
-  "label": "40-chat-agent",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 85.0,
@@ -26,16 +26,16 @@
     "resume_diff": 0.00586
   },
   "durations": [
-    20.78,
-    19.477
+    23.113,
+    21.943
   ],
   "loop": {
-    "sum_1x_s": 40.3,
-    "measured_8x_to_1x_s": 40.6,
-    "in_45_90": false,
+    "sum_1x_s": 45.1,
+    "measured_8x_to_1x_s": 45.8,
+    "in_45_90": true,
     "per_step_s": [
-      20.8,
-      19.5
+      23.1,
+      21.9
     ]
   },
   "boundaries": {
@@ -110,7 +110,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.11,
+    "baked_scale": 1.01,
     "readable_natural": {
       "chars": 1107,
       "small": 0,
@@ -130,7 +130,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.9,
+      "mean_grey": 242.2,
       "controls": {
         "back": 215.4,
         "pp": 221.0,
@@ -145,7 +145,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 24.2,
+      "mean_grey": 23.6,
       "controls": {
         "back": 62.0,
         "pp": 57.3,
@@ -166,10 +166,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "3d8fa39c9761",
+    "original": "f0cca382ea02",
     "rebuilds": [
-      "3d8fa39c9761",
-      "3d8fa39c9761"
+      "f0cca382ea02",
+      "f0cca382ea02"
     ],
     "identical": true
   },
@@ -179,6 +179,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 12,
-    "groupPass": 8
+    "groupPass": 8,
+    "shortestWire": 32,
+    "layerGap": 48,
+    "direction": "RIGHT"
   }
 }

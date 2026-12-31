@@ -360,7 +360,7 @@ export function assemble(arch, layer = null) {
   // The labels the reader made from descriptions and interfaces: the build may drop one that finds no room; one the author wrote stays.
   const written = new Set((L.links ?? []).filter((e) => Object.hasOwn(e.rest, 'label')).map((e) => e.id));
   const autoLabels = new Set(fit.links.filter((l) => l.label && !written.has(l.id)).map((l) => l.id));
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels, pages: arch.pages ?? [], beside: arch.beside ?? [] }, enumerable: true });
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true, autoLabels, turns: L.presentation?.direction === undefined, pages: arch.pages ?? [], beside: arch.beside ?? [] }, enumerable: true });
   return out;
 }
 

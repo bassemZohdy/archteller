@@ -7,7 +7,8 @@ import { die } from './layout-checks.mjs';
 import { finosSymbols } from './finos.mjs';
 import { badgesUsed, moreCss } from './more-badges.mjs';
 import { buildDetails } from './detail-pages.mjs';
-import { pictureWithLabels, said, storiesOf } from './picture.mjs';
+import { said, storiesOf } from './picture.mjs';
+import { clearPicture, roomOf } from './spacing.mjs';
 import { textWidth } from './metrics.mjs';
 import { movedTitle } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
@@ -59,7 +60,7 @@ type.expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
 const rnd = (v) => Math.round(v * 10) / 10;
 // One layout for the page (picture.mjs); the spec it returns is the one that was drawn, less the labels that found no room (TASK-219).
-const picture = await pictureWithLabels(spec), { geo, edges, use, chipW, badgeW, view } = picture;
+const picture = await clearPicture(spec), { geo, edges, use, chipW, badgeW, view } = picture;
 spec = picture.spec;
 warnings.push(...picture.warnings);
 
@@ -82,9 +83,8 @@ const scale = Math.min(1272 / view[2], stageH / view[3]);
 // The refusal asks a different question: how many 1280x720 screens the picture itself takes, so it keeps the 588 px stage for
 // every spec. The start mode (DATA.scale, below) uses the stage the page really has.
 const screensScale = Math.min(1272 / view[2], 588 / view[3]);
-// A picture that does not fit 1280x720 at readable size no longer fails: the page opens it at natural size
-// (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Only a picture that
-// would need excessive scrolling still fails — split it instead of shipping an unreadable sprawl.
+// A picture that does not fit 1280x720 at readable size opens at natural size (12 px text, scrolling on both axes), and the Fit button
+// gives the scaled overview. Only one that would need excessive scrolling fails: split it instead of shipping an unreadable sprawl.
 if (screensScale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / screensScale).toFixed(1)} screens at 1280x720`,
   tooLargeFix(spec));
 const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
@@ -181,8 +181,8 @@ makeDir(outDir);
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8').replace(/\r\n/g, '\n') !== html; // a CRLF checkout holds the same page
 writeFileSync(page, html);
-const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow && spec.side !== 'both', groups: typeOf(spec).bands ? [] : geo.groups,
-  nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
+const quality = { ...layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow && spec.side !== 'both', groups: typeOf(spec).bands ? [] : geo.groups,
+  nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) }), ...roomOf(picture) };
 // A verdict describes specific page bytes. Never carry a previous pass into a changed build.
 const vj = join(outDir, 'verify.json'), prior = !changed && existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 // Unchanged counts leave the file alone, so a rebuild does not reformat what verify.py wrote.

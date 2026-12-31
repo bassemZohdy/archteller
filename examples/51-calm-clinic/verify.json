@@ -13,11 +13,11 @@
       "first": 1,
       "steps": 5,
       "durations": [
-        2.215,
-        2.491,
-        3.718,
-        2.621,
-        2.491
+        2.251,
+        2.527,
+        3.839,
+        2.682,
+        2.527
       ],
       "controls_playing": {
         "next": true,
@@ -37,17 +37,17 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00706
+        "resume_diff": 0.00687
       },
       "loop": {
-        "sum_1x_s": 13.5,
+        "sum_1x_s": 13.8,
         "measured_8x_to_1x_s": 14.7,
         "in_45_90": false,
         "per_step_s": [
-          2.2,
+          2.3,
           2.5,
-          3.7,
-          2.6,
+          3.8,
+          2.7,
           2.5
         ]
       },
@@ -66,8 +66,8 @@
       "first": 6,
       "steps": 2,
       "durations": [
-        2.409,
-        2.197
+        2.469,
+        2.257
       ],
       "controls_playing": {
         "next": true,
@@ -86,15 +86,15 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.0043
+        "resume_diff": 0.00423
       },
       "loop": {
-        "sum_1x_s": 4.6,
+        "sum_1x_s": 4.7,
         "measured_8x_to_1x_s": 4.9,
         "in_45_90": false,
         "per_step_s": [
-          2.4,
-          2.2
+          2.5,
+          2.3
         ]
       },
       "visible": {
@@ -157,7 +157,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.04,
+    "baked_scale": 1.01,
     "readable_natural": {
       "chars": 868,
       "small": 0,
@@ -177,7 +177,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.0,
+      "mean_grey": 242.1,
       "controls": {
         "story": 225.4,
         "back": 213.2,
@@ -193,7 +193,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.2,
+      "mean_grey": 22.0,
       "controls": {
         "story": 53.0,
         "back": 64.0,
@@ -215,10 +215,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "22aee26d53de",
+    "original": "8e35cfe59d72",
     "rebuilds": [
-      "22aee26d53de",
-      "22aee26d53de"
+      "8e35cfe59d72",
+      "8e35cfe59d72"
     ],
     "identical": true
   },
@@ -228,6 +228,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 6,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 183,
+    "layerGap": 40,
+    "direction": "RIGHT"
   }
 }

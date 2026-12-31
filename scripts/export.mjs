@@ -194,7 +194,8 @@ export function bakeSpec(specPath) {
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
     if (built.status !== 0) { process.stderr.write(built.stderr); clean(); process.exit(built.status || 1); } // exit skips finally
-    return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
+    // direction: the one the build laid the picture out in (TASK-249), beside the data of the page and not in it.
+    return Object.defineProperty(bakedData(readFileSync(join(tmp, 'index.html'), 'utf8')), 'direction', { value: JSON.parse(readFileSync(join(tmp, 'verify.json'), 'utf8')).layout?.direction });
   } finally { clean(); }
 }
 

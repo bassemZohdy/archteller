@@ -15,7 +15,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `dir` | no | `"rtl"` or `"ltr"`, when the direction should not follow `lang`: an Arabic text over a diagram that stays left to right, for example. The page's own words are translated on right-to-left pages only |
 | `features` | no | optional page features, a unique list from `"3d"` and `"voice"`; see "Optional page features" below |
 | `diagram` | no | `"layered"` (default: architecture, flow, state machine), `"sequence"`, `"timeline"`, `"entity"`, `"class"`, `"swimlane"`, `"deployment"` or `"tree"` (also mind maps). `references/types.md` says when to use each; the sections below give their fields |
-| `direction` | no | `"RIGHT"` (default) or `"DOWN"`; layers become rows in `DOWN` |
+| `direction` | no | `"RIGHT"` (default) or `"DOWN"`; layers become rows in `DOWN`. With a CALM file the default is the clearer of the two |
 | `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
 | `lightTheme` | no | the same keys for the light theme |
 | `pacing` | no | `{speed, minHop, dwell, tail}`; defaults 330 px/s, 0.34 s, 0.5 s, 1.2 s |
@@ -77,7 +77,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - `hidden: [steps]` lists the steps in which the box is not drawn at all. Its cards stay. A boundary that a step hides cannot be `closed` or `zoom`ed to in that step, and the check says so.
 - `closed: [steps]` lists the steps in which the boundary is drawn as one solid box at its full size, with its icon, title and `sub` lines in the middle. Its cards, their badges and chips, its inner boundaries and the wires between them are hidden, and a wire to the outside ends at the edge of the box. The layout is always the one with everything open. It is part of the story, so the exports draw it too. On the page the box is a button: it opens and zooms in, its title row closes it again, and the next step returns to the spec.
 - `sub: ["[Software system]", ...]` gives the lines under the title of a closed box. They show only while it is closed.
-- Spacing inside a box ELK lays out (no `spanLayers`): `gapNode` is the space between rows (default 42), `gapLayer` the space between columns (default 36) and `padBottom` the space under the last card (default 28). `gapLayer` matters only when the box holds more than one column, as in a deployment diagram: raise it when a link label or chip needs room, lower it when the picture is too wide.
+- Spacing inside a box ELK lays out (no `spanLayers`): `gapNode` is the space between rows (default 42), `gapLayer` the space between columns (without it, the build picks 36 to 72) and `padBottom` the space under the last card (default 28). `gapLayer` matters only when the box holds more than one column, as in a deployment diagram: raise it when a link label or chip needs room, lower it when the picture is too wide.
 - `titleTop: true` puts the title at the top of such a box instead of the bottom. Deployment boundaries and `spanLayers` groups have it at the top already.
 
 ### Large diagrams and evidence discipline

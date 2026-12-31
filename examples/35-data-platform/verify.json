@@ -1,5 +1,5 @@
 {
-  "label": "35-data-platform",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 85.9,
@@ -24,21 +24,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00652
+    "resume_diff": 0.00897
   },
   "durations": [
-    21.772,
-    12.016,
-    12.616
+    24.839,
+    13.393,
+    13.949
   ],
   "loop": {
-    "sum_1x_s": 46.4,
-    "measured_8x_to_1x_s": 47.2,
+    "sum_1x_s": 52.2,
+    "measured_8x_to_1x_s": 54.1,
     "in_45_90": true,
     "per_step_s": [
-      21.8,
-      12.0,
-      12.6
+      24.8,
+      13.4,
+      13.9
     ]
   },
   "boundaries": {
@@ -49,16 +49,16 @@
   },
   "follow": {
     "scrollable_px": [
-      198,
+      374,
       0
     ],
     "wire_overflow_px": [
-      38,
+      214,
       0
     ],
     "applies": true,
     "followed_to": [
-      198,
+      165,
       0
     ],
     "follows": true,
@@ -99,19 +99,19 @@
   },
   "mode": {
     "initial": "natural",
-    "baked_scale": 0.87,
+    "baked_scale": 0.77,
     "readable_natural": {
-      "chars": 1232,
+      "chars": 1233,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 40
     },
     "readable_fit": {
-      "chars": 1241,
+      "chars": 1242,
       "small": 198,
-      "min_px": 10.4,
-      "pct_under_12": 16,
+      "min_px": 9.3,
+      "pct_under_12": 15.9,
       "elements": 40
     },
     "ok": true
@@ -119,7 +119,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.7,
+      "mean_grey": 242.8,
       "controls": {
         "back": 215.4,
         "pp": 221.4,
@@ -134,7 +134,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.3,
+      "mean_grey": 22.2,
       "controls": {
         "back": 61.9,
         "pp": 56.7,
@@ -155,10 +155,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "515526a6caf9",
+    "original": "5fee6d99d8c7",
     "rebuilds": [
-      "515526a6caf9",
-      "515526a6caf9"
+      "5fee6d99d8c7",
+      "5fee6d99d8c7"
     ],
     "identical": true
   },
@@ -168,6 +168,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 16,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 32,
+    "layerGap": 48,
+    "direction": "RIGHT"
   }
 }

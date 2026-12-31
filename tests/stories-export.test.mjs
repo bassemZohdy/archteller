@@ -227,6 +227,7 @@ with sync_playwright() as p:
     b.close()
 `;
 
+// The hashes are those of the pictures since TASK-249, which gave the wires more room.
 test('TASK-182.4 the steps and document exports of three examples are byte-identical to the export before this change', () => {
   const ex = (name) => join(root, 'examples', name, 'spec.json');
   const out = tempDir('asb-182-4-bytes-');
@@ -236,12 +237,12 @@ test('TASK-182.4 the steps and document exports of three examples are byte-ident
     return dest;
   };
   const cases = [
-    [exp('01-monolith-to-services', [], 'a'), 'step-1.svg', '32e25b4cdb3ff64f2bda62806c4d6b7dc909c86dc921ab420ff8522771681c29'],
-    [exp('01-monolith-to-services', ['--profile', 'document', '--animated'], 'b'), 'diagram-animated.svg', 'b5dc988a5266865cfb30b9c88c60c0ce5e32f39e8458e812c59f9dfa7c1bb63c'],
+    [exp('01-monolith-to-services', [], 'a'), 'step-1.svg', '961b2b6358e506fc4444b21f22d39549fdb42c52782da1a1eb41d33bd563a4d4'],
+    [exp('01-monolith-to-services', ['--profile', 'document', '--animated'], 'b'), 'diagram-animated.svg', 'd61585f175633e497a83d53ab3bbce07b71f88cf4cfdca4c227c09a636299999'],
     [exp('01-monolith-to-services', ['--profile', 'document'], 'c'), 'summary.md', '850bfc7bc5999a8d1063dc07ed4d72ba16a5d48b59a4deba0bb9b257fe37ada6'],
-    [exp('04-smart-city-agent', ['--theme', 'light'], 'd'), 'step-1.svg', '8b52873eba3c393bf41e86d202ab8477c37812dc8a654e026458b3615795ce27'],
-    [exp('04-smart-city-agent', ['--profile', 'document'], 'e'), 'diagram.svg', 'b47e8ff916ebed0984caff7598d53bb294f0498d706ba31aef6836b5e082d4d6'],
-    [exp('03-building-access-policy', ['--profile', 'document', '--theme', 'dark'], 'f'), 'diagram.svg', '7fad480f61a6d8349cefe62ec42a21b7a8fc5754d357ef2b12c52eef83408b62'],
+    [exp('04-smart-city-agent', ['--theme', 'light'], 'd'), 'step-1.svg', 'f9d119984c1d9a0359ccfe72e3e79cdb93ee55fd59ff6d6c866949a31515b6da'],
+    [exp('04-smart-city-agent', ['--profile', 'document'], 'e'), 'diagram.svg', '67126ba862022376581ce1a46e9cd55b54b5ed2db8f376ce70b865b6970f5dde'],
+    [exp('03-building-access-policy', ['--profile', 'document', '--theme', 'dark'], 'f'), 'diagram.svg', '59292ec043869e794a18073c393ae2fc2f93f3fd77dee4079e4f827e7ceb469e'],
   ];
   for (const [dir, name, hash] of cases) assert.equal(sha(join(dir, name)), hash, `${dir}/${name} changed`);
 });

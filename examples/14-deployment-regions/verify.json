@@ -1,5 +1,5 @@
 {
-  "label": "14-deployment-regions",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 106.3,
@@ -24,21 +24,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00519
+    "resume_diff": 0.00501
   },
   "durations": [
-    15.257,
-    27.807,
-    40.957
+    15.657,
+    28.34,
+    41.89
   ],
   "loop": {
-    "sum_1x_s": 84.0,
-    "measured_8x_to_1x_s": 86.0,
+    "sum_1x_s": 85.9,
+    "measured_8x_to_1x_s": 86.9,
     "in_45_90": true,
     "per_step_s": [
-      15.3,
-      27.8,
-      41.0
+      15.7,
+      28.3,
+      41.9
     ]
   },
   "boundaries": {
@@ -113,7 +113,7 @@
   },
   "mode": {
     "initial": "fit",
-    "baked_scale": 1.03,
+    "baked_scale": 1.0,
     "readable_natural": {
       "chars": 588,
       "small": 0,
@@ -171,10 +171,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "068a210f34d9",
+    "original": "1fdd07f5e117",
     "rebuilds": [
-      "068a210f34d9",
-      "068a210f34d9"
+      "1fdd07f5e117",
+      "1fdd07f5e117"
     ],
     "identical": true
   },
@@ -184,6 +184,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 6,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 45,
+    "layerGap": 56,
+    "direction": "RIGHT"
   }
 }

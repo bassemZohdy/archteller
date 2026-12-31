@@ -7,7 +7,7 @@ compatibility: Requires Node 22 or later and the archteller command line tool, w
 
 # ArchTeller
 
-One HTML file, no network, no runtime libraries. The `archteller` package runs ELK once at build time; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
+One HTML file, no network, no runtime libraries. The `archteller` package runs ELK at build time only; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
 
 ## When to use / not use
 - Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts; a process or activity flow, a state machine, a call sequence or a project timeline told in steps; a data model, a class model, a swimlane process, a deployment view, a tree or a mind map built up step by step.

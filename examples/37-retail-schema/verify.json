@@ -1,5 +1,5 @@
 {
-  "label": "37-retail-schema",
+  "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
   "html_kb": 85.0,
@@ -24,21 +24,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01399
+    "resume_diff": 0.01373
   },
   "durations": [
-    24.202,
-    15.34,
-    13.605
+    24.402,
+    15.49,
+    13.655
   ],
   "loop": {
-    "sum_1x_s": 53.1,
-    "measured_8x_to_1x_s": 53.6,
+    "sum_1x_s": 53.5,
+    "measured_8x_to_1x_s": 55.5,
     "in_45_90": true,
     "per_step_s": [
-      24.2,
-      15.3,
-      13.6
+      24.4,
+      15.5,
+      13.7
     ]
   },
   "boundaries": {
@@ -141,10 +141,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "990fb710ef1d",
+    "original": "2deebb961908",
     "rebuilds": [
-      "990fb710ef1d",
-      "990fb710ef1d"
+      "2deebb961908",
+      "2deebb961908"
     ],
     "identical": true
   },
@@ -154,6 +154,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 14,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 24,
+    "layerGap": 72,
+    "direction": "RIGHT"
   }
 }

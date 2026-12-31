@@ -3,6 +3,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 0,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 112,
+    "layerGap": 48,
+    "direction": "DOWN"
   }
 }

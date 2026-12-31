@@ -19,7 +19,7 @@ npx --no-install archteller verify spec.json out/ --shots shots/
 
 ## Layout quality counts
 
-`build` prints, and writes under `layout` in `verify.json`, four counts: `crossings` (edge-to-edge), `againstFlow` (links that run against `direction`), `bends` (total) and `groupPass` (links that run through a group box neither end belongs to). Changing the HTML clears the old verification verdict even if the counts stay the same. Run verification again to record a fresh verdict. The counts are report only and the checks above still decide pass or fail. `tests/layout-quality.test.mjs` fails when an example's crossings rise above its recorded value.
+`build` prints, and writes under `layout` in `verify.json`, four counts: `crossings` (edge-to-edge), `againstFlow` (links that run against `direction`), `bends` (total) and `groupPass` (links that run through a group box neither end belongs to). Where ELK lays the diagram out, three more fields say what the build chose: `shortestWire` (the shortest straight run at an arrowhead, in px), `layerGap` and `direction` (see "Room for the wires" in `layout-hints.md`). Changing the HTML clears the old verification verdict even if the counts stay the same. Run verification again to record a fresh verdict. The counts are report only and the checks above still decide pass or fail. `tests/layout-quality.test.mjs` fails when an example's crossings rise above its recorded value.
 
 ## Warnings
 

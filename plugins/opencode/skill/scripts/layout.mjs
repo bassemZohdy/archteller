@@ -142,17 +142,17 @@ export function bundled(spec) {
 // can fix a tangle: when two links of one card cross, swap their two ports and lay out again, so the links
 // leave the card in the order of where they go. Tries every tangle of a round, keeps any swap that lowers the total
 // crossing count, and stops when a round helps nowhere (at most 40 re-layouts).
-// most: the layouts it may spend in all; what it has by then is the answer.
-export async function layout(spec, { most = Infinity } = {}) {
+// most: the layouts it may spend in all; what it has by then is the answer. room: the pixels between two layers and beside one (spacing.mjs).
+export async function layout(spec, { most = Infinity, room = { layers: 34, wires: 10 } } = {}) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
-  if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, layout);
+  if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, (half) => layout(half, { room }));
   spec.nodes.forEach((n) => { n.ports ??= []; }); // every card carries the array, linked or not
   // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
   let spent = 0;
   const settle = async () => {
     spent++;
-    let best = await elkLayout(spec), count = tangles(best, spec), tries = 0;
+    let best = await elkLayout(spec, room), count = tangles(best, spec), tries = 0;
     for (let round = 0; round < 6 && count.length && tries < 40; round++) {
       let improved = false;
       for (const [x, ea, eb] of count) {
@@ -163,7 +163,7 @@ export async function layout(spec, { most = Infinity } = {}) {
         if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) continue; // different sides cannot swap: try the next tangle (no re-layout spent)
         tries++; spent++; // the budget counts re-layouts, not tangles examined
         [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
-        const next = await elkLayout(spec);
+        const next = await elkLayout(spec, room);
         if (total(next, spec) < total(best, spec)) { best = next; count = tangles(next, spec); improved = true; break; }
         [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; // no better: put the ports back and try the next tangle
       }
@@ -206,7 +206,7 @@ function tangles(geo, spec) {
   return out;
 }
 
-async function elkLayout(spec) {
+async function elkLayout(spec, room) {
   // elkjs is loaded here, not at the top: validate and types import this module but never lay out, and the engine is big.
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js');
   const mkNode = (n) => {
@@ -224,7 +224,7 @@ async function elkLayout(spec) {
         ...(n.spread ? [o('portAlignment.default', 'DISTRIBUTED')] : [])) };
   };
   const compounds = Object.fromEntries((spec.groups || []).filter((g) => !g.spanLayers).map((g) => [g.id,
-    { id: 'grp_' + g.id, children: [], edges: [], layoutOptions: opts(o('padding', `[top=26,left=10,bottom=${g.padBottom ?? 28},right=10]`), o('spacing.nodeNode', g.gapNode ?? 42), ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(g.gapLayer ?? 36)], o('partitioning.partition', g.layer),
+    { id: 'grp_' + g.id, children: [], edges: [], layoutOptions: opts(o('padding', `[top=26,left=10,bottom=${g.padBottom ?? 28},right=10]`), o('spacing.nodeNode', g.gapNode ?? 42), ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(g.gapLayer ?? Math.max(36, room.layers))], o('partitioning.partition', g.layer),
       // The title row (icon, caps text, fold caret) must fit the box: ELK sizes a compound from its children only.
       o('nodeSize.constraints', 'MINIMUM_SIZE'), o('nodeSize.minimum', `(${Math.ceil(groupTitleW(g))}, 0)`)) }]));
   const roots = [], top = [];
@@ -234,8 +234,8 @@ async function elkLayout(spec) {
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
       o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', typeOf(spec).nested ? 'false' : 'true'),
       ...(bundled(spec) ? [o('layered.mergeEdges', 'true')] : []),
-      o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
-      ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(typeOf(spec).layerGap ?? 34)],
+      o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('layered.spacing.edgeNodeBetweenLayers', room.wires), o('layered.spacing.edgeEdgeBetweenLayers', 10),
+      o('layered.spacing.nodeNodeBetweenLayers', Math.max(typeOf(spec).layerGap ?? 0, room.layers)),
       ['org.eclipse.elk.layered.crossingMinimization.forceNodeModelOrder', 'true'],
       ['org.eclipse.elk.layered.considerModelOrder.strategy', 'NODES_AND_EDGES'],
       ['org.eclipse.elk.layered.nodePlacement.strategy', 'NETWORK_SIMPLEX'],

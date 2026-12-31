@@ -22,25 +22,25 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
     "resume_diff": 0.02395
   },
   "durations": [
-    5.0,
-    5.0,
-    5.0,
-    5.0
+    5,
+    5,
+    5,
+    5
   ],
   "loop": {
-    "sum_1x_s": 20.0,
+    "sum_1x_s": 20,
     "measured_8x_to_1x_s": 21.3,
     "in_45_90": false,
     "per_step_s": [
-      5.0,
-      5.0,
-      5.0,
-      5.0
+      5,
+      5,
+      5,
+      5
     ]
   },
   "boundaries": {
@@ -121,7 +121,7 @@
       "controls": {
         "back": 215.4,
         "pp": 220.3,
-        "next": 217.0,
+        "next": 217,
         "loop": 220.2,
         "fit": 216.8,
         "view3d": 219.4,
@@ -135,14 +135,14 @@
       "applied": true,
       "mean_grey": 21.8,
       "controls": {
-        "back": 62.0,
+        "back": 62,
         "pp": 56.2,
         "next": 61.4,
         "loop": 57.5,
         "fit": 60.6,
         "view3d": 59.1,
         "spread": 60.2,
-        "theme": 58.0,
+        "theme": 58,
         "rate": 50.7
       },
       "controls_off_theme": []
@@ -168,6 +168,9 @@
     "crossings": 0,
     "againstFlow": 0,
     "bends": 14,
-    "groupPass": 0
+    "groupPass": 0,
+    "shortestWire": 24,
+    "layerGap": 34,
+    "direction": "DOWN"
   }
 }
