@@ -25,6 +25,7 @@ export function mirror(data, lang, made = false) {
     const say = calmWords(lang), told = (x) => (x.info ? { ...x, info: say.info(x.info) } : x);
     for (const key of ['nodes', 'edges', 'groups', 'steps', 'stories']) if (data[key]) data[key] = data[key].map(told);
     if (data.info) data.info = say.info(data.info);
+    data.legend = data.legend.map((k) => (k.label ? { ...k, label: say.key(k.label) } : k));
     data.steps = data.steps.map((s) => ({ ...s, title: say.text(s.title), caption: say.text(s.caption) }));
   }
   const words = badgeWords(lang);
