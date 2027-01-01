@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.16] - 2027-01-01
+
+The build gives wires more room by itself, a CALM file without a flow becomes a still page, and the page's own words come in Persian, Hebrew and Urdu too.
+
 ### Added
 
 - **TASK-248** — A CALM file without a flow or a decision is no longer refused: its page is a picture at rest, with every part, its wires and its texts, and no player. Details lists the parts with their descriptions, the document export lists them too, and `verify` checks that the page stands still. Parts that no wire connects are drawn as well.

@@ -1,8 +1,8 @@
 # RESULT — ArchTeller skill
 
-The source checkout, measured on 2026-12-31 on the version after 0.1.15, with longer wires, still pages and three more languages (TASK-245, TASK-248, TASK-249). The record of the first runs (November 2026: requirements, change test, cold-start runs) was removed on 2026-12-30; it is in this file at the tag `v0.1.13`.
+The source checkout, measured for version 0.1.16 (2026-12-31, pages unchanged since). The record of the first runs (November 2026: requirements, change test, cold-start runs) was removed on 2026-12-30; it is in this file at the tag `v0.1.13`.
 
-## Current state (2026-12-31, after 0.1.15)
+## Current state (version 0.1.16)
 
 Forty-one examples (four of 0.1.14 that repeated others went, and four came), each rebuilt and run through `scripts/verify.py` in headless Chromium on Linux at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Six examples tell several stories (44, 45, 47, 51, 54 and 55); there every story passes the gates by itself, and the table gives its shortest and its longest loop.
 

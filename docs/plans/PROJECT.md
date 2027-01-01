@@ -32,6 +32,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Revisions
 
+- 2027-01-01 · Version 0.1.16 prepared (TASK-252): longer wires, still pages for CALM files without a flow, the page's words in four languages; the scope change is TASK-248 in the decision of 2026-12-25 above.
 - 2026-12-31 · Version 0.1.15 prepared (TASK-247): right-to-left pages with Arabic words, recordings of the 3D view, four other examples; the decision of 2026-12-30 on TASK-242 above.
 - 2026-12-31 · Right-to-left pages, recordings of the 3D view and four other examples on `main`, not released (TASK-241 to TASK-244), then checked and documented (TASK-246); the scope change is the decision of 2026-12-30 above.
 - 2026-12-30 · Version 0.1.14 prepared (TASK-240): full coverage of CALM 1.4, `export --spec`, a Claude plugin that installs nothing; the decisions of 2026-12-30 above.
