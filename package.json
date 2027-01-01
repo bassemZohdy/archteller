@@ -1,6 +1,6 @@
 {
   "name": "archteller",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "type": "module",
   "description": "Animated step-by-step diagrams as one offline HTML file: architecture (C4 levels and FINOS CALM files included), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "license": "MIT",

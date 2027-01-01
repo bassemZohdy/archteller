@@ -4,9 +4,9 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## State (2027-01-01)
 
-- Released last: 0.1.15, on npm since 2026-12-31 (tag `v0.1.15`): right-to-left pages with Arabic words, recordings of the 3D view and four other examples (TASK-241 to TASK-246). On `main` and not released: longer wires and CALM pictures that pick their direction (TASK-249), still pages for CALM files without a flow (TASK-248), the page's words in Persian, Hebrew and Urdu (TASK-245).
+- Released last: 0.1.16 (TASK-252): longer wires and CALM pictures that pick their direction (TASK-249), still pages for CALM files without a flow (TASK-248), the page's words in Persian, Hebrew and Urdu (TASK-245). Merging its pull request stages `archteller` and `opencode-archteller` on npm; nobody can install them until the maintainer approves both (Releasing, step 6). Before it: 0.1.15, on npm since 2026-12-31.
 - 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`); both packages are marked as deprecated on npm since 2027-01-01 and still work (TASK-206). Do not unpublish them: the live plugin runs one.
-- Next: 0.1.16, and nothing else is open here. The maintainer holds it until nothing is pending (2027-01-01); it needs a separate yes before anything of it is prepared. The plugin (TASK-209) waits for it.
+- Next: the maintainer approves 0.1.16 on npmjs.com and then submits the plugin (TASK-209).
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
