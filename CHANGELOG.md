@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-206** — The old npm packages `arch-storyboard` and `opencode-arch-storyboard` are marked as deprecated and name the new ones. They still work.
 - **TASK-249** — Longer wires. The build now does what the agent did by hand after a look at the screenshots, so a page is the same with the skill or without it: it tries more room between the cards and keeps the widest that fits the screen and costs no label or crossing. A picture from a CALM file turns from left to right when that is clearer, unless the second file names a `direction`. A page scrolls for this only when no picture on one screen has clear wires. `build --json` gives `shortestWire`, `layerGap` and `direction`. Pages built again can look different.
 
 ### Fixed
