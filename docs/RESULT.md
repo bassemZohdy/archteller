@@ -91,7 +91,7 @@ The default comparison remains focused on diagram parts. Use `diff --full --json
 
 - A rebuild that changes the HTML now clears the prior verification verdict. Tests also compare each committed page against a fresh build so keyboard tests cannot silently exercise older code.
 - Browser checks exercised keyboard focus, folded groups, step descriptions, pause, restart and the offline page. The accessibility assertions inspect the DOM and keyboard behavior. A manual screen-reader session remains separate.
-- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. TASK-091 has since brought it to zero (see the changelog). No transitive major versions were forced.
+- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. TASK-091 brought it to zero, and TASK-251 again after new advisories (see the changelog). No transitive major versions were forced.
 
 ## Not tested / not claimed
 

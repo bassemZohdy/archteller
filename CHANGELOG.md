@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **TASK-249** — Two spacing settings had a name ELK does not know, so it ignored them.
 - **TASK-249** — A build lays the same picture out once, not each time its searches come back to it.
+- **TASK-251** — `npm audit` reports 0 again. New advisories for `glob` and `ws` touched only the development dependencies, never what a user installs: `@opencode/plugin` goes from 2.5.1 to 2.7.0 and `ajv` from 8.20.0 to 8.21.0. The `overrides` are still needed.
 
 ## [0.1.15] - 2026-12-31
 
