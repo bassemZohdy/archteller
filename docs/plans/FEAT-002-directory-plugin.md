@@ -16,7 +16,7 @@ Ship arch-storyboard so Anthropic's plugin directory accepts it without Verified
 ## Out of scope
 
 - Verified status, a domain and appeals.
-- Publishing to npm and submitting in the portal: both are manual steps (see Open questions).
+- Publishing to npm and submitting in the portal: both are manual steps (done for 1.x; the new submission is TASK-209).
 - Changing the spec format or the generated HTML.
 
 ## Decisions
@@ -26,7 +26,7 @@ Ship arch-storyboard so Anthropic's plugin directory accepts it without Verified
 - The repo root keeps `scripts/`; the directory scanner reads only the submitted plugin folder.
 - The generator, not hand edits, copies `references/*.md` into the plugin, so the plugin cannot drift from the root skill.
 
-## Open questions
+## Questions, closed
 
-- Publish `arch-storyboard@1.0.1` before anyone uses the plugin; the skill pins it.
-- Re-run Validate in the portal against `skills/arch-storyboard`; its checks, not ours, decide acceptance.
+- `arch-storyboard@1.0.1` had to be published before anyone used the plugin: it was, and later versions after it.
+- The portal's checks, not ours, decide acceptance: they did, see "Claude plugin directory" in `HANDOFF.md`.

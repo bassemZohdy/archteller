@@ -82,12 +82,12 @@ Design:
 | Feature | Verdict | Why |
 |---|---|---|
 | Click a part to learn about it | Built (TASK-181) | The strongest use of data we already have. |
-| Several requests on one diagram | Planned (TASK-182) | The sample's main strength. All ten add only 19 KB of steps; what does not fit is the layout of their 49 links. |
-| The route of a step in words: "Chat agent, MCP gateway, MCP servers" | Build, small | It comes from the journeys, helps readers who cannot follow the motion, and each name can open its card. |
-| A failed part turns red and stays red | Build with TASK-182 | Failure stories need it. Today a card can only be new, changed, unchanged or not yet there. |
-| Step titles in a list | With TASK-182 | Our steps are numbers with the title in a tooltip. |
-| A link that opens one part | Build, one line | `?step=N` exists; `?card=ID` would match it. |
-| Hide everything but the picture, for presenting | Later | Useful on a projector, but nobody has asked for it. |
+| Several requests on one diagram | Built (TASK-182) | The sample's main strength. All ten add only 19 KB of steps; what does not fit is the layout of their 49 links. |
+| The route of a step in words: "Chat agent, MCP gateway, MCP servers" | Built | It comes from the journeys, helps readers who cannot follow the motion, and each name can open its card. |
+| A failed part turns red and stays red | Built (TASK-182) | Failure stories need it. Today a card can only be new, changed, unchanged or not yet there. |
+| Step titles in a list | Built (TASK-182) | Our steps are numbers with the title in a tooltip. |
+| A link that opens one part | Built | `?step=N` exists; `?card=ID` would match it. |
+| Hide everything but the picture, for presenting | Not planned | Useful on a projector, but nobody has asked for it. |
 | A hand-made 3D shape per part | Drop | Our icons do this without work per diagram. |
 | A phone screen inside the picture | Drop | One product's screen; a chip says the same. |
 | Zoom buttons and a free camera | Drop | Free zoom and pan are out of scope. |
@@ -106,7 +106,7 @@ Design:
 
 The 100 KB in `references/quality-gates.md` is a target for the examples, not something the build enforces. 150 KB would cover everything at once with room to spare.
 
-## Proposed tasks, in this order
+## Proposed tasks, in this order (all built)
 
 1. **The route in words** and `?card=ID`: small, built on the card details.
 2. **Spoken captions**, with the `lang` field.

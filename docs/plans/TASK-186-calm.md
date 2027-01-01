@@ -80,7 +80,7 @@ Other places for the same content:
 | Place | Verdict | Why |
 |---|---|---|
 | `metadata` in the CALM file | No | A better step title would become a change of the architecture, for everyone who uses that file. |
-| A CALM decorator | Later, if someone asks | It is CALM's own way to attach data from outside, and its `data` could hold this same content. Today it would add a wrapper but no check: `calm validate` takes architectures, patterns and timelines. |
+| A CALM decorator | Later; built since as an option (TASK-233) | It is CALM's own way to attach data from outside, and its `data` could hold this same content. Today it would add a wrapper but no check: `calm validate` takes architectures, patterns and timelines. |
 
 ## Checks
 
@@ -103,7 +103,7 @@ The command line writes documentation, as Markdown or a website, with Mermaid pi
 - CALM allows three things that none of the 17 files does, so they rest on our own test files only: transitions with equal numbers (one step, all moves at once), a transition over an `interacts` with several parts (the same), and a part in two containers. Our boundaries form a tree, so such a part is drawn in the one it is `composed-of`, and a warning names the other.
 - Only official examples were tried, and `calm validate` was not run, because that would have meant a download.
 
-Left for later: a CALM timeline (versions of an architecture) as a diagram that shows how a system changes, and writing a CALM file from a spec. (A flow as a sequence diagram and flows kept in files of their own were on this list and became [TASK-195](TASK-195-calm-sequence.md) and [TASK-196](TASK-196-calm-flow-files.md).)
+Left for later at the time, and built since: a flow as a sequence diagram ([TASK-195](TASK-195-calm-sequence.md)), flows kept in files of their own ([TASK-196](TASK-196-calm-flow-files.md)) and a CALM timeline as a diagram that shows how a system changes ([TASK-197](TASK-197-calm-timeline.md)). Writing a CALM file from a spec is not planned: FINOS's own tools write CALM files (TASK-216).
 
 ## Rules
 

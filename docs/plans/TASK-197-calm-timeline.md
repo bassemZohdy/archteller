@@ -91,4 +91,4 @@ Rules of stage 3:
 - `closed` on a boundary is refused too: it folds cards away in a step, and with them what is new or gone. A reader can still fold a boundary.
 - The moments' paths start at the timeline's folder, also when the second file lies elsewhere.
 
-Left out: two chosen moments side by side, flows inside a timeline, and a new example.
+Left out: two chosen moments side by side, flows inside a timeline, and a new example. (The last two came later: TASK-227 and the examples 46 and 52.)

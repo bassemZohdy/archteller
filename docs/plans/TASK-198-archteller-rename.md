@@ -69,7 +69,7 @@ On 2026-12-28 neither new name was on npm, and the maintainer had no GitHub repo
 - **TASK-205, release (needs the maintainer's yes).** Both new packages as 0.1.12; before it, look up again that both names are free and count the releases. Check: both are on npm with provenance, `npx archteller@0.1.12 init flow spec.json` works in an empty folder, and GitHub shows v0.1.12 as the latest release.
 - **TASK-206, old packages (needs the maintainer's yes).** `npm deprecate` both, with a message that names the new ones. Do not unpublish. Check: installing an old package shows the message, and the package still works.
 - **TASK-207, gallery page (optional).** Put the examples at `archteller.bassem.dev`. `docs/gallery.html` links to `../examples/`, so both folders are needed. Check: the page and three examples open there.
-- **TASK-208, other repositories.** Update links in the maintainer's other repositories. GitHub's code search found none on 2026-12-28; it reads default branches only, so look again in clones. Check: a search finds none.
+- **TASK-208, other repositories.** Done on 2026-12-31, nothing to change. Update links in the maintainer's other repositories. GitHub's code search found none on 2026-12-28; it reads default branches only, so look again in clones. Check: a search finds none.
 - **TASK-209, new listing (maintainer).** Submit `directory/claude/archteller` in the developer portal. Delist the old one only when the new one is live. Check: the portal shows ArchTeller as live.
 
 ## Not checked
