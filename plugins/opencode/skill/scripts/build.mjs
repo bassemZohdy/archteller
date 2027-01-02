@@ -148,13 +148,13 @@ if (features.includes('3d')) data.scene = scene3d(spec, (n) => [n.shape || kinds
 const rtl = isRtl(spec);
 if (rtl) mirror(data, spec.lang, !!spec[CALM]); // rtl.mjs (TASK-242)
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
-const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
+const FEATURE_FILES = { voice: 'voice.js', '3d': ['draw3d.mjs', 'view3d.js'] };
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
 // spread.js (TASK-213) comes before view3d.js, on the types whose cards may move freely.
 const SPREADS = ['layered', 'deployment', 'entity', 'class'];
 // info-page.js (TASK-220) comes after stories-page.js, only when there is something to show beside the cards' own texts.
 const hasInfo = above || [spec, ...spec.nodes, ...spec.steps, ...(spec.stories || [])].some((x) => x.info?.length) || [...spec.links, ...(spec.groups || [])].some((x) => x.about || x.info?.length);
-const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '') + (data.still ? text('still-page.js') : ''); // still-page.js (TASK-248): nothing moves
+const featureCode = text('route.js') + (edges.some((e) => e.badgeAt !== undefined) ? text('link-badges.js') : '') + (SPREADS.includes(spec.diagram ?? 'layered') ? text('spread.js') : '') + features.flatMap((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '') + (hasInfo ? text('info-page.js') : '') + (data.still ? text('still-page.js') : ''); // still-page.js (TASK-248): nothing moves
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
 // whose text holds no quote, backtick or slash (so it cannot be inside a string, a template or a pattern), then the indentation.
 const strip = (code) => code.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/[ \t]*\/\/ [^\r\n'"`\/]*(?=\r?$)/gm, '').replace(/^[ \t]+/gm, '');

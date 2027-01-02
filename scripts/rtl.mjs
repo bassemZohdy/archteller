@@ -58,12 +58,6 @@ const SIDES = [
   ["ed.about ? `: ${ed.about}`", "ed.about ? `: \u2068${ed.about}\u2069`", false],
   // a queue's open end is where its text begins; a step that is wider than the stage starts at its right side
   ["ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`", "ZM${r} 0A${r} ${m} 0 0 1 ${r} ${h}`"], ["dx = axis(r.left, r.right, s.left, s.right)", "dx = -axis(-r.right, -r.left, -s.right, -s.left)"],
-  // the 3D diagram (scene3d.mjs lays its columns from the right): the names of the floors and the titles painted on the boxes
-  ["[x, y] = flatP(X0, DEPTH / 3, z)", "[x, y] = flatP(X1, DEPTH / 3, z)", false], ["x: f(x - NAME), y: f(y)", "x: f(x + NAME), y: f(y)", false],
-  ["flatP(X0, DEPTH / 3, floorZ(r)).map((v, k) => (k || !w ? v : v - NAME - w))", "flatP(X1, DEPTH / 3, floorZ(r)).map((v, k) => (k || !w ? v : v + NAME + w))", false],
-  ["{ href: '#i-' + g.icon, y: -11, width: 13", "{ href: '#i-' + g.icon, x: -13, y: -11, width: 13", false], ["{ x: g.icon ? 17 : 0 }", "{ x: g.icon ? -17 : 0 }", false],
-  ["`translate(${f(wide + 11)} -3)`", "`translate(${f(-wide - 11)} -3)`", false], ["x: p.title - 5, y: p.y + p.h - 18", "x: p.title - wide - 21, y: p.y + p.h - 18", false],
-  ["flatP(p.title + k,", "flatP(p.title - k,", false], ["h, level, title + a]", "h, level, title + b]", false],
 ];
 // The arrows in the words, for a language that words.mjs has no words for: its page keeps the English ones.
 const ARROWS = [['&#9664; Back<', '&#9654; Back<'], ['>Next &#9654;<', '>Next &#9664;<'], ["{ t: ' → ' }", "{ t: ' \u200f←\u200f ' }"], ['w.replace(/ → /g', 'w.replace(/ \\u200f←\\u200f /g'], ['`${who(ed.a)} \\u2192 ${who(ed.b)}`', '`\u200f${who(ed.a)} \u200f\u2190\u200f ${who(ed.b)}`', false]];

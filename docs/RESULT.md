@@ -11,7 +11,7 @@ Forty-one examples (four of 0.1.14 that repeated others went, and four came), ea
 | 01-monolith-to-services | Architecture | 86.6 KB | 48.4 s | fit | 12 px | 0 px | 0.0 |
 | 02-batch-to-streaming | Architecture | 85.4 KB | 53.3 s | fit | 12 px | 0 px | 0.0 |
 | 03-building-access-policy | Architecture | 87.2 KB | 61.9 s | fit | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 128.2 KB | 66.6 s | natural size | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 128.7 KB | 66.6 s | natural size | 12 px | 0 px | 0.0 |
 | 05-refund-process-flow | Process flow | 84.6 KB | 65.7 s | fit | 12 px | 0 px | 0.0 |
 | 06-order-state-machine | State machine | 82.3 KB | 61.2 s | fit | 12 px | 0 px | 0.0 |
 | 07-checkout-sequence | Sequence | 78.0 KB | 51.7 s | fit | 12 px | 0 px | 0.0 |
@@ -21,7 +21,7 @@ Forty-one examples (four of 0.1.14 that repeated others went, and four came), ea
 | 11-shop-data-model | Entity | 81.4 KB | 47.0 s | fit | 12 px | 0 px | 0.0 |
 | 12-payment-classes | Class | 82.6 KB | 55.0 s | fit | 12 px | 0 px | 0.0 |
 | 13-support-handoff | Swimlane | 76.1 KB | 75.5 s | fit | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 106.3 KB | 85.9 s | fit | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 106.9 KB | 85.9 s | fit | 12 px | 0 px | 0.0 |
 | 15-product-areas | Tree | 77.6 KB | 48.3 s | fit | 12 px | 0 px | 0.0 |
 | 16-mind-map | Mind map | 77.1 KB | 58.6 s | fit | 12 px | 0 px | 0.0 |
 | 25-org-chart-tree | Tree | 77.3 KB | 57.8 s | fit | 12 px | 0 px | 0.0 |
@@ -37,9 +37,9 @@ Forty-one examples (four of 0.1.14 that repeated others went, and four came), ea
 | 43-agent-token-hops | Architecture | 85.5 KB | 57.8 s | fit | 12 px | 0 px | 0.0 |
 | 44-shop-stories | Architecture, 4 stories | 97.0 KB | 12.9–21.6 s a story | fit | 12 px | 0 px | 0.0 |
 | 45-calm-shop | Architecture from a CALM file, 3 stories | 99.6 KB | 3.9–15.1 s a story | fit | 12 px | 0 px | 0.0 |
-| 46-calm-history | Architecture from a CALM timeline | 117.9 KB | 20.0 s | fit | 12 px | 0 px | 0.0 |
+| 46-calm-history | Architecture from a CALM timeline | 118.5 KB | 20.0 s | fit | 12 px | 0 px | 0.0 |
 | 47-calm-sequence | Sequences from two CALM flows, 2 stories | 91.5 KB | 9.8–16.0 s a story | fit | 12 px | 0 px | 0.0 |
-| 48-cloud-move | Architecture (3D) | 110.7 KB | 75.4 s | natural size | 12 px | 0 px | 0.0 |
+| 48-cloud-move | Architecture (3D) | 111.2 KB | 75.4 s | natural size | 12 px | 0 px | 0.0 |
 | 49-arabic-clinic | Architecture, Arabic | 85.6 KB | 38.9 s | fit | 12 px | 0 px | 0.0 |
 | 50-event-contracts | Architecture | 81.5 KB | 35.8 s | fit | 12 px | 0 px | 0.0 |
 | 51-calm-clinic | Architecture from a CALM file, 2 stories | 97.7 KB | 4.7–13.8 s a story | fit | 12 px | 0 px | 0.0 |
@@ -56,11 +56,11 @@ On all forty-one: Back, Next and jumps work while playing; 0 console errors and 
 | Limit | Target | Now |
 |---|---|---|
 | Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 2000 (1995 in 0.1.14) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 9262 |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 9503 |
 | `SKILL.md` | ≤ 150 lines | 64 |
-| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.2 KB with the 3D view (04) |
+| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 93.3 KB (53); 99.6 KB with stories (45); 128.7 KB with the 3D view (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 20.0–85.9 s; six short ones are under 45 s (46, 49, 50, 52, 53, 56); the stories of 44, 45, 47, 51, 54 and 55 are short on purpose |
-| Node tests | all pass | 1160 of 1160, with Python, Playwright and Chromium at hand |
+| Node tests | all pass | 1167 of 1167, with Python, Playwright and Chromium at hand |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 

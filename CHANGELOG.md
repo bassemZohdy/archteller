@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-254** — `export --view 3d`: the 3D diagram as plain SVG, one picture per step, as PNG, and as one animated SVG (`--profile document --animated`). It is drawn by the code of the page (`scripts/draw3d.mjs`), so it shows the same parts, lines, badges and folded boundaries; a test compares the two in every step of seven examples. The animated one moves without a jerk, stays sharp at any size and is a fraction of a GIF: 85 KB where a GIF of the same story at 12.5 pictures a second has 1.45 MB.
+- **TASK-253** — The list of the examples opens with the four that have the 3D view, each with its moving picture, and marks them 3D. `README.md` has a part about them, and its pictures are animated SVGs.
+
+### Changed
+
+- **TASK-253** — The GIF of `48-cloud-move` has 12.5 pictures a second instead of 3. The other three 3D recordings are animated SVGs now (`scripts/svgs-all.mjs`).
+
 ## [0.1.16] - 2027-01-01
 
 The build gives wires more room by itself, a CALM file without a flow becomes a still page, and the page's own words come in Persian, Hebrew and Urdu too.

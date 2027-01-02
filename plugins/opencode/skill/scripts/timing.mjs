@@ -6,11 +6,12 @@ import { drawnPaths } from './closed.mjs';
 const len = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
 // A wire in a closed box is timed on the part that is drawn (the page does the same); a hidden one keeps its own length.
 
-export function stepTimeline(data, step) {
+// paths: the lines the wires run on in this step, when they are not the flat ones (the 3D diagram).
+export function stepTimeline(data, step, paths = null) {
   const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...data.pacing };
   const st = data.steps[step], T = Object.create(null), edge = Object.fromEntries(data.edges.map((e) => [e.id, e]));
   const closed = new Set((data.groups || []).filter((g) => (g.closed || []).includes(step + 1)).map((g) => g.id));
-  const drawn = drawnPaths(data.groups || [], closed, data.edges);
+  const drawn = paths || drawnPaths(data.groups || [], closed, data.edges);
   const resolve = (ref, off) => {
     let t = 0;
     if (typeof ref === 'number') t = ref;
