@@ -10,7 +10,7 @@ import { root, tempDir } from './helpers.mjs';
 const BUILD = join(root, 'scripts/build.mjs');
 const read = (f) => readFileSync(join(root, f), 'utf8');
 const lines = (src) => src.split(/\r?\n/);
-const INLINED = ['shapes.mjs', 'markers.mjs', 'closed.mjs', 'runtime.js', 'route.js', 'stories-page.js', 'voice.js', 'view3d.js'];
+const INLINED = ['shapes.mjs', 'markers.mjs', 'closed.mjs', 'runtime.js', 'route.js', 'stories-page.js', 'voice.js', 'draw3d.mjs', 'view3d.js'];
 const FEATURES = [...read('scripts/build.mjs').match(/const FEATURE_FILES = \{([^}]*)\}/)[1].matchAll(/'([^']+\.(?:js|mjs))'/g)].map((m) => m[1]);
 const example = (name) => JSON.parse(read(`examples/${name}/spec.json`));
 const buildPage = (spec) => {
