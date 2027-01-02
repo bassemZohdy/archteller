@@ -22,7 +22,7 @@ All code work is merged. What is left needs the maintainer at the keyboard, so a
 | # | Step | The maintainer | The session | Done when |
 |---|---|---|---|---|
 | 1 | Submit the plugin (TASK-209) | follows "Submitting, field by field" below | runs `claude plugin validate directory/claude/archteller` first; explains each finding of the portal | the portal says "submitted for review" |
-| 2 | GitHub release 0.1.16 | if it is still a draft: Actions, release, Run workflow, from `main`, tag `v0.1.16` | looks whether the draft is published; a scheduled check does it too, often hours late | v0.1.16 is the latest release |
+| 2 | GitHub release 0.1.16 | nothing | nothing | **done**: the scheduled check published it on 2027-01-02 |
 | 3 | Look at the examples | opens `docs/gallery.html` and says what looks wrong | writes each remark as a task in `TODO.md`, then fixes it on a branch | no remark is open |
 | 4 | Words in Arabic, Persian, Hebrew, Urdu | reads the Arabic page `examples/49-arabic-clinic/index.html`; finds a native speaker for the others, or accepts them as they are | corrects `scripts/words.mjs` and `scripts/languages.mjs` | each language is read or accepted |
 | 5 | Examples website (TASK-250, optional) | the settings and the DNS record named in the task | checks that the page and three examples open | the address opens, or the task moves to "Not planned" |
