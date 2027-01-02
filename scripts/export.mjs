@@ -39,8 +39,8 @@ export const bakedData = (html) => {
 const once = (attrs) => { let seen = false; return attrs.replace(/ opacity="[^"]*"/g, (m) => { const first = !seen; seen = true; return first ? m : ''; }); };
 // Same state rules as scripts/runtime.js: a step is 1-based here. A step's own appear/ghost lists
 // override the node's from/ghost for that step only; a step-level ghost is dimmed without NOT YET.
-const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
-const nodeState = (data, n, step) => { const st = data.steps[step - 1];
+export const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
+export const nodeState = (data, n, step) => { const st = data.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 export const rounded = (pts, r = 8) => {
   let d = 'M' + pts[0].join(' ');
@@ -227,7 +227,7 @@ function orphanFolders(outDir, data) {
 
 // One SVG per step: out-dir/step-N.svg for a diagram with steps, out-dir/<story-id>/step-N.svg for each story (or only the
 // one `story` names). Returns the files written, the stale files removed and the folders of stories that no longer exist.
-export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
+export function exportSteps(specPath, outDir, theme = 'dark', story = null, render = renderStep) {
   const data = bakeSpec(specPath), icons = symbols();
   const groups = stepGroups(data, story);
   const files = [], removed = [];
@@ -236,7 +236,7 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
     makeDir(dest);
     for (let j = 0; j < g.count; j++) {
       const file = join(dest, `step-${j + 1}.svg`);
-      writeFileSync(file, renderStep(data, g.start + j + 1, icons, theme));
+      writeFileSync(file, render(data, g.start + j + 1, icons, theme));
       files.push(file);
     }
     removed.push(...pruneStale(dest, g.count).map((name) => (g.dir ? `${g.dir}/${name}` : name)));
@@ -248,21 +248,22 @@ export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
 // a typo must not quietly change the output (--theme purple used to give the light theme).
 const THEMES = ['light', 'dark'];
 function parseOptions(rest) {
-  const o = { theme: null, profile: null, animated: false, story: null, spec: false };
+  const o = { theme: null, profile: null, animated: false, story: null, spec: false, view: '2d' };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--animated') o.animated = true;
     else if (a === '--spec') o.spec = true;
-    else if (a === '--theme' || a === '--profile' || a === '--story') {
+    else if (a === '--theme' || a === '--profile' || a === '--story' || a === '--view') {
       const v = rest[i + 1];
-      const want = { '--theme': 'light or dark', '--profile': 'document', '--story': 'a story id' }[a];
+      const want = { '--theme': 'light or dark', '--profile': 'document', '--story': 'a story id', '--view': '2d or 3d' }[a];
       if (v === undefined || v.startsWith('--')) throw new Error(`export: ${a} needs a value. Fix: give ${want} after ${a}`);
       if (a === '--profile') o.profile = v;
       else if (a === '--story') o.story = v;
+      else if (a === '--view') { if (v !== '2d' && v !== '3d') throw new Error(`export: unknown view "${v}". Fix: use --view 2d or --view 3d`); o.view = v; }
       else if (THEMES.includes(v)) o.theme = v;
       else throw new Error(`export: unknown theme "${v}". Fix: use --theme light or --theme dark`);
       i++;
-    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile, --animated, --story or --spec`);
+    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --view, --profile, --animated, --story or --spec`);
   }
   if (o.profile !== null && o.profile !== 'document') throw new Error(`export: unknown profile "${o.profile}". Fix: use --profile document`);
   if (o.animated && o.profile !== 'document') throw new Error('export: --animated needs --profile document. Fix: add --profile document, or drop --animated');
@@ -271,17 +272,17 @@ function parseOptions(rest) {
 
 // A function, not code at the top level: export-doc.mjs and export-spec.mjs import from this module, so it has to finish loading first.
 async function main([spec, out, ...rest]) {
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) throw new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>] [--spec]');
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) throw new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--view 2d|3d] [--profile document [--animated]] [--story <id>] [--spec]');
   const o = parseOptions(rest);
   // Refused here, before anything is written; written last, so that a failed export leaves no copy.
   const copy = o.spec ? (await import('./export-spec.mjs')).specCopy(spec, out) : null;
   if (o.profile) {
     const { exportDocument } = await import('./export-doc.mjs');
-    const files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story });
+    const files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story, view: o.view });
     // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
     console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
   } else {
-    const r = exportSteps(spec, out, o.theme || 'dark', o.story);
+    const r = exportSteps(spec, out, o.theme || 'dark', o.story, ...(o.view === '3d' ? [(await import('./export-3d.mjs')).renderStep3d] : []));
     const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
     console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
     if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);

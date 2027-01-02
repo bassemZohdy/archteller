@@ -1126,8 +1126,8 @@ addEventListener('keydown', (e) => { if (e.key === 's' && !e.ctrlKey && !e.metaK
 Object.assign(window.__storyboard, { spread: () => wide, setSpread });
 if (q.has('spread')) setSpread(true);
 })();
-(() => {
-const PLAT = 6, SLAB = 9, TALL = 46, root3 = document.documentElement;
+function drawer3d(env) {
+const { DATA, el, groupById, endsOf, markerAttrs, lengthOf, drawWire, press, folded } = env, PLAT = 6, SLAB = 9, TALL = 46, rtl = !!DATA.rtl;
 const [ta, da] = DATA.scene.cam.map((v) => v * Math.PI / 180), RX = 1 / Math.cos(da), RY = Math.tan(da);
 const AX = [Math.cos(ta) * RX, -Math.sin(ta) * RY], AY = [Math.sin(ta) * RX, Math.cos(ta) * RY];
 let turned = null;
@@ -1204,12 +1204,10 @@ face(g, 'fr', [w, s, P(x, y, z)]); face(g, 'ft', [n, w, top]); face(g, 'fl', [w,
 terminal(g, x, y, z) { drum(g, x, y, 24, z, z + 13); drum(g, x, y, 17, z + 13, z + 19); },
 };
 const FACING = ['server', 'device', 'phone', 'robot', 'building'];
-const keep = (e) => ({ e, spot: document.createComment('') });
-const flatLayers = ['groups', 'frames', 'bars', 'edges', 'nodes'].map((k) => keep(layer(k)));
-$('#defs').insertAdjacentHTML('beforeend', '<linearGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>'
-+ '<radialGradient id="b3" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>');
+const defs = '<linearGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>'
++ '<radialGradient id="b3" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>';
 const lit = (k, c, w) => `.scene .${k}{fill:color-mix(in srgb,${c} ${w}%,`;
-html('style', {}, document.head, '#L3-edges{pointer-events:none}'
+const css = '#L3-edges{pointer-events:none}'
 + lit('ft', 'var(--c)', 60) + '#fff)}' + lit('fl', 'var(--c)', 86) + '#fff)}' + lit('fr', 'var(--c)', 70) + '#000)}'
 + '.scene .ftp{fill:var(--card);stroke:var(--c);stroke-width:1.2}' + lit('flp', 'var(--c)', 45) + 'var(--card))}' + lit('frp', 'var(--c)', 60) + '#000)}'
 + '.scene .gl{fill:#0f1a2e}.scene .ln{fill:none;stroke:#fff;stroke-width:1.3;opacity:.6}.scene .lc{fill:none;stroke:color-mix(in srgb,var(--c) 70%,#fff);stroke-width:1.6}'
@@ -1219,7 +1217,7 @@ html('style', {}, document.head, '#L3-edges{pointer-events:none}'
 + '.scene .group text{letter-spacing:0;text-transform:none;fill:var(--ink)}.scene .group .open text{letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}.scene .group .s{font-weight:400;fill:var(--mute)}'
 + '.scene .floor{--c:var(--line)}.scene .floor text{font:700 14px system-ui,sans-serif;fill:var(--sub)}.scene .floor .ftp{fill:color-mix(in srgb,var(--card) 60%,var(--bg))}.scene .group rect{fill:var(--card);stroke-dasharray:none}.scene .edge .lbg{fill:var(--card);stroke:var(--line)}'
 + 'html.v3 .scene .dim{filter:contrast(.4) brightness(1.42)}html.v3[data-theme=dark] .scene .dim{filter:contrast(.6) brightness(.5)}html.v3 .scene .edge.dim{filter:opacity(.38)}html.v3 .scene .node.sel.dim{filter:none}'
-+ '@media(forced-colors:active){.scene .ftp,.scene .ft,.scene .fl,.scene .fr{fill:Canvas;stroke:CanvasText}}');
++ '@media(forced-colors:active){.scene .ftp,.scene .ft,.scene .fl,.scene .fr{fill:Canvas;stroke:CanvasText}}';
 function signOn(g, sg, x, y, big) {
 const s = el('g', { class: 'sign' + (big ? ' big' : ''), transform: `translate(${f(x - sg.w / 2)} ${f(y - sg.h)})` }, g);
 el('rect', { class: 'card', width: sg.w, height: sg.h, rx: 6 }, s);
@@ -1227,7 +1225,6 @@ sg.t.forEach((t, i) => el('text', { class: 't', x: sg.w / 2, y: 16 + 15 * i }, s
 sg.s.forEach((t, i) => el('text', { class: 's', x: sg.w / 2, y: 2 + 15 * sg.t.length + 13 * (i + 1) }, s, t));
 return [x - sg.w / 2, y - sg.h, sg.w, sg.h];
 }
-const press = (e, fn) => { e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); fn(); } }); };
 function compose(D) {
 const [X0, X1, DEPTH, RISE] = D.size, floorZ = (r) => -r * RISE;
 const L = Object.fromEntries(['groups', 'edges', 'nodes'].map((k) => [k, el('g', { id: 'L3-' + k, class: 'scene' }, null)]));
@@ -1252,10 +1249,10 @@ return out.map((p) => flatP(...p)).filter((p, i, all) => !i || Math.hypot(p[0] -
 }
 const NAME = 26;
 D.floors.map((_, r) => r).reverse().forEach((r) => {
-const e = el('g', { class: 'floor', 'data-floor': r }, L.groups), z = floorZ(r), { title } = D.floors[r], [x, y] = flatP(X0, DEPTH / 3, z);
+const e = el('g', { class: 'floor', 'data-floor': r }, L.groups), z = floorZ(r), { title } = D.floors[r], [x, y] = flatP(rtl ? X1 : X0, DEPTH / 3, z);
 face(e, 'shade', cornersOf({ x: X0, y: 0, w: X1 - X0, h: DEPTH }, z - SLAB).map(([a, b]) => [a - 6, b + 8]));
 box(e, X0, 0, X1, DEPTH, z - SLAB, z, 'p');
-if (title) el('text', { x: f(x - NAME), y: f(y), 'text-anchor': 'end' }, e, title);
+if (title) el('text', { x: f(x + (rtl ? NAME : -NAME)), y: f(y), 'text-anchor': 'end' }, e, title);
 });
 const groups3 = {};
 DATA.groups.filter((g) => D.groups[g.id]).sort((a, b) => D.groups[a.id][0][5] - D.groups[b.id][0][5]).forEach((g) => {
@@ -1265,10 +1262,10 @@ const open = el('g', { class: 'open' }, e), shut = el('g', { class: 'shut' }, e)
 [...all].reverse().forEach((p) => {
 box(open, p.x, p.y, p.x + p.w, p.y + p.h, p.z - PLAT, p.z, 'p');
 const row = el('g', { transform: onFloor(p.title, p.y + p.h - 5, p.z) }, el('g', { class: 'head' }, open));
-if (g.icon) el('use', { href: '#i-' + g.icon, y: -11, width: 13, height: 13 }, row);
-const t = el('text', { x: g.icon ? 17 : 0 }, row, g.title), wide = (g.icon ? 17 : 0) + t.getComputedTextLength();
-if (g.members.length) el('path', { class: 'fold', d: 'M-4 -3L0 2L4 -3', transform: `translate(${f(wide + 11)} -3)` }, row);
-strips.unshift(cornersOf({ x: p.title - 5, y: p.y + p.h - 18, w: wide + 26, h: 18 }, p.z));
+if (g.icon) el('use', { href: '#i-' + g.icon, x: rtl ? -13 : 0, y: -11, width: 13, height: 13 }, row);
+const t = el('text', { x: g.icon ? (rtl ? -17 : 17) : 0 }, row, g.title), wide = (g.icon ? 17 : 0) + t.getComputedTextLength();
+if (g.members.length) el('path', { class: 'fold', d: 'M-4 -3L0 2L4 -3', transform: `translate(${f(rtl ? -wide - 11 : wide + 11)} -3)` }, row);
+strips.unshift(cornersOf({ x: rtl ? p.title - wide - 21 : p.title - 5, y: p.y + p.h - 18, w: wide + 26, h: 18 }, p.z));
 });
 face(shut, 'shade', cornersOf(mass, mass.z).map(([x, y]) => [x - 6, y + 5]));
 box(shut, mass.x, mass.y, mass.x + mass.w, mass.y + mass.h, mass.z, top, 'p');
@@ -1277,7 +1274,7 @@ signOn(shut, big, cx, cy + 6, true);
 if (g.members.length) {
 const at = (x, y, z) => flatP(x, y, z), { x, y, w, h, z } = mass, whole = [at(x, y, top), at(x + w, y, top), at(x + w, y + h, top), at(x + w, y + h, z), at(x, y + h, z), at(x, y, z)];
 const hit = el('path', { class: 'hit', role: 'button', tabindex: 0, 'aria-expanded': 'true' }, e);
-press(hit, () => toggleGroup(g.id));
+press(hit, 'group', g.id);
 groups3[g.id] = { hit, strip: strips.map((s) => path(s)).join(''), whole: path(whole) };
 }
 groups3[g.id] = { ...groups3[g.id], e };
@@ -1296,7 +1293,7 @@ turned = FACING.includes(D.kinds[n.id]) ? [mx, my] : null;
 SOLIDS[D.kinds[n.id]](e, mx, my, z + 4, n.icon, h / 2);
 turned = null;
 const sg = D.signs[n.id], [sx, sy] = P(mx, my, z), back = sy - TALL - 14, s = signOn(e, sg, sx, back);
-press(e, () => (openId === n.id ? closeCard() : showCard(n.id)));
+press(e, 'card', n.id);
 const foot = P(x, y + h, z)[1] + 4;
 parts3[n.id] = { e, glow, x: s[0], y: s[1], w: s[2], h: foot - s[1], cx: sx, up: true,
 sign: s, solid: [sx - 48, back, 96, foot - back] };
@@ -1321,16 +1318,16 @@ if (keep) placed.push([...best.r, ed.id]);
 const [bg, tx] = e.querySelectorAll('rect,text');
 bg.setAttribute('x', f(best.r[0])); bg.setAttribute('y', f(best.r[1])); tx.setAttribute('x', f(best.r[0] + w / 2)); tx.setAttribute('y', f(best.r[1] + 12));
 }
-tiles.forEach((p) => { for (let k = 0; k < groupOf(p.id).title.length * 9; k += 10) { const [x, y] = flatP(p.title + k, p.y + p.h - 9, p.z); titles.push([x - 7, y - 7, 14, 14]); } });
+tiles.forEach((p) => { for (let k = 0; k < groupOf(p.id).title.length * 9; k += 10) { const [x, y] = flatP(rtl ? p.title - k : p.title + k, p.y + p.h - 9, p.z); titles.push([x - 7, y - 7, 14, 14]); } });
 DATA.edges.forEach((ed) => { const pts = linesOf[ed.id]; drawWire(wires3[ed.id], pts); if (ed.label) labelAt(ed, pts, true); });
 const widest = {}, all3 = [];
 DATA.steps.forEach((st) => (st.chips || []).forEach((ch) => { widest[ch.node] = Math.max(widest[ch.node] || 0, DATA.chipW[ch.text]); }));
 for (const [id, p] of Object.entries(parts3)) { const half = Math.max(p.w, widest[id] || 0, 100) / 2; all3.push([p.cx - half, p.y - 14], [p.cx + half, p.y + p.h + 4]); }
-D.floors.forEach(({ w = 0 }, r) => all3.push(flatP(X0, DEPTH / 3, floorZ(r)).map((v, k) => (k || !w ? v : v - NAME - w)), ...cornersOf({ x: X0, y: 0, w: X1 - X0, h: DEPTH }, floorZ(r)), flatP(X0, DEPTH, floorZ(r) - SLAB - 6)));
+D.floors.forEach(({ w = 0 }, r) => all3.push(flatP(rtl ? X1 : X0, DEPTH / 3, floorZ(r)).map((v, k) => (k || !w ? v : rtl ? v + NAME + w : v - NAME - w)), ...cornersOf({ x: X0, y: 0, w: X1 - X0, h: DEPTH }, floorZ(r)), flatP(X0, DEPTH, floorZ(r) - SLAB - 6)));
 Object.values(linesOf).forEach((ps) => all3.push(...ps));
 placed.forEach(([x, y, w, h]) => all3.push([x, y], [x + w, y + h]));
 const VIEW = bbox(all3).map((v, i) => f(i < 2 ? v - 14 : v + 28));
-const rooms = (id) => { const shut = folded.has(id), all = shut ? [massOf(id)] : tilesOf(id), [x, y, w, h] = bbox(all.flatMap((p) => [...cornersOf(p, p.z - PLAT), ...cornersOf(p, p.z + (shut ? 64 : TALL + 44))])); return { x, y, w, h }; };
+const rooms = (id) => { const shut = folded().has(id), all = shut ? [massOf(id)] : tilesOf(id), [x, y, w, h] = bbox(all.flatMap((p) => [...cornersOf(p, p.z - PLAT), ...cornersOf(p, p.z + (shut ? 64 : TALL + 44))])); return { x, y, w, h }; };
 return { L, parts: parts3, wires: wires3, groups: groups3, view: VIEW, wireOf, linesOf, labelAt, rooms };
 }
 function pulled(D) {
@@ -1339,9 +1336,19 @@ const before = (x) => cols.filter((c) => c < x).length, lean = Math.tan(ta) * (d
 const near = (x) => E * cols.reduce((b, c, i) => (Math.abs(c - x) < Math.abs(cols[b] - x) ? i : b), 0), gap = (x) => { const g = before(x + lean); return g === 0 ? 0 : g === n ? E * (n - 1) : E * (g - .5); };
 return { ...D, size: [x0, x1 + E * (n - 1), depth, Math.round(rise * 1.2)],
 nodes: Object.fromEntries(Object.entries(D.nodes).map(([id, [r, x, y, w]]) => [id, [r, x + near(x + w / 2), y, w]])),
-groups: Object.fromEntries(Object.entries(D.groups).map(([id, all]) => [id, all.map(([r, x, y, w, h, level, title]) => { const own = cols.filter((c) => c > x && c < x + w), a = near(own[0]), b = near(own.at(-1)); return [r, x + a, y, w + b - a, h, level, title + a]; })])),
+groups: Object.fromEntries(Object.entries(D.groups).map(([id, all]) => [id, all.map(([r, x, y, w, h, level, title]) => { const own = cols.filter((c) => c > x && c < x + w), a = near(own[0]), b = near(own.at(-1)); return [r, x + a, y, w + b - a, h, level, title + (rtl ? b : a)]; })])),
 wires: Object.fromEntries(Object.entries(D.wires).map(([id, w]) => [id, w.length === 1 ? w : [w[0] + near(w[0]), w[1], w[2] === null ? null : w[2] + gap(w[2]), w[3] + near(w[3]), w[4]]])) };
 }
+return { compose, pulled, defs, css };
+}
+(() => {
+const root3 = document.documentElement;
+const keep = (e) => ({ e, spot: document.createComment('') });
+const flatLayers = ['groups', 'frames', 'bars', 'edges', 'nodes'].map((k) => keep(layer(k)));
+const press = (e, what, id) => { const fn = () => (what === 'group' ? toggleGroup(id) : openId === id ? closeCard() : showCard(id)); e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); fn(); } }); };
+const { compose, pulled, defs, css } = drawer3d({ DATA, el, groupById, endsOf, markerAttrs, lengthOf, drawWire, press, folded: () => folded });
+$('#defs').insertAdjacentHTML('beforeend', defs);
+html('style', {}, document.head, css);
 let scene = compose(window.__storyboard.spread?.() ? pulled(DATA.scene) : DATA.scene);
 const btn = html('button', { type: 'button', id: 'view3d', 'aria-pressed': 'false', title: 'Switch between the 3D and the flat diagram (key 3)' }, null, '3D view');
 $('#fit').after(btn);

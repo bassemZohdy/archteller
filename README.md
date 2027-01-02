@@ -32,6 +32,19 @@ Formerly **arch-storyboard**: see [Upgrade from arch-storyboard](#upgrade-from-a
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence), from CALM flows [`47`](examples/47-calm-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline), an incident [`56`](examples/56-incident-review) |
 
+### In 3D
+
+Architecture and deployment diagrams can have a 3D view: a stack of floors with the parts standing on them. Add `"features": ["3d"]` to the spec, or `--features 3d` to a build. Four examples have it, and their pages open in it:
+
+![The 3D view playing: a data centre empties, floor by floor, while the cloud fills](examples/48-cloud-move/animation-3d.svg)
+
+| Example | What it shows | Watch it |
+|---|---|---|
+| [`48-cloud-move`](examples/48-cloud-move) | A data centre empties while the cloud fills; made for the 3D view | [3D](examples/48-cloud-move/animation-3d.svg) |
+| [`04-smart-city-agent`](examples/04-smart-city-agent) | An autonomous agent joins a smart city app | [3D](examples/04-smart-city-agent/animation-3d.svg) |
+| [`14-deployment-regions`](examples/14-deployment-regions) | A second region is added for failover | [3D](examples/14-deployment-regions/animation-3d.svg), [flat](examples/14-deployment-regions/animation.svg) |
+| [`46-calm-history`](examples/46-calm-history) | A library over four years, from a CALM timeline | [3D](examples/46-calm-history/animation-3d.svg) |
+
 Run `npx archteller types` to list the types, and `npx archteller init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
@@ -156,19 +169,19 @@ Each example shows something no other does, and together they use nearly every f
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
 | [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep: an org chart | 14 roles, 3 steps |
 
-The first four are architecture stories, ordered from simplest to fullest. Start from the first one. Four have the 3D view and a recording of it: [`48-cloud-move`](examples/48-cloud-move/animation.gif), [`04-smart-city-agent`](examples/04-smart-city-agent/animation-3d.gif), [`14-deployment-regions`](examples/14-deployment-regions/animation-3d.gif) and [`46-calm-history`](examples/46-calm-history/animation-3d.gif). For CALM open `45`, `46`, `47` and `51` to `53`.
+The first four are architecture stories, ordered from simplest to fullest. Start from the first one. Four have the [3D view](#in-3d). For CALM open `45`, `46`, `47` and `51` to `53`.
 
-![The 3D view playing: a data centre empties, floor by floor, while the cloud fills](examples/48-cloud-move/animation.gif)
+The pictures below play as you read: each is an animated SVG made by `export`.
 
-![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
+![The basic example](examples/01-monolith-to-services/animation.svg)
 
-![A process flow](examples/05-refund-process-flow/screenshots/step-3.png)
+![A process flow](examples/05-refund-process-flow/animation.svg)
 
-![A sequence diagram](examples/07-checkout-sequence/screenshots/step-2.png)
+![A sequence diagram](examples/07-checkout-sequence/animation.svg)
 
-![A deployment view](examples/14-deployment-regions/screenshots/step-3.png)
+![A deployment view](examples/14-deployment-regions/animation.svg)
 
-![A mind map](examples/16-mind-map/screenshots/step-3.png)
+![A mind map](examples/16-mind-map/animation.svg)
 
 ## Watching the page
 
@@ -240,13 +253,17 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 ## Export
 
-`python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`, and the examples with the 3D view one of it (`--view 3d`): `animation-3d.gif`, or `animation.gif` itself in `48-cloud-move`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
+`python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`. `--view 3d` records the 3D view, as in `48-cloud-move`; give it `--fps 12.5`, or the movement looks jerky. A GIF shows inline in chat; on GitHub and in documents an animated SVG (below) is smoother, sharper and much smaller, and a per-step SVG is better for slides. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
 
 `export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one. A diagram with several stories gets one folder per story, named by its id; `--story ID` exports one of them, also with `--profile document`, and `gif.py --story ID` records one.
 
 For a CALM file, `export --spec` also writes the spec made from it as `spec.json`, for editing by hand. It is a copy: a later change of the CALM file does not reach it.
 
-`export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame). `scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
+`export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame).
+
+`export --view 3d` draws the 3D diagram of a spec with the 3D view, in all of these: the step files, the PNGs and the document profile. `export spec.json out/ --view 3d --profile document --animated` writes the animated 3D SVG. It is drawn by the code of the page, so it shows the same picture. (`--view` comes with the next release; 0.1.16 does not have it.) `node scripts/svgs-all.mjs` writes the ones in `examples/`.
+
+`scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
 
 ## Use it from npm
 

@@ -2,13 +2,14 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 253.
+Ids continue from the changelog. The next free id is 256.
 
 ## Open
 
 - [ ] **TASK-162** (chore, maintainer): Clean up the old plugin listing, after TASK-209. The maintainer decided on 2026-12-30 to submit ArchTeller as a new plugin and not to wait for the appeal of the old one (case CASE-2A7A520E, sent 2026-12-20, no reply seen by 2026-12-27). Once ArchTeller is live: delist arch-storyboard in the portal, then remove `directory/claude/arch-storyboard` and what `HANDOFF.md` says about it. Until then the folder stays as it is. Check: the portal shows arch-storyboard as delisted.
 - [ ] **TASK-209** (chore, maintainer): Submit `directory/claude/archteller` as a new plugin in the developer portal. 0.1.16, which it waited for, is on npm since 2027-01-02, so it can go. See "Before the new submission" in `HANDOFF.md`. Check: the portal shows ArchTeller as live.
 - [ ] **TASK-250** (chore, maintainer): Open the examples at `archteller.bassem.dev`. The workflow `gallery` is ready (TASK-207) and starts by hand. To do, once: Settings, Pages, Source "GitHub Actions"; a DNS record `CNAME archteller` to `bassemzohdy.github.io`; the custom domain on the same settings page; then Actions, gallery, Run workflow. Its build steps were tried on 2027-01-01: all 41 examples open from the list. Check: the page and three examples open there.
+- [ ] **TASK-255** (docs, with the next release): Say `export --view 3d` (TASK-254) in `references/spec-schema.md`, beside the `"3d"` feature, and drop the sentence in `README.md` that says 0.1.16 does not have it. Not before: the plugin on `main` must describe what is on npm. Check: both say the same, and the release that has it is on npm.
 
 ## Not planned
 
