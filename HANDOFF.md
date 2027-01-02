@@ -7,9 +7,48 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - Released last: 0.1.16, on npm since 2027-01-02 (TASK-252, tag `v0.1.16`): longer wires and CALM pictures that pick their direction (TASK-249), still pages for CALM files without a flow (TASK-248), the page's words in Persian, Hebrew and Urdu (TASK-245).
 - 0.1.12 was staged by hand, so npm's provenance for it names `aaea720`, not the tag's commit. The last release under the old names is 1.7.0 (`arch-storyboard`, `opencode-arch-storyboard`); both packages are marked as deprecated on npm since 2027-01-01 and still work (TASK-206). Do not unpublish them: the live plugin runs one.
 - On `main`, not released: the 3D diagram as SVG, animated too (`export --view 3d`, TASK-254). `draw3d.mjs` draws it for the page and for the export. The maintainer wants no new release before everything asked for is done; `TODO.md` has what is left.
-- Next: the maintainer submits the plugin (TASK-209); nothing stands in its way. Keep pushes to `main` few until the review has answered: each one is scanned as a new version.
+- Next: the steps in [Plan with the maintainer](#plan-with-the-maintainer), the plugin submission (TASK-209) first; nothing stands in its way. Keep pushes to `main` few until the review has answered: each one is scanned as a new version.
 - The project is ArchTeller since 2026-12-28; before that arch-storyboard. The old repository address still works, git and marketplace installs included, as long as no repository with the old name is created again. The plan is [`docs/plans/TASK-198-archteller-rename.md`](docs/plans/TASK-198-archteller-rename.md); what is left of it is in `TODO.md` (TASK-162, TASK-209).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
+
+## Plan with the maintainer
+
+All code work is merged. What is left needs the maintainer at the keyboard, so a session works through this list with them, one step at a time: say the step, wait, check the result, tick it here, go on.
+
+**Who does what.** Only the maintainer submits, withdraws, delists or publishes the plugin, approves packages on npmjs.com, changes GitHub or DNS settings, and decides on a release. The session explains, checks, and edits files. It starts no release, and appeals or deletes nothing, without a clear yes for that one thing. Secrets stay out of the chat.
+
+**First, in the session.** `git pull` on `main`, read this file and `TODO.md`, and check what may have changed since 2027-01-02: `npm view archteller version` (0.1.16), the open pull requests, and the last CI run on `main`.
+
+| # | Step | The maintainer | The session | Done when |
+|---|---|---|---|---|
+| 1 | Submit the plugin (TASK-209) | follows "Submitting, field by field" below | runs `claude plugin validate directory/claude/archteller` first; explains each finding of the portal | the portal says "submitted for review" |
+| 2 | GitHub release 0.1.16 | if it is still a draft: Actions, release, Run workflow, from `main`, tag `v0.1.16` | looks whether the draft is published; a scheduled check does it too, often hours late | v0.1.16 is the latest release |
+| 3 | Look at the examples | opens `docs/gallery.html` and says what looks wrong | writes each remark as a task in `TODO.md`, then fixes it on a branch | no remark is open |
+| 4 | Words in Arabic, Persian, Hebrew, Urdu | reads the Arabic page `examples/49-arabic-clinic/index.html`; finds a native speaker for the others, or accepts them as they are | corrects `scripts/words.mjs` and `scripts/languages.mjs` | each language is read or accepted |
+| 5 | Examples website (TASK-250, optional) | the settings and the DNS record named in the task | checks that the page and three examples open | the address opens, or the task moves to "Not planned" |
+| 6 | Answer of the review | reads the plugin's page in the portal; selects Publish when the version passed | see "If the review refuses" | ArchTeller is live |
+| 7 | Old listing (TASK-162, only after 6) | delists arch-storyboard in the portal | then removes `directory/claude/arch-storyboard` and what this file says about it, in a pull request | the portal shows it as delisted |
+| 8 | Next release, 0.1.17 (only after a yes) | says yes; approves both packages on npmjs.com | "Releasing" below, with TASK-255 in it | both packages are on npm |
+
+Steps 1 to 5 do not wait for each other. Step 8 is for after everything the maintainer asked for is done. It brings the 3D diagram as SVG (TASK-254) to npm. While the plugin follows the tag `v0.1.16`, a push to `main` does not reach its review; after step 8, the maintainer sets the tag to the new one on the plugin's Settings tab.
+
+Any time: the maintainer can delete the merged branch `claude/intelligent-ramanujan-nb9gbs` on the branches page of the repository.
+
+### Submitting, field by field
+
+From the directory's [guide](https://claude.com/docs/plugins/submit.md), read on 2027-01-02. Open the [developer portal](https://claude.ai/directory/manage), then Submit new, Plugin bundle.
+
+1. **Source.** Repository `bassemZohdy/archteller`; plugin path `directory/claude/archteller`; branch or tag `v0.1.16`. Then Validate. The tag is a recommendation: with `main` every push is scanned as a new version, and a newer version closed an appeal of the old plugin.
+2. **Listing details.** Read from the repository: the name ArchTeller, version 0.1.16 and the description.
+3. **Data handling.** As in [`PRIVACY.md`](PRIVACY.md): it does not look for or keep personal data, sends nothing to other services, and keeps no data. Not meant for people under 18: `PRIVACY.md` does not say this, so the maintainer confirms it.
+4. **Compliance.** The contact email and four acknowledgements, which the maintainer reads and ticks.
+5. **Review and submit.** Scheduled check only, then Submit for review. GitHub has to be connected on claude.ai with an account that can push to the repository.
+
+### If the review refuses
+
+- Copy the exact message into the session before doing anything else. Change nothing, push no fix and do not appeal yet.
+- Is it a finding in the files? Fix it on a branch. A change of what the plugin says may need a release first (see "Before the new submission"), and the tag has to move.
+- Is it "Needs a person's approval" or "Not accepted by the automated review", as for the old plugin? That is about what the plugin does. Do not reword the skill to get past it. An appeal is possible once for each decision, and for a rejected submission only before it is edited or sent again; the session drafts the text, the maintainer sends it.
 
 ### Where the CALM code is
 
